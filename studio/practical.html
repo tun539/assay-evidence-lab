@@ -1,19 +1,536 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Enzyme kinetics practical · Assay Evidence Studio</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="studio-nav.css">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enzyme kinetics practical · Assay Evidence Studio</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="studio-nav.css">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5f7f2;color:#173c34;font:16px/1.55 system-ui,sans-serif}main{margin:auto;max-width:1080px;padding:18px clamp(16px,5vw,64px) 64px}a{color:#235e48}h1,h2{font-family:Georgia,serif;font-weight:normal;line-height:1.12}h1{font-size:clamp(38px,6vw,65px);letter-spacing:-.04em;margin:20px 0 12px}h2{font-size:28px}article{padding:5px 24px 22px;border:1px solid #c4d2c7;background:white;border-radius:14px;margin:18px 0}label{display:block;font-weight:600;margin:12px 0 4px}textarea,input,select,button{font:inherit;padding:8px;border:1px solid #a5b9ac;border-radius:6px;max-width:100%}textarea{width:100%;min-height:75px}button{cursor:pointer;background:#20543f;color:white;margin:6px 4px 6px 0}button:disabled{opacity:.5}table{width:100%;border-collapse:collapse}td,th{padding:7px;text-align:left;border-bottom:1px solid #d4dfd5}.scroll{overflow:auto}.pair{display:flex;gap:15px;flex-wrap:wrap}.pair>div{flex:1 1 180px}summary{cursor:pointer;font-weight:600}code{font-size:.92em}output{display:block;color:#20543f;font-weight:600}[hidden]{display:none!important}
-</style></head><body><a class="skip-link" href="#main">Skip to content</a><header class="studio-header" data-page="practical.html" data-mission="practical" data-methods="kinetics"><a class="studio-brand" href="index.html"><span class="studio-brand-mark" aria-hidden="true">∿</span><span>Assay Evidence Studio</span></a></header><main id="main">
-<h1>Enzyme kinetics practical</h1><p>Do two preparations support a common saturation curve? Fit initial rates, predict unseen concentrations and defend the limits of your conclusion.</p>
-<article><h2>Choose your practical</h2><label for="track">Learning track</label><select id="track"><option value="ug">Undergraduate · 30 minutes</option><option value="grad">Graduate · 60 minutes</option></select><p id="task"></p>
-<label for="hyp">Record your hypothesis before fitting</label><textarea id="hyp" placeholder="Which model should predict better, and why?"></textarea></article>
-<article><h2>Measurements</h2><p>Use the 23 published galactosyltransferase rates or select a local CSV. Each row needs a positive concentration, initial rate and condition. Both conditions must cover the same 3–20 concentrations. Use plain comma-separated fields.</p>
-<button id="example">Load published example</button> <a download href="puromycin.csv">Download example CSV</a>
-<label for="file">Local assay CSV</label><input id="file" type="file" accept=".csv,text/csv"><label for="csv">CSV observations</label><textarea id="csv" rows="5" spellcheck="false"></textarea>
-<div class="pair"><div><label for="origin">Data source or run ID</label><input id="origin"></div><div><label for="xu">Concentration unit</label><input id="xu"></div><div><label for="yu">Initial-rate unit</label><input id="yu"></div></div>
-<p><button id="run">Fit and validate models</button></p><output id="feedback" aria-live="polite"></output></article>
-<article id="result" hidden><h2>Model comparison</h2><p id="info"></p><div class="scroll"><table><thead><tr><th>Parameter sharing</th><th>Observation-weighted RMSE</th><th>Equal-concentration RMSE</th></tr></thead><tbody id="scores"></tbody></table></div><p id="warn"></p>
-<details><summary>Inspect fitted parameters and validation folds</summary><pre id="params" style="white-space:pre-wrap"></pre><div class="scroll"><table><thead><tr><th>Held concentration</th><th>Rows</th><th>Shared RMSE</th><th>Separate RMSE</th></tr></thead><tbody id="folds"></tbody></table></div></details>
-<h2>Interpret the evidence</h2><label for="answer">Claim, supporting number and limitation</label><textarea id="answer"></textarea><details><summary>Check your reasoning</summary><p id="rubric"></p></details>
-<button id="save">Export lab record (JSON)</button><button id="pred">Export held-out predictions (CSV)</button><button id="save-evidence" type="button">Save to evidence workspace</button> <a href="workspace.html">Open workspace</a><p id="save-status" role="status"></p></article>
-<p>Reference measurements: <a href="https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/Puromycin.html">R datasets · Puromycin</a>. Analysis runs locally in your browser. Download your record before closing this page.</p></main>
-<script src="results.js"></script><script src="fit.js"></script><script src="evidence-records.js"></script><script src="studio-nav.js"></script><script src="practical.js"></script></body></html>
+:root {
+  --prac-bg: #f5f7f3;
+  --prac-surface: #ffffff;
+  --prac-surface-soft: #f2f6f3;
+  --prac-border: #d0ddd3;
+  --prac-border-strong: #94afa0;
+  --prac-ink: #13312a;
+  --prac-muted: #496359;
+  --prac-accent: #17493d;
+  --prac-accent-hover: #216453;
+  --prac-treated: #0b7a5c;
+  --prac-untreated: #b85627;
+  --prac-ood: #7c3aed;
+  --prac-shared: #475569;
+}
+body.cb-mode {
+  --prac-treated: #0072b2;
+  --prac-untreated: #d55e00;
+  --prac-ood: #cc79a7;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--prac-bg);
+  color: var(--prac-ink);
+  font: 15px/1.55 "Inter", system-ui, -apple-system, Arial, sans-serif;
+}
+main {
+  margin: 0 auto;
+  max-width: 1220px;
+  padding: 16px clamp(16px, 4vw, 44px) 64px;
+}
+a { color: #185743; text-underline-offset: 0.18em; }
+h1, h2, h3 { font-family: Georgia, serif; font-weight: normal; line-height: 1.15; margin-top: 0; }
+h1 { font-size: clamp(30px, 4.4vw, 46px); letter-spacing: -0.025em; margin: 14px 0 8px; }
+h2 { font-size: 24px; margin: 0 0 10px; }
+h3 { font-size: 18px; margin: 0; }
+:focus-visible { outline: 3px solid #c97924; outline-offset: 2px; }
+[hidden] { display: none !important; }
+#save-status:empty, #feedback:empty { display: none; }
+
+.prac-subtitle {
+  margin: 0 0 14px;
+  color: var(--prac-muted);
+  font-size: 15.5px;
+  max-width: 780px;
+}
+
+.prac-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  background: var(--prac-surface);
+  border: 1px solid var(--prac-border);
+  border-radius: 13px;
+  margin-bottom: 16px;
+}
+.prac-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.prac-ribbon-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--prac-muted);
+  margin-right: 2px;
+}
+.prac-ribbon-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.prac-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--prac-border-strong);
+  background: var(--prac-surface-soft);
+  color: var(--prac-ink);
+  font: 600 12.5px/1.25 inherit;
+  cursor: pointer;
+  margin: 0;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.prac-chip:hover { background: #e5efe8; border-color: #628c77; }
+.prac-chip.active,
+.prac-chip[aria-pressed="true"] {
+  background: var(--prac-accent);
+  border-color: var(--prac-accent);
+  color: #ffffff;
+}
+
+.prac-setup-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
+  gap: 16px;
+  align-items: start;
+}
+
+article.prac-card {
+  padding: 18px 22px 22px;
+  border: 1px solid var(--prac-border);
+  background: var(--prac-surface);
+  border-radius: 14px;
+  margin: 0 0 18px;
+  min-width: 0;
+  box-shadow: 0 2px 10px rgba(18, 45, 38, 0.03);
+}
+.prac-setup-grid > article.prac-card { margin-bottom: 0; height: 100%; }
+
+label { display: block; font-weight: 650; font-size: 13.5px; margin: 12px 0 5px; color: var(--prac-ink); }
+textarea, input, select, button {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--prac-border-strong);
+  border-radius: 8px;
+  max-width: 100%;
+  color: var(--prac-ink);
+  background: var(--prac-surface);
+}
+select, input[type="text"], input:not([type]), textarea { background: #fbfdfb; width: 100%; }
+textarea { min-height: 82px; resize: vertical; }
+textarea#csv {
+  min-height: 128px;
+  font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+textarea#csv.is-dragover {
+  border-color: var(--prac-accent);
+  background: #eaf4ee;
+  box-shadow: 0 0 0 3px rgba(23, 73, 61, 0.18);
+}
+
+button, .prac-btn-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--prac-border-strong);
+  background: var(--prac-surface);
+  color: var(--prac-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  margin: 4px 6px 4px 0;
+}
+button:hover, .prac-btn-link:hover { background: #eaf2ec; border-color: #628c77; }
+button.primary, button#run, button#save-evidence {
+  background: var(--prac-accent);
+  border-color: var(--prac-accent);
+  color: #ffffff;
+}
+button.primary:hover, button#run:hover, button#save-evidence:hover {
+  background: var(--prac-accent-hover);
+  border-color: var(--prac-accent-hover);
+}
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.prac-task-note {
+  margin: 10px 0 4px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--prac-surface-soft);
+  border: 1px solid #dfeae2;
+  color: #25463b;
+  font-size: 13.8px;
+}
+.prac-btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 10px 0 4px; }
+.prac-file-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 12px 0 5px;
+}
+.prac-file-row label { margin: 0; }
+.prac-local-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: #e6f2ec;
+  color: #165741;
+  border: 1px solid #c0dacb;
+}
+.prac-drop-hint { font-weight: 500; font-size: 12.5px; color: var(--prac-muted); }
+
+.pair { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
+.pair > div { flex: 1 1 160px; min-width: 0; }
+.prac-run-row { margin: 12px 0 4px; }
+output { display: block; color: var(--prac-accent); font-weight: 650; margin-top: 6px; font-size: 14px; }
+
+/* Results Card */
+#result { margin-top: 18px; }
+.prac-result-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 16px;
+  margin-bottom: 12px;
+}
+.prac-result-head p { margin: 0; color: var(--prac-muted); font-size: 13.8px; }
+
+/* 4-Card Telemetry KPI Strip */
+.prac-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.prac-kpi {
+  background: var(--prac-surface-soft);
+  border: 1px solid var(--prac-border);
+  border-radius: 11px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.prac-kpi-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--prac-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.prac-kpi-val {
+  font: 700 20px/1.18 "Inter", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--prac-ink);
+  letter-spacing: -0.02em;
+}
+.prac-kpi-sub {
+  font-size: 12px;
+  color: var(--prac-muted);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+.prac-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: #e6f2ec;
+  color: #165741;
+  white-space: nowrap;
+}
+.prac-badge.ood { background: #f2ebfc; color: #5b21b6; }
+.prac-badge.neutral { background: #e8eeeb; color: #364d44; }
+
+/* Dual SVG Charts Grid */
+.prac-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.prac-chart-card {
+  border: 1px solid var(--prac-border);
+  border-radius: 12px;
+  background: #fbfdfb;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.prac-chart-head {
+  padding: 10px 14px;
+  background: var(--prac-surface);
+  border-bottom: 1px solid #e1ebe4;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.prac-chart-head h3 { font-size: 16.5px; color: var(--prac-ink); }
+.prac-chart-pill {
+  font: 600 11px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #e7f0ea;
+  color: #164839;
+}
+.prac-plot-wrap { padding: 8px 10px 4px; background: #fbfdfb; }
+.prac-plot { width: 100%; height: auto; display: block; user-select: none; }
+.prac-plot text { fill: #1b3b33; font: 12px "Inter", system-ui, sans-serif; }
+.prac-plot .axis-title { font-weight: 650; font-size: 12.5px; fill: #13312a; }
+.prac-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  padding: 7px 14px;
+  border-top: 1px solid #e4ede6;
+  border-bottom: 1px solid #e4ede6;
+  background: var(--prac-surface);
+  font-size: 12px;
+  color: var(--prac-muted);
+}
+.prac-legend span { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+.prac-swatch { width: 12px; height: 10px; border-radius: 2px; display: inline-block; flex-shrink: 0; }
+.prac-chart-note {
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #26443b;
+  background: #f5f9f6;
+  flex: 1 1 auto;
+}
+
+.scroll { overflow-x: auto; margin: 10px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 13.8px; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #dfe8e1; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--prac-muted); background: #f6faf7; }
+summary { cursor: pointer; font-weight: 650; color: var(--prac-ink); padding: 4px 0; }
+details { margin: 10px 0; }
+code { font-size: 0.92em; }
+#warn {
+  margin: 10px 0 12px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #eef5f9;
+  border: 1px solid #c4dbea;
+  color: #163a4f;
+  font-size: 13.5px;
+}
+#params {
+  background: #f6faf7;
+  border: 1px solid var(--prac-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+.prac-challenge {
+  margin: 14px 0;
+  padding: 13px 15px;
+  border: 1px solid var(--prac-border);
+  border-radius: 10px;
+  background: var(--prac-bg);
+  display: grid;
+  gap: 10px;
+}
+.prac-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 12px;
+}
+.prac-footer { color: var(--prac-muted); font-size: 13.5px; margin-top: 16px; }
+
+@media (max-width: 960px) {
+  .prac-setup-grid, .prac-charts-grid { grid-template-columns: 1fr; }
+  .prac-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .prac-kpi-grid { grid-template-columns: 1fr; }
+  article.prac-card { padding: 14px 15px 18px; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="studio-header" data-page="practical.html" data-mission="practical" data-methods="kinetics">
+  <a class="studio-brand" href="index.html"><span class="studio-brand-mark" aria-hidden="true">∿</span><span>Assay Evidence Studio</span></a>
+</header>
+
+<main id="main">
+  <h1>Enzyme kinetics practical</h1>
+  <p class="prac-subtitle">Do two preparations support a common saturation curve? Fit initial rates, predict unseen concentrations and defend the limits of your conclusion.</p>
+
+  <section class="prac-ribbon" aria-label="Practical presets and color accessibility">
+    <div id="prac-presets" class="prac-presets" role="group" aria-label="Curated kinetics presets">
+      <span class="prac-ribbon-lbl">Presets:</span>
+      <button type="button" class="prac-chip active" data-preset="puromycin" aria-pressed="true">Puromycin (Treloar 1974 · Distinct Vmax)</button>
+      <button type="button" class="prac-chip" data-preset="tight" aria-pressed="false">Tight-Binding Inhibition Sim</button>
+      <button type="button" class="prac-chip" data-preset="shared" aria-pressed="false">Shared Null Control</button>
+    </div>
+    <div class="prac-ribbon-right">
+      <button type="button" class="prac-chip" id="prac-cb" aria-pressed="false">Okabe–Ito palette</button>
+      <a class="prac-btn-link" href="kinetics.html" style="margin:0;min-height:32px;padding:4px 11px;font-size:12.5px">6-model workbench →</a>
+    </div>
+  </section>
+
+  <div class="prac-setup-grid">
+    <article class="prac-card">
+      <h2>Choose your practical</h2>
+      <label for="track">Learning track</label>
+      <select id="track">
+        <option value="ug">Undergraduate · 30 minutes</option>
+        <option value="grad">Graduate · 60 minutes</option>
+      </select>
+      <p id="task" class="prac-task-note"></p>
+      <label for="hyp">Record your hypothesis before fitting</label>
+      <textarea id="hyp" placeholder="Which model should predict better, and why?"></textarea>
+    </article>
+
+    <article class="prac-card">
+      <h2>Measurements</h2>
+      <p style="margin:0 0 8px;color:var(--prac-muted);font-size:13.8px">Use the 23 published galactosyltransferase rates, pick a preset above, or load a local CSV. Each row needs a positive concentration, initial rate and condition (<code>treated</code> or <code>untreated</code>) across 3–20 shared concentrations.</p>
+      <div class="prac-btn-row">
+        <button id="example" type="button">Load published example</button>
+        <a class="prac-btn-link" download href="puromycin.csv">Download example CSV</a>
+      </div>
+      <div class="prac-file-row">
+        <label for="file">Local assay CSV</label>
+        <span class="prac-local-badge" title="Parsed and fitted entirely in your browser; zero data uploaded">100% browser-local</span>
+      </div>
+      <input id="file" type="file" accept=".csv,text/csv">
+      <label for="csv">CSV observations <span class="prac-drop-hint">(drag &amp; drop a .csv file below)</span></label>
+      <textarea id="csv" rows="6" spellcheck="false"></textarea>
+      <div class="pair">
+        <div><label for="origin">Data source or run ID</label><input id="origin"></div>
+        <div><label for="xu">Concentration unit</label><input id="xu"></div>
+        <div><label for="yu">Initial-rate unit</label><input id="yu"></div>
+      </div>
+      <p class="prac-run-row"><button id="run" type="button">Fit and validate models</button></p>
+      <output id="feedback" aria-live="polite"></output>
+    </article>
+  </div>
+
+  <article id="result" class="prac-card" hidden>
+    <div class="prac-result-head">
+      <h2>Model comparison</h2>
+      <p id="info"></p>
+    </div>
+
+    <section id="prac-kpi-strip" class="prac-kpi-grid" aria-label="Model comparison telemetry"></section>
+
+    <div class="prac-charts-grid">
+      <section class="prac-chart-card" aria-labelledby="prac-curve-title">
+        <div class="prac-chart-head">
+          <h3 id="prac-curve-title">Michaelis–Menten Saturation &amp; OOD Zone</h3>
+          <span class="prac-chart-pill">v = Vmax·[S] / (Km + [S])</span>
+        </div>
+        <div class="prac-plot-wrap">
+          <svg id="prac-curve-svg" class="prac-plot" viewBox="0 0 660 340" role="img" aria-label="Michaelis-Menten saturation curves comparing Shared and Separate fits with shaded OOD extrapolation zone"></svg>
+        </div>
+        <div id="prac-curve-legend" class="prac-legend"></div>
+        <p id="prac-curve-note" class="prac-chart-note"></p>
+      </section>
+
+      <section class="prac-chart-card" aria-labelledby="prac-fold-title">
+        <div class="prac-chart-head">
+          <h3 id="prac-fold-title">Held-Out Concentration Fold RMSE</h3>
+          <span class="prac-chart-pill">Leave-1-[S]-Out CV</span>
+        </div>
+        <div class="prac-plot-wrap">
+          <svg id="prac-fold-svg" class="prac-plot" viewBox="0 0 660 340" role="img" aria-label="Grouped bar chart of held-out concentration fold RMSE for Shared versus Separate fits highlighting endpoint OOD folds"></svg>
+        </div>
+        <div id="prac-fold-legend" class="prac-legend"></div>
+        <p id="prac-fold-note" class="prac-chart-note"></p>
+      </section>
+    </div>
+
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Parameter sharing</th><th>Observation-weighted RMSE</th><th>Equal-concentration RMSE</th></tr></thead>
+        <tbody id="scores"></tbody>
+      </table>
+    </div>
+    <p id="warn"></p>
+    <details>
+      <summary>Inspect fitted parameters and validation folds</summary>
+      <pre id="params"></pre>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Held concentration</th><th>Rows</th><th>Shared RMSE</th><th>Separate RMSE</th></tr></thead>
+          <tbody id="folds"></tbody>
+        </table>
+      </div>
+    </details>
+
+    <h2 style="margin-top:16px">Interpret the evidence</h2>
+    <label for="answer">Claim, supporting number and limitation</label>
+    <textarea id="answer" placeholder="State which hypothesis generalized better, cite its pooled RMSE with units, and explain an out-of-distribution (OOD) limit."></textarea>
+    <details>
+      <summary>Check your reasoning</summary>
+      <p id="rubric"></p>
+    </details>
+    <div id="prac-challenge" class="prac-challenge"></div>
+
+    <div class="prac-actions">
+      <button id="save" type="button">Export lab record (JSON)</button>
+      <button id="pred" type="button">Export held-out predictions (CSV)</button>
+      <button id="export-md" type="button">Export Audit (.md)</button>
+      <button id="save-evidence" type="button">Save to evidence workspace</button>
+      <a class="prac-btn-link" href="workspace.html">Open workspace</a>
+    </div>
+    <p id="save-status" role="status"></p>
+  </article>
+
+  <p class="prac-footer">Reference measurements: <a href="https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/Puromycin.html">R datasets · Puromycin</a>. Analysis runs locally in your browser. Download your record before closing this page.</p>
+</main>
+
+<script src="results.js"></script>
+<script src="fit.js"></script>
+<script src="evidence-records.js"></script>
+<script src="studio-nav.js"></script>
+<script src="practical.js"></script>
+</body>
+</html>

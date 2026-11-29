@@ -1,10 +1,395 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Language and physics lab · Assay Evidence Studio</title><link rel="stylesheet" href="research.css"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="studio-nav.css"><style>
-.lab-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1rem}.lab-grid>section{min-width:0}.lab-grid canvas{display:block;width:100%;background:#102f32;border-radius:12px;touch-action:none}.lab-controls{display:flex;gap:1rem;flex-wrap:wrap;align-items:end}textarea{width:100%;font:inherit;padding:.6rem}#tokenInfo{overflow-wrap:anywhere}pre{white-space:pre-wrap}input[type=range]{width:100%}@media(max-width:760px){.lab-grid{grid-template-columns:1fr}}
-</style></head><body><a class="skip-link" href="#main">Skip to content</a><header class="studio-header" data-page="language.html" data-methods="language" data-related-href="https://github.com/tun539/assay-evidence-lab/blob/main/ml/MultilingualTraining.ipynb" data-related-label="Training notebook ↗"><a class="studio-brand" href="index.html"><span class="studio-brand-mark" aria-hidden="true">∿</span><span>Assay Evidence Studio</span></a></header><main id="main">
-<h1>Language and physics lab</h1><p class="intro">Can two languages drive the same scene? Follow a command from token counts to a structured action and test what changes when words are removed.</p>
-<section><label for="prompt">English or Spanish command</label><textarea id="prompt" rows="2">please drop the red ball</textarea><div class="lab-controls"><label>Output language <select id="target"><option value="es">Spanish</option><option value="en">English</option></select></label><button id="run">Run command</button><button id="example">Load Spanish example</button></div><p>Use drop or slide, ball or cube, and red, blue or green. Spanish equivalents are suelta or desliza, esfera or cubo, and rojo, azul or verde.</p><p id="status" role="status"></p></section>
-<div class="lab-grid"><section><h2>Transformation timeline</h2><label for="stage" id="stageName">Raw input</label><input id="stage" type="range" min="0" max="3" step="1" value="0"><pre id="stageData"></pre><canvas id="scene" width="720" height="430" tabindex="0" aria-label="Rotatable three-dimensional token or physics scene. Use left and right arrow keys to rotate."></canvas><label>Simulation time <input id="time" type="range" min="0" max="4" value="0" step=".02"></label><button id="play">Play simulation</button></section>
-<section><h2>Inspect the model</h2><label>Token <select id="token"></select></label><p id="tokenInfo"></p><p id="uncertainty"></p><ol id="classes"></ol><p>Token positions show three centered coordinates of the learned class-weight vectors. Paths use all 12 dimensions and shortest paths on an undirected four-nearest-neighbor graph. Beams represent signed token contributions to the selected meaning’s logit.</p><p>Class entropy measures uncertainty over the 12 authored meanings. An independent grammar check blocks physics when the input is unsupported or the predicted meaning disagrees with the parse.</p></section></div>
-<section><h2>Reproduce the training</h2><p id="training"></p><p>Training and test prompts use disjoint templates while sharing the same meaning inventory. The notebook builds the dataset in Pandas and trains equivalent classifiers in NumPy, PyTorch and TensorFlow.</p><a href="https://github.com/tun539/assay-evidence-lab/blob/main/ml/MultilingualTraining.ipynb">Open the Jupyter notebook</a></section>
-</main><script src="language-model.js"></script><script src="language.js"></script><script src="studio-nav.js"></script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Language and Physics Lab: multilingual EN/ES command grounding, symbolic grammar safety gate, gradient-guided token compression, HiDPI 3D weight-space & rigid-body physics, and checkpoint verification.">
+<title>Language and physics lab · Assay Evidence Studio</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="studio-nav.css">
+<link rel="stylesheet" href="kinetics.css">
+<style>
+  .lang-save-msg {
+    margin: 0 0 10px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    background: #e7f3ec;
+    border: 1px solid #bcd7c6;
+    font-size: 13.5px;
+    font-weight: 650;
+    color: #144d38;
+  }
+  .lang-command-card {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .lang-preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+  }
+  .lang-preset-lbl {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--kw-muted);
+    margin-right: 2px;
+  }
+  .lang-input-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(150px, 0.55fr) auto;
+    gap: 10px 14px;
+    align-items: end;
+  }
+  .lang-input-grid textarea {
+    width: 100%;
+    min-height: 54px;
+    padding: 8px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--kw-border-strong);
+    background: var(--kw-surface-soft);
+    font: 500 14.5px/1.4 "Inter", system-ui, sans-serif;
+    resize: vertical;
+  }
+  .lang-btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .lang-grammar-hint {
+    margin: 0;
+    font-size: 13px;
+    color: var(--kw-muted);
+  }
+  .lang-grammar-hint code {
+    background: #eef4ef;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 12.2px;
+  }
+  .lang-gate-status {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 9px;
+    font-size: 13.5px;
+    font-weight: 600;
+    background: #e8f5ee;
+    border: 1px solid #bdd9c9;
+    color: #144936;
+  }
+  .lang-gate-status.is-held {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    color: #92400e;
+  }
+  .lang-lab-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+    margin-bottom: 18px;
+  }
+  .lang-lab-grid > section {
+    min-width: 0;
+  }
+  .lang-card-body {
+    padding: 12px 15px 14px;
+    display: grid;
+    gap: 9px;
+  }
+  .lang-slider-hint {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--kw-muted);
+  }
+  #stage {
+    width: 100%;
+    accent-color: var(--kw-accent);
+  }
+  #stageData {
+    margin: 0;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: #f4f8f5;
+    border: 1px solid #d7e4dc;
+    font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .lang-canvas-wrap {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #224b4a;
+    background: #0d2629;
+  }
+  #scene {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 720 / 430;
+    background: #0d2629;
+    touch-action: none;
+  }
+  .lang-sim-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    align-items: center;
+  }
+  .lang-time-field {
+    flex: 1 1 220px;
+    display: grid;
+    gap: 4px;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--kw-muted);
+  }
+  .lang-time-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .lang-time-row input[type="range"] {
+    flex: 1 1 auto;
+    accent-color: var(--kw-accent);
+  }
+  #timeReadout {
+    font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--kw-ink);
+    min-width: 48px;
+    text-align: right;
+  }
+  #lang-probs-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    background: #fbfdfb;
+    border-radius: 8px;
+  }
+  .lang-inspector-body {
+    padding: 12px 15px 15px;
+    display: grid;
+    gap: 10px;
+  }
+  .lang-token-info {
+    margin: 0;
+    padding: 8px 11px;
+    border-radius: 8px;
+    background: #f5f9f6;
+    border: 1px solid #dbe6df;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .lang-uncertainty {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 650;
+    color: var(--kw-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .lang-classes {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 13.2px;
+    color: #24433a;
+    font-variant-numeric: tabular-nums;
+    display: grid;
+    gap: 3px;
+  }
+  .lang-note {
+    margin: 0;
+    font-size: 12.8px;
+    color: var(--kw-muted);
+    line-height: 1.48;
+  }
+  .lang-challenge-wrap {
+    display: grid;
+    gap: 12px;
+  }
+  .lang-challenge-q-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .lang-challenge-q {
+    background: #f8fbf8;
+    border: 1px solid #d4e0d8;
+    border-radius: 10px;
+    padding: 12px;
+    display: grid;
+    gap: 7px;
+    align-content: start;
+  }
+  .lang-challenge-q p {
+    margin: 0 0 2px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--kw-ink);
+  }
+  .lang-opt-btn {
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--kw-border-strong);
+    background: #ffffff;
+    color: var(--kw-ink);
+    font-size: 12.8px;
+    line-height: 1.4;
+    font-weight: 500;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+  .lang-opt-btn:hover {
+    background: #eaf3ed;
+    border-color: #5b8873;
+  }
+  .lang-opt-btn[aria-pressed="true"] {
+    background: var(--kw-accent);
+    border-color: var(--kw-accent);
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .lang-challenge-fb {
+    margin: 0;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: var(--kw-info-bg);
+    border: 1px solid var(--kw-info-border);
+    font-size: 13px;
+    font-weight: 600;
+    color: #163a4f;
+  }
+  @media (max-width: 980px) {
+    .lang-lab-grid,
+    .lang-challenge-q-grid,
+    .lang-input-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="studio-header" data-page="language.html" data-methods="language" data-related-href="https://github.com/tun539/assay-evidence-lab/blob/main/ml/MultilingualTraining.ipynb" data-related-label="Training notebook ↗"><a class="studio-brand" href="index.html"><span class="studio-brand-mark" aria-hidden="true">∿</span><span>Assay Evidence Studio</span></a></header>
+
+<main class="kw-main" id="main">
+  <section class="kw-topbar" aria-label="Language and physics lab overview">
+    <div class="kw-title-wrap">
+      <p class="kw-eyebrow">Multilingual Grounding · Symbolic Safety Gate · Gradient Compression</p>
+      <h1>Language and physics lab</h1>
+      <p class="kw-subtitle intro">Can two languages drive the same scene? Follow a command from token counts to a structured action and test what changes when words are removed.</p>
+    </div>
+    <div class="kw-top-actions">
+      <button type="button" class="kw-chip" id="lang-cb" aria-pressed="false">Okabe–Ito</button>
+      <button type="button" class="kw-btn" id="export-md">Export Audit (.md)</button>
+      <a class="kw-btn" href="workspace.html">Open workspace →</a>
+      <button type="button" class="kw-btn primary" id="save-evidence">Save to workspace</button>
+    </div>
+  </section>
+
+  <p id="save-status" role="status" class="lang-save-msg"></p>
+
+  <section class="kw-section-card lang-command-card" aria-label="Command input and stress presets">
+    <div class="lang-preset-row" id="lang-presets" role="group" aria-label="Curated stress presets">
+      <span class="lang-preset-lbl">Stress presets:</span>
+      <button type="button" class="kw-chip" data-preset="en_fillers">EN + Fillers</button>
+      <button type="button" class="kw-chip" data-preset="es_fillers">ES + Fillers</button>
+      <button type="button" class="kw-chip" data-preset="conflict">Conflicting Action (Safety Hold)</button>
+      <button type="button" class="kw-chip" data-preset="oov">Out-of-Vocabulary (Gate Blocks)</button>
+    </div>
+
+    <div class="lang-input-grid">
+      <div class="kw-field">
+        <label for="prompt">English or Spanish command</label>
+        <textarea id="prompt" rows="2">please drop the red ball</textarea>
+      </div>
+      <div class="kw-field">
+        <label for="target">Output language</label>
+        <select id="target">
+          <option value="es">Spanish</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      <div class="lang-btn-group">
+        <button id="run" type="button" class="kw-btn primary">Run command</button>
+        <button id="example" type="button" class="kw-btn">Load Spanish example</button>
+      </div>
+    </div>
+
+    <p class="lang-grammar-hint">Use <code>drop</code> or <code>slide</code>, <code>ball</code> or <code>cube</code>, and <code>red</code>, <code>blue</code> or <code>green</code>. Spanish equivalents are <code>suelta</code> or <code>desliza</code>, <code>esfera</code> or <code>cubo</code>, and <code>rojo</code>, <code>azul</code> or <code>verde</code>.</p>
+    <p id="status" role="status" class="lang-gate-status"></p>
+  </section>
+
+  <section class="kw-kpi-grid" id="lang-kpi-strip" aria-label="Language grounding and safety telemetry"></section>
+
+  <div class="lang-lab-grid">
+    <section class="kw-card" aria-labelledby="timeline-heading">
+      <div class="kw-card-head">
+        <h2 id="timeline-heading">Transformation timeline</h2>
+        <label for="stage" id="stageName" class="kw-eq-pill">Raw input</label>
+      </div>
+      <div class="lang-card-body">
+        <div class="lang-slider-hint">Pipeline stage: 0 Raw input · 1 Parsed record · 2 Gradient compression · 3 3D physics</div>
+        <input id="stage" type="range" min="0" max="3" step="1" value="0">
+        <pre id="stageData"></pre>
+        <div class="lang-canvas-wrap">
+          <canvas id="scene" width="720" height="430" tabindex="0" aria-label="Rotatable three-dimensional token or physics scene. Use left and right arrow keys to rotate."></canvas>
+        </div>
+        <div class="lang-sim-bar">
+          <label class="lang-time-field" for="time">
+            <span>Simulation time</span>
+            <span class="lang-time-row">
+              <input id="time" type="range" min="0" max="4" value="0" step=".02">
+              <span id="timeReadout">0.00 s</span>
+            </span>
+          </label>
+          <button id="play" type="button" class="kw-btn primary">Play simulation</button>
+        </div>
+      </div>
+      <div class="kw-explain" id="lang-stage-explain" aria-live="polite"></div>
+    </section>
+
+    <section class="kw-card" aria-labelledby="inspect-heading">
+      <div class="kw-card-head">
+        <h2 id="inspect-heading">Inspect the model</h2>
+        <button type="button" class="kw-mini-btn" id="export-probs-svg">Export SVG</button>
+      </div>
+      <div class="kw-plot-stage">
+        <svg id="lang-probs-svg" viewBox="0 0 680 300" role="img" aria-label="Top-5 predicted meanings and per-token signed logit contributions"></svg>
+      </div>
+      <div class="kw-legend-row">
+        <div class="kw-legend-items" id="lang-probs-legend"></div>
+      </div>
+      <div class="lang-inspector-body">
+        <div class="kw-field">
+          <label for="token">Token</label>
+          <select id="token"></select>
+        </div>
+        <p id="tokenInfo" class="lang-token-info"></p>
+        <p id="uncertainty" class="lang-uncertainty"></p>
+        <ol id="classes" class="lang-classes"></ol>
+        <p class="lang-note">Token positions show three centered coordinates of the learned class-weight vectors. Paths use all 12 dimensions and shortest paths on an undirected four-nearest-neighbor graph. Beams represent signed token contributions to the selected meaning’s logit.</p>
+        <p class="lang-note">Class entropy measures uncertainty over the 12 authored meanings. An independent grammar check blocks physics when the input is unsupported or the predicted meaning disagrees with the parse.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="kw-section-card lang-challenge-wrap" id="lang-challenge" aria-label="Verification checkpoint"></section>
+
+  <section class="kw-section-card" aria-labelledby="repro-heading">
+    <div class="kw-section-head">
+      <h2 id="repro-heading">Reproduce the training</h2>
+      <a class="kw-btn" href="https://github.com/tun539/assay-evidence-lab/blob/main/ml/MultilingualTraining.ipynb" target="_blank" rel="noopener noreferrer">Open the Jupyter notebook ↗</a>
+    </div>
+    <p id="training" style="margin:0 0 8px;font-weight:600"></p>
+    <p style="margin:0;color:var(--kw-muted)">Training and test prompts use disjoint templates while sharing the same meaning inventory. The notebook builds the dataset in Pandas and trains equivalent classifiers in NumPy, PyTorch and TensorFlow.</p>
+  </section>
+</main>
+
+<script src="language-model.js"></script>
+<script src="evidence-records.js"></script>
+<script src="language.js"></script>
+<script src="studio-nav.js"></script>
+</body>
+</html>

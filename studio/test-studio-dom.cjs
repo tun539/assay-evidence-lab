@@ -900,11 +900,17 @@ for (const page of htmlFiles) {
   const res = bootPage('research.html');
   assert.ok(res.doc.querySelectorAll('svg').filter(s => s.innerHTML.trim().length > 20).length >= 2, 'research.html: summary charts empty');
   assert.ok(res.doc.querySelectorAll('tbody').filter(tb => tb.children.length > 0).length >= 2, 'research.html: summary tables empty');
+  assert.equal(res.doc.getElementById('res-kpi-strip').children.length, 6, 'research.html: expected 6 rendered KPI cards');
+  assert.ok(res.doc.getElementById('res-challenge'), 'research.html: missing #res-challenge');
 }
 
 {
   const lang = bootPage('language.html');
   assert.ok(lang.doc.querySelectorAll('canvas').some(c => (c._draws || 0) > 0), 'language.html: calibration canvas not drawn');
+  assert.equal(lang.doc.getElementById('lang-kpi-strip').children.length, 6, 'language.html: expected 6 rendered KPI cards');
+  assert.ok(lang.doc.getElementById('lang-probs-svg').innerHTML.length > 40, 'language.html: #lang-probs-svg empty');
+  assert.ok(lang.doc.getElementById('save-evidence'), 'language.html: missing workspace #save-evidence button');
+  assert.ok(lang.doc.getElementById('lang-challenge'), 'language.html: missing #lang-challenge');
 }
 
 {
@@ -940,6 +946,10 @@ for (const page of htmlFiles) {
   assert.ok(st.doc.getElementById('struct-challenge-feedback').textContent.length > 5, 'structure.html: challenge click did not update feedback');
 
   const pr = bootPage('practical.html');
+  assert.equal(pr.doc.getElementById('prac-kpi-strip').children.length, 4, 'practical.html: initial 4 KPI cards not hydrated');
+  assert.ok(!pr.doc.getElementById('prac-kpi-strip').textContent.includes('[object Object]'), 'practical.html: #prac-kpi-strip must not render [object Object]');
+  assert.ok(/<(?:path|circle|rect)\b/.test(pr.doc.getElementById('prac-curve-svg').innerHTML), 'practical.html: #prac-curve-svg empty on load');
+  assert.ok(/<rect\b/.test(pr.doc.getElementById('prac-fold-svg').innerHTML), 'practical.html: #prac-fold-svg empty on load');
   pr.doc.getElementById('example').click();
   pr.doc.getElementById('run').click();
   assert.ok(pr.doc.getElementById('prac-challenge'), 'practical.html: #prac-challenge not injected after fitting');
