@@ -156,14 +156,17 @@ button, select { cursor: pointer; }
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  max-width: 100%;
 }
 .ex-segmented {
   display: inline-flex;
+  flex-wrap: wrap;
   padding: 3px;
   border-radius: 9px;
   background: var(--ex-soft);
   border: 1px solid var(--ex-border);
   gap: 2px;
+  max-width: 100%;
 }
 .ex-segmented button {
   min-height: 29px;
@@ -200,6 +203,8 @@ button, select { cursor: pointer; }
   font-weight: 650;
   color: var(--ex-muted);
   margin: 0;
+  min-width: 0;
+  max-width: 100%;
 }
 .ex-field select,
 .ex-field input[type="range"] {
@@ -210,6 +215,9 @@ button, select { cursor: pointer; }
   background: #f9fcfa;
   color: var(--ex-ink);
   font-size: 13.5px;
+  width: 100%;
+  max-width: 100%;
+  text-overflow: ellipsis;
 }
 .ex-range-wrap {
   display: flex;
@@ -249,6 +257,8 @@ button, select { cursor: pointer; }
   background: var(--ex-surface);
   border: 1px solid var(--ex-border);
   border-radius: 13px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .ex-kpi-lbl {
   font-size: 11.2px;
@@ -402,7 +412,10 @@ button, select { cursor: pointer; }
   border-radius: 16px;
   padding: 18px 20px;
   margin-bottom: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
+.ex-split-2 > *, .ex-stage-grid > * { min-width: 0; }
 .ex-card-head {
   display: flex;
   flex-wrap: wrap;
@@ -473,7 +486,9 @@ button, select { cursor: pointer; }
   margin-bottom: 10px;
 }
 .ex-table-controls input[type="search"] {
-  min-width: 240px;
+  min-width: 0;
+  width: min(320px, 100%);
+  flex: 1 1 200px;
   padding: 7px 11px;
   border-radius: 8px;
   border: 1px solid #a7bdb0;
@@ -543,9 +558,10 @@ tr.ex-row-selected { background: #e8f5ee; }
   .ex-controls-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 920px) {
-  .ex-stage-grid, .ex-split-2, .ex-leak-grid { grid-template-columns: 1fr; }
+  .ex-stage-grid, .ex-split-2, .ex-leak-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
   .ex-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ex-controls-bar { grid-template-columns: 1fr; }
+  .ex-controls-bar { grid-template-columns: minmax(0, 1fr); }
+  .ex-table-controls label { width: 100%; flex-wrap: wrap; }
 }

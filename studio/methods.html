@@ -55,8 +55,8 @@ footer{padding:16px clamp(18px,4vw,44px) 32px;border-top:1px solid #d4dfd5}
 
 <section id="workspace">
   <h2>Evidence workspace</h2>
-  <p>The portable Evidence Workspace stores structured records under schema <code>assay-evidence/1</code> in browser <code>localStorage</code>. Each record carries an evidence kind (<code>measured</code> or <code>simulated</code>), dataset name, method, metric, finite numeric value, unit, provenance URL, timestamp, and a JSON details object.</p>
-  <p>Direct metric subtraction is enabled only when two records share the same evidence type, dataset, metric, unit, and <code>comparisonKey</code>. Records with different scopes are displayed side by side without computing a misleading delta. Packets export to JSON (lossless re-import), CSV (tabular summary), and Markdown (peer-review report).</p>
+  <p>The portable Evidence Workspace stores structured records from all 11 quantitative labs under schema <code>assay-evidence/1</code> in browser <code>localStorage</code>. Each record carries an evidence kind (<code>measured</code> or <code>simulated</code>), dataset name, method, metric, finite numeric value, unit, provenance URL, timestamp, optional self-check rubric scores (<code>selfCheckScore</code> / <code>selfCheckTotal</code>), and a JSON details object.</p>
+  <p>Direct metric subtraction is enabled only when two records share the same evidence type, dataset, metric, unit, and <code>comparisonKey</code>. Records export with FIPS 180-4 <strong>SHA-256 tamper verification</strong> (canonical sorted JSON signatures), CSV tables, Print/PDF views, and Markdown audit reports including aggregated self-check rubric summaries.</p>
   <p><a href="workspace.html">Open the Evidence Workspace</a></p>
 </section>
 
@@ -124,8 +124,8 @@ footer{padding:16px clamp(18px,4vw,44px) 32px;border-top:1px solid #d4dfd5}
 </section>
 
 <section id="cytology">
-  <h2>Cytology classifier</h2>
-  <p>NucleusAudit uses 569 Wisconsin Diagnostic Breast Cancer specimens. The primary pipeline fits standardized logistic regression using 455 training specimens and evaluates predictions on a stratified holdout of 114. The nested cross-validation benchmark compares logistic regression, k-nearest neighbors, RBF SVM, random forest, and a class-prior baseline on 5 × 4 stratified folds with paired bootstrap Brier intervals.</p>
+  <h2>Cytology classifier &amp; probability calibration benchmark</h2>
+  <p>NucleusAudit uses 569 Wisconsin Diagnostic Breast Cancer specimens. The primary pipeline fits standardized logistic regression using 455 training specimens and evaluates predictions on a stratified holdout of 114. The nested cross-validation benchmark compares logistic regression, k-nearest neighbors, RBF SVM, random forest, and a class-prior baseline on 5 × 4 stratified outer folds with paired class-stratified bootstrap Brier intervals, 10-bin Expected Calibration Error (ECE), Log Loss (BCE), Murphy (1973) Brier decomposition (Uncertainty − Resolution + Reliability), Decision Curve Net Benefit (guarded at τ ≥ 0.99), stateful permalink snapshots, and live Colab JSON benchmark import.</p>
   <p><a href="https://doi.org/10.24432/C5DW2B">Wolberg, Street and Mangasarian · UCI dataset</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_breast_cancer.html">scikit-learn dataset loader</a> · <a href="https://github.com/tun539/assay-evidence-lab/blob/main/NucleusAudit/README.md">Model report and split design</a> · <a href="research.html">Nested cross-validation benchmark</a></p>
 </section>
 
@@ -152,7 +152,7 @@ footer{padding:16px clamp(18px,4vw,44px) 32px;border-top:1px solid #d4dfd5}
 
 <section id="language">
   <h2>Language and physics lab</h2>
-  <p>A bag-of-words multinomial linear classifier maps English and Spanish commands across 12 structured action–object–color meanings using disjoint training and test phrasing templates. Equivalent implementations in NumPy, PyTorch, and TensorFlow are provided in the companion notebook. An independent grammar validator prevents physics execution when a prompt is out of scope or disagrees with the predicted meaning.</p>
+  <p>A bag-of-words multinomial linear classifier maps English and Spanish commands across 12 structured action–object–color meanings using disjoint training (96) and held-out (48) phrasing templates. Equivalent implementations in NumPy, PyTorch, and TensorFlow are provided in the companion notebook, and Colab-trained weight matrices (<code>{ vocab, meanings, weights, bias, dictionary }</code>) can be hot-loaded directly into the browser. An independent symbolic grammar validator prevents physics execution when a prompt contains out-of-vocabulary words or conflicting slots, while gradient-guided beam compression prunes low-impact filler words while preserving both parse and classifier argmax.</p>
   <p><a href="https://github.com/tun539/assay-evidence-lab/blob/main/ml/MultilingualTraining.ipynb">Executed bilingual training notebook</a> · <a href="language.html">Open the Language and Physics Lab</a></p>
 </section>
 </main>
