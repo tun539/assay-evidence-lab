@@ -50,6 +50,18 @@
 tr.diff-row td{background:#f9f1e4}
 textarea{display:block;width:100%;min-height:96px;font:inherit;padding:.65rem;border:1px solid #8ca999;border-radius:8px;margin-top:.35rem}
 .empty-state{padding:1.4rem;border-radius:10px;border:1px dashed #9fb7a8;background:#f8fbf7;color:#3e5e52}
+.status-warn{color:#8a2c1c;background:#fcebe6;border:1px solid #d7a89c;padding:.45rem .7rem;border-radius:8px;font-weight:600}
+@media print{
+  .studio-header,.studio-context-bar,.sp-page-bar,.skip-link,.work-actions,.toolbar,input,select,.card-footer,.card-footer button,.compare-head button{display:none!important}
+  body{background:#fff}
+  main{max-width:none;padding:0}
+  section{border-color:#c8d9cd;margin:12px 0;padding:12px}
+  .facts div{background:#f2f6f1;color:#183c35;border:1px solid #8ca999}
+  .facts strong{color:#17483c}
+  .records article,.compare-box{break-inside:avoid}
+  .records pre{max-height:none;overflow:visible}
+  textarea{border-color:#c8d9cd;min-height:0;overflow:visible}
+}
 </style>
 </head>
 <body>
@@ -125,6 +137,7 @@ textarea{display:block;width:100%;min-height:96px;font:inherit;padding:.65rem;bo
   <div class="work-actions">
     <button id="export" class="primary" type="button">Export JSON packet</button>
     <button id="export-md" type="button">Export Markdown report</button>
+    <button id="print-pdf" type="button">Print / Save PDF</button>
     <button id="copy-md" type="button">Copy Markdown</button>
     <button id="export-csv" type="button">Export CSV table</button>
     <label>Import JSON packet <input id="import" type="file" accept=".json,application/json"></label>

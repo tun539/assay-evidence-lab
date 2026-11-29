@@ -913,4 +913,38 @@ for (const page of htmlFiles) {
   assert.ok(at.doc.getElementById('station-title').textContent.trim().length > 0, 'atlas.html: station title not hydrated');
 }
 
+// 3. Cross-track unicorn integration checks (StudioPrefs page bar, signed PDF workspace, local challenges)
+{
+  const kin = bootPage('kinetics.html');
+  const prefsSrc = fs.readFileSync(path.join(studioDir, 'studio-prefs.js'), 'utf8');
+  vm.runInContext(prefsSrc, kin.ctx, { filename: 'kinetics.html:studio-prefs.js' });
+  vm.runInContext("StudioPrefs.syncPageBar('kinetics.html');", kin.ctx);
+  assert.ok(kin.doc.getElementById('sp-page-bar'), 'kinetics.html: #sp-page-bar must mount');
+  assert.ok(kin.doc.getElementById('sp-page-colab').href.includes('BioAI_PyTorch_ML_RL_Suite.ipynb'), 'kinetics.html: missing Colab notebook CTA');
+  const h1En = kin.doc.getElementById('workbench-heading').textContent;
+  vm.runInContext("StudioPrefs.save({ lang: 'vi' }); StudioPrefs.syncPageBar('kinetics.html');", kin.ctx);
+  assert.notEqual(kin.doc.getElementById('workbench-heading').textContent, h1En, 'kinetics.html: VI translation did not apply to H1');
+  vm.runInContext("StudioPrefs.save({ lang: 'en' }); StudioPrefs.syncPageBar('kinetics.html');", kin.ctx);
+  assert.equal(kin.doc.getElementById('workbench-heading').textContent, h1En, 'kinetics.html: EN restoration failed on H1');
+
+  const ws = bootPage('workspace.html');
+  assert.ok(ws.doc.getElementById('print-pdf'), 'workspace.html: missing #print-pdf button');
+  ws.doc.getElementById('load-sample').click();
+  assert.equal(ws.doc.getElementById('print-pdf').disabled, false, 'workspace.html: #print-pdf should enable after loading sample');
+
+  const st = bootPage('structure.html');
+  assert.ok(st.doc.getElementById('struct-challenge'), 'structure.html: missing #struct-challenge');
+  const stBtns = st.doc.querySelectorAll('#struct-challenge-questions button');
+  assert.ok(stBtns.length >= 2, 'structure.html: expected interactive challenge answer buttons');
+  stBtns[0].click();
+  assert.ok(st.doc.getElementById('struct-challenge-feedback').textContent.length > 5, 'structure.html: challenge click did not update feedback');
+
+  const pr = bootPage('practical.html');
+  pr.doc.getElementById('example').click();
+  pr.doc.getElementById('run').click();
+  assert.ok(pr.doc.getElementById('prac-challenge'), 'practical.html: #prac-challenge not injected after fitting');
+  const prBtns = pr.doc.querySelectorAll('#prac-challenge button');
+  assert.ok(prBtns.length >= 4, 'practical.html: expected 2-question challenge buttons');
+}
+
 console.log(`DOM + WebGL2 geometry + interactive hydration verified across all ${htmlFiles.length} Studio pages (0 uncaught errors).`);

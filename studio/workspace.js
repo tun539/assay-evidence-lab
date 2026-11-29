@@ -1,6 +1,11 @@
 'use strict';
 
 const get = id => document.getElementById(id);
+const setStatus = (msg, isWarn = false) => {
+  const el = get('status');
+  el.textContent = msg;
+  el.className = isWarn ? 'status-warn' : '';
+};
 const svgNs = 'http://www.w3.org/2000/svg';
 const selected = [];
 const add = (parent, tag, content) => {
@@ -183,7 +188,7 @@ function render() {
   try {
     runs = evidenceRecords.read();
   } catch (error) {
-    get('status').textContent = error.message;
+    setStatus(error.message, true);
     return;
   }
 
@@ -237,7 +242,7 @@ function render() {
     box.onchange = () => {
       if (box.checked && selected.length === 2) {
         box.checked = false;
-        get('status').textContent = 'Clear one selection before choosing another.';
+        setStatus('Clear one selection before choosing another.');
         return;
       }
       if (box.checked) selected.push(run.id);
@@ -246,7 +251,7 @@ function render() {
         if (idx >= 0) selected.splice(idx, 1);
       }
       card.classList.toggle('is-selected', box.checked);
-      get('status').textContent = '';
+      setStatus('');
       compare();
     };
 
@@ -274,9 +279,9 @@ function render() {
         const idx = selected.indexOf(run.id);
         if (idx >= 0) selected.splice(idx, 1);
         render();
-        get('status').textContent = 'Removed "' + run.title + '".';
+        setStatus('Removed "' + run.title + '".');
       } catch (error) {
-        get('status').textContent = error.message;
+        setStatus(error.message, true);
       }
     };
   }
@@ -284,6 +289,7 @@ function render() {
   const hasRuns = runs.length > 0;
   get('export').disabled = !hasRuns;
   get('export-md').disabled = !hasRuns;
+  get('print-pdf').disabled = !hasRuns;
   get('copy-md').disabled = !hasRuns;
   get('export-csv').disabled = !hasRuns;
   get('clear-all').disabled = !hasRuns;
@@ -308,7 +314,7 @@ get('note').addEventListener('input', () => {
   try {
     evidenceRecords.saveNote(get('note').value);
   } catch (error) {
-    get('status').textContent = error.message;
+    setStatus(error.message, true);
   }
 });
 
@@ -322,29 +328,28 @@ get('load-sample').onclick = () => {
     }
     selected.splice(0, selected.length, ...packet.runs.map(run => run.id));
     render();
-    get('status').textContent = added
+    setStatus(added
       ? 'Loaded ' + added + ' sample kinetics records and selected them for comparison.'
-      : 'Sample kinetics records are already in your workspace and selected for comparison.';
+      : 'Sample kinetics records are already in your workspace and selected for comparison.');
   } catch (error) {
-    get('status').textContent = error.message;
+    setStatus(error.message, true);
   }
 };
 
 get('export').onclick = () => {
-  const packet = {
-    schema: 'assay-evidence/1',
-    exportedAt: new Date().toISOString(),
-    note: get('note').value,
-    runs: evidenceRecords.read(),
-  };
+  const packet = evidenceRecords.signPacket(evidenceRecords.read(), get('note').value);
   downloadFile('assay-evidence-packet.json', JSON.stringify(packet, null, 2), 'application/json');
-  get('status').textContent = 'Exported JSON evidence packet (' + packet.runs.length + ' runs).';
+  setStatus(`Exported signed JSON packet (${packet.runs.length} runs · SHA-256 ${packet.integrity.sha256.slice(0, 8)}…)`);
 };
 
 get('export-md').onclick = () => {
   const current = evidenceRecords.read();
   downloadFile('assay-evidence-report.md', evidenceRecords.toMarkdown(current, get('note').value), 'text/markdown;charset=utf-8');
-  get('status').textContent = 'Exported Markdown review report (' + current.length + ' runs).';
+  setStatus('Exported Markdown review report (' + current.length + ' runs).');
+};
+
+get('print-pdf').onclick = () => {
+  if (typeof window.print === 'function') window.print();
 };
 
 get('copy-md').onclick = async () => {
@@ -352,16 +357,16 @@ get('copy-md').onclick = async () => {
   const report = evidenceRecords.toMarkdown(current, get('note').value);
   try {
     await navigator.clipboard.writeText(report);
-    get('status').textContent = 'Copied Markdown report (' + current.length + ' runs) to clipboard.';
+    setStatus('Copied Markdown report (' + current.length + ' runs) to clipboard.');
   } catch {
-    get('status').textContent = 'Clipboard unavailable in this browser context. Use Export Markdown report instead.';
+    setStatus('Clipboard unavailable in this browser context. Use Export Markdown report instead.');
   }
 };
 
 get('export-csv').onclick = () => {
   const current = evidenceRecords.read();
   downloadFile('assay-evidence-summary.csv', evidenceRecords.toCsv(current), 'text/csv;charset=utf-8');
-  get('status').textContent = 'Exported CSV summary table (' + current.length + ' runs).';
+  setStatus('Exported CSV summary table (' + current.length + ' runs).');
 };
 
 get('import').onchange = async e => {
@@ -370,15 +375,22 @@ get('import').onchange = async e => {
   try {
     if (file.size > 1_100_000) throw Error('Choose an evidence packet smaller than 1.1 MB.');
     const packet = JSON.parse(await file.text());
+    const check = evidenceRecords.verifyPacket(packet);
     const added = evidenceRecords.merge(packet);
     if (!get('note').value && typeof packet.note === 'string') {
       get('note').value = packet.note.slice(0, 2000);
       evidenceRecords.saveNote(get('note').value);
     }
     render();
-    get('status').textContent = added + ' records imported. Existing records were kept.';
+    if (check.status === 'verified') {
+      setStatus(`Imported ${added} records · SHA-256 verified (${check.expected.slice(0, 8)}…).`);
+    } else if (check.status === 'tampered') {
+      setStatus(`Imported ${added} records · WARNING: SHA-256 mismatch (modified after export)!`, true);
+    } else {
+      setStatus(`Imported ${added} records (unsigned legacy packet).`);
+    }
   } catch (error) {
-    get('status').textContent = error.message;
+    setStatus(error.message, true);
   } finally {
     e.target.value = '';
   }
@@ -389,7 +401,7 @@ get('clear-all').onclick = () => {
   evidenceRecords.clear();
   selected.splice(0, selected.length);
   render();
-  get('status').textContent = 'Workspace cleared.';
+  setStatus('Workspace cleared.');
 };
 
 window.addEventListener('storage', () => {

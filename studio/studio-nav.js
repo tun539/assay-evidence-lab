@@ -68,15 +68,40 @@
     document.head.append(script);
   }
 
-  function buildHeader(header) {
-    const page = (header.dataset.page || currentPageName()).toLowerCase();
-    const labsHref = page === 'index.html' ? '#labs-title' : 'index.html#labs-title';
-    const tr = typeof StudioPrefs !== 'undefined' ? StudioPrefs.t() : {
+  function getHeaderTranslations() {
+    return typeof StudioPrefs !== 'undefined' ? StudioPrefs.t() : {
       atlas: '3D atlas',
       labs: 'Labs',
       workspace: 'Evidence workspace',
       resources: 'Resources',
     };
+  }
+
+  function localizeHeader(header) {
+    if (!header) return;
+    const rightBox = header.querySelector('.studio-header-right');
+    if (!rightBox) {
+      buildHeader(header);
+      return;
+    }
+    const tr = getHeaderTranslations();
+    const atlasEl = header.querySelector('[data-sp-nav="atlas"]');
+    const labsEl = header.querySelector('[data-sp-nav="labs"]');
+    const wsEl = header.querySelector('[data-sp-nav="workspace"]');
+    const resEl = header.querySelector('[data-sp-nav="resources"]');
+    if (atlasEl) atlasEl.textContent = tr.atlas;
+    if (labsEl) labsEl.textContent = tr.labs;
+    if (wsEl) wsEl.textContent = tr.workspace;
+    if (resEl) resEl.textContent = tr.resources;
+    if (typeof StudioPrefs !== 'undefined') {
+      StudioPrefs.mountHeaderTools(rightBox);
+    }
+  }
+
+  function buildHeader(header) {
+    const page = (header.dataset.page || currentPageName()).toLowerCase();
+    const labsHref = page === 'index.html' ? '#labs-title' : 'index.html#labs-title';
+    const tr = getHeaderTranslations();
 
     header.replaceChildren();
 
@@ -95,26 +120,31 @@
     const nav = document.createElement('nav');
     nav.className = 'site-nav';
     nav.setAttribute('aria-label', 'Main navigation');
-    nav.append(
-      createLink('atlas.html', tr.atlas, { current: page === 'atlas.html' }),
-      createLink(labsHref, tr.labs),
-    );
+    const atlasLink = createLink('atlas.html', tr.atlas, { current: page === 'atlas.html' });
+    atlasLink.dataset.spNav = 'atlas';
+    const labsLink = createLink(labsHref, tr.labs);
+    labsLink.dataset.spNav = 'labs';
+    nav.append(atlasLink, labsLink);
 
-    const workspaceLink = createLink('workspace.html', tr.workspace, {
+    const workspaceLink = createLink('workspace.html', '', {
       className: 'workspace-link',
       current: page === 'workspace.html',
     });
+    const wsLabel = document.createElement('span');
+    wsLabel.dataset.spNav = 'workspace';
+    wsLabel.textContent = tr.workspace;
     const badge = document.createElement('span');
     badge.className = 'workspace-badge';
     badge.dataset.evidenceCount = '';
     badge.hidden = true;
     badge.setAttribute('aria-label', 'saved evidence records');
-    workspaceLink.append(badge);
+    workspaceLink.append(wsLabel, badge);
     nav.append(workspaceLink);
 
     const menu = document.createElement('details');
     menu.className = 'studio-menu';
     const summary = document.createElement('summary');
+    summary.dataset.spNav = 'resources';
     summary.textContent = tr.resources;
     const panel = document.createElement('nav');
     panel.className = 'studio-menu-panel';
@@ -152,7 +182,10 @@
     ensureStudioPrefs(() => {
       if (typeof StudioPrefs !== 'undefined') {
         StudioPrefs.applyDom();
-        StudioPrefs.mountHeaderTools(rightBox);
+        localizeHeader(header);
+        if (typeof StudioPrefs.syncPageBar === 'function') {
+          StudioPrefs.syncPageBar(page);
+        }
       }
     });
 
@@ -207,7 +240,7 @@
   window.addEventListener('studio-prefs-change', () => {
     const header = document.querySelector('header.studio-header');
     if (header) {
-      buildHeader(header);
+      localizeHeader(header);
       syncBadges();
     }
   });

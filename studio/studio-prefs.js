@@ -124,6 +124,9 @@ const StudioPrefs = (() => {
       personaHeading: 'Choose your perspective',
       a11yHeading: 'Visual & Motor Accessibility',
       shortcutsHeading: '3D Viewport Keyboard Controls',
+      tourBtn: 'Guided Tour',
+      colabBtn: 'PyTorch / RL Colab ↗',
+      pageBarLabel: 'Audience perspective and quick tools',
       tourNext: 'Next →',
       tourPrev: '← Back',
       tourDone: 'Finish tour',
@@ -155,6 +158,9 @@ const StudioPrefs = (() => {
       personaHeading: 'Chọn vai trò & chiều sâu nội dung',
       a11yHeading: 'Hỗ trợ Thị giác & Thao tác',
       shortcutsHeading: 'Điều khiển 3D bằng Bàn phím',
+      tourBtn: 'Hướng dẫn nhanh',
+      colabBtn: 'PyTorch / RL Colab ↗',
+      pageBarLabel: 'Góc nhìn đối tượng và công cụ nhanh',
       tourNext: 'Tiếp →',
       tourPrev: '← Trước',
       tourDone: 'Hoàn tất',
@@ -438,24 +444,601 @@ const StudioPrefs = (() => {
     if (!wrap) {
       wrap = document.createElement('div');
       wrap.className = 'sp-header-tools';
+      wrap.innerHTML = `
+        <div class="sp-lang-pill" role="group" aria-label="Language">
+          <button type="button" data-sp-lang="en">EN</button>
+          <button type="button" data-sp-lang="vi">VI</button>
+        </div>
+        <button type="button" class="sp-tool-btn" id="sp-open-prefs" title="Audience & Accessibility"></button>
+        <button type="button" class="sp-tool-btn" id="sp-open-glossary" title="Glossary & Keyboard Shortcuts (?)">?</button>
+      `;
       container.append(wrap);
+      wrap.querySelectorAll('[data-sp-lang]').forEach(btn => {
+        btn.onclick = () => save({ lang: btn.dataset.spLang });
+      });
+      wrap.querySelector('#sp-open-prefs').onclick = openPrefsModal;
+      wrap.querySelector('#sp-open-glossary').onclick = () => openGlossaryModal('');
     }
-    wrap.innerHTML = `
-      <div class="sp-lang-pill" role="group" aria-label="Language">
-        <button type="button" data-sp-lang="en" aria-pressed="${current.lang === 'en'}">EN</button>
-        <button type="button" data-sp-lang="vi" aria-pressed="${current.lang === 'vi'}">VI</button>
-      </div>
-      <button type="button" class="sp-tool-btn" id="sp-open-prefs" title="Audience & Accessibility">${tr.prefsBtn}</button>
-      <button type="button" class="sp-tool-btn" id="sp-open-glossary" title="Glossary & Keyboard Shortcuts (?)">?</button>
-    `;
     wrap.querySelectorAll('[data-sp-lang]').forEach(btn => {
-      btn.onclick = () => {
-        save({ lang: btn.dataset.spLang });
-        mountHeaderTools(container);
-      };
+      btn.setAttribute('aria-pressed', String(btn.dataset.spLang === current.lang));
     });
-    wrap.querySelector('#sp-open-prefs').onclick = openPrefsModal;
-    wrap.querySelector('#sp-open-glossary').onclick = () => openGlossaryModal('');
+    const prefsBtn = wrap.querySelector('#sp-open-prefs');
+    if (prefsBtn) prefsBtn.textContent = tr.prefsBtn;
+  }
+
+  const COLAB_URL = 'https://colab.research.google.com/github/tun539/assay-evidence-lab/blob/main/ml/BioAI_PyTorch_ML_RL_Suite.ipynb';
+
+  const PAGE_META = {
+    'kinetics.html': {
+      h1Vi: 'Xưởng kiểm định Động học Enzyme & Mô hình OOD',
+      leadVi: 'Kiểm chứng các định luật tốc độ cơ chế có tổng quát hóa sang nồng độ cơ chất chưa thấy—tách biệt nội suy trong miền với ngoại suy biên ngoài phân phối (OOD) trên 9 đồ thị chẩn đoán.',
+      colab: true,
+      audienceNotes: {
+        explorer: {
+          en: 'Compare how quickly enzymes reach top speed (Vmax) and why fitting inside measured doses can fail at extremes.',
+          vi: 'Quan sát enzyme đạt tốc độ tối đa (Vmax) và vì sao khớp tốt ở giữa vẫn có thể sai lệch mạnh ở nồng độ cực trị.',
+        },
+        student: {
+          en: 'Toggle Saturation vs Lineweaver–Burk / Eadie–Hofstee plots and click holdout cells to inspect OOD extrapolation cliffs.',
+          vi: 'Chuyển qua lại đồ thị bão hòa với Lineweaver–Burk / Eadie–Hofstee và bấm ô kiểm thử để xem sai số ngoại suy OOD.',
+        },
+        biologist: {
+          en: 'Distinguish competitive (Km), non-competitive (Vmax), Hill cooperativity, and Haldane substrate inhibition across replicates.',
+          vi: 'Phân biệt ức chế cạnh tranh (Km), không cạnh tranh (Vmax), hợp tác Hill và ức chế cơ chất Haldane trên các lần lặp.',
+        },
+        researcher: {
+          en: 'Audit AICc weights, Lin CCC, pure-replicate noise floor s_pure, F₀.₉₅ SSE contours, and Fisher active-learning leverage.',
+          vi: 'Kiểm định trọng số AICc, Lin CCC, ngưỡng nhiễu lặp s_pure, đồng mức tin cậy F₀.₉₅ và đòn bẩy Fisher học chủ động.',
+        },
+      },
+      tour: [
+        {
+          selector: '.kw-control-bar',
+          titleEn: '1. Dataset, Holdout Split & 6 Hypotheses',
+          titleVi: '1. Tập dữ liệu, Chia giữ lại & 6 Giả thuyết',
+          bodyEn: 'Switch between Treloar Puromycin, mechanistic inhibition/cooperativity benchmarks, or custom CSVs and hold out any concentration.',
+          bodyVi: 'Chuyển đổi giữa Puromycin, các mô hình ức chế/hợp tác hoặc CSV riêng và giữ lại một nồng độ để kiểm thử OOD.',
+        },
+        {
+          selector: '#curves',
+          titleEn: '2. Rate Laws & Classical Linearizations',
+          titleVi: '2. Đường cong Tốc độ & Tuyến tính hóa',
+          bodyEn: 'Compare nonlinear saturation against Lineweaver–Burk, Eadie–Hofstee, and Hanes–Woolf coordinate transforms.',
+          bodyVi: 'Đối chiếu đường cong bão hòa phi tuyến với các phép biến đổi tọa độ Lineweaver–Burk, Eadie–Hofstee và Hanes–Woolf.',
+        },
+        {
+          selector: '#contour-canvas',
+          titleEn: '3. 2D Parameter SSE Contours',
+          titleVi: '3. Bản đồ Đồng mức Tham số SSE 2D',
+          bodyEn: 'Inspect exact F₀.₉₅ joint confidence regions over Vmax and Km to see when parameter uncertainties separate.',
+          bodyVi: 'Quan sát vùng tin cậy liên hợp F₀.₉₅ trên không gian Vmax–Km để biết khi nào các tham số tách biệt rõ.',
+        },
+      ],
+    },
+    'tomography.html': {
+      h1Vi: 'Bên trong mẫu vật · Chụp cắt lớp Cryo-ET',
+      leadVi: 'Kiểm định cách tái tạo đại phân tử và mẫu chuẩn từ dữ liệu chiếu nghiêng thưa, nhiễu hoặc khuyết nêm qua 6 bộ giải: Fourier (FBP/WBP), đại số (SIRT/SART), Poisson (MLEM) và nén cảm biến (CS-TV).',
+      colab: true,
+      audienceNotes: {
+        explorer: {
+          en: 'See how 2D shadow projections (sinograms) rebuild a hidden 3D macromolecule slice—and what blurs when angles go missing.',
+          vi: 'Khám phá cách ảnh chiếu 2D (sinogram) tái tạo lát cắt phân tử 3D ẩn—và điều gì bị nhòe khi thiếu góc chụp.',
+        },
+        student: {
+          en: 'Compare FBP streaks vs iterative SIRT and CS-TV under a ±60° Cryo-ET missing wedge and electron-dose shot noise.',
+          vi: 'So sánh vệt sọc FBP với SIRT lặp và CS-TV khi thiếu nêm góc ±60° và nhiễu liều điện tử thấp.',
+        },
+        biologist: {
+          en: 'Inspect 10 AlphaFold & 4 PDB scattering slices with 300 kV CTF phase-flipping and gold-standard FRC 0.143 resolution.',
+          vi: 'Khảo sát lát cắt tán xạ của 10 cấu trúc AlphaFold & 4 PDB với hiệu chỉnh CTF 300 kV và độ phân giải chuẩn FRC 0.143.',
+        },
+        researcher: {
+          en: 'Audit transpose-exact Radon operators, L-curve λ*, Leave-One-Tilt-Out CV, and Kaipio–Somersalo inverse-crime bias.',
+          vi: 'Kiểm định toán tử Radon chuyển vị chuẩn, đường cong L (λ*), kiểm chéo bỏ-1-góc và sai lệch "tội ác nghịch" 2×.',
+        },
+      },
+      tour: [
+        {
+          selector: '.tw-controls-grid',
+          titleEn: '1. Acquisition Physics & 6 Solvers',
+          titleVi: '1. Vật lý Thu nhận & 6 Bộ giải Tái tạo',
+          bodyEn: 'Adjust tilt counts, ±60° missing wedge, electron dose, 300 kV CTF, and compare FBP, WBP, SIRT, SART, MLEM, and CS-TV.',
+          bodyVi: 'Điều chỉnh số góc chiếu, nêm khuyết ±60°, liều điện tử, CTF 300 kV và so sánh FBP, WBP, SIRT, SART, MLEM, CS-TV.',
+        },
+        {
+          selector: '.tw-panes',
+          titleEn: '2. 4-Pane Tilt-Series & Sinogram Stage',
+          titleVi: '2. Sân khấu 4 Khung: 3D, Lát cắt & Sinogram',
+          bodyEn: 'Watch the 3D beam fan, ground-truth slice, Radon sinogram, and live reconstruction update in lockstep.',
+          bodyVi: 'Quan sát đồng bộ chùm tia 3D, lát cắt chuẩn, sinogram Radon và kết quả tái tạo tức thì.',
+        },
+        {
+          selector: '#left-svg',
+          titleEn: '3. FRC 0.143 & Fourier K-Space Diagnostics',
+          titleVi: '3. Chẩn đoán FRC 0.143 & Không gian K',
+          bodyEn: 'Measure effective resolution in Ångströms via Fourier Ring Correlation and inspect missing-wedge artifacts in 2D k-space.',
+          bodyVi: 'Đo độ phân giải thực tế theo Ångström qua tương quan vòng Fourier và kiểm tra vùng khuyết nêm trong k-space.',
+        },
+      ],
+    },
+    'transport.html': {
+      h1Vi: 'Xưởng Vận chuyển Phân tử 3D & Theo dõi Đơn hạt (SPT)',
+      leadVi: 'Theo dõi quần thể đại phân tử 3D qua 8 chế độ vận chuyển ngẫu nhiên (Brownian, fBm, CTRW, Spot-On) gắn với thủy động lực Stokes–Einstein từ AlphaFold/PDB và ước lượng nhiễu camera Michalet–Berglund.',
+      colab: true,
+      audienceNotes: {
+        explorer: {
+          en: 'Watch molecules jitter freely, ride cellular motors, or get trapped in chromatin pockets inside a 3D live-cell movie.',
+          vi: 'Quan sát phân tử dao động tự do, trượt theo động cơ tế bào hoặc bị giữ trong bẫy chất nhiễm sắc trong không gian 3D.',
+        },
+        student: {
+          en: 'Compare ensemble vs time-averaged MSD to spot ergodicity breaking (CTRW) vs viscoelastic fBm subdiffusion.',
+          vi: 'Đối chiếu EA-MSD với TA-MSD để nhận diện phá vỡ tính ergodic (CTRW) so với khuếch tán nhớt đàn hồi fBm.',
+        },
+        biologist: {
+          en: 'Couple AlphaFold/PDB radii of gyration via Stokes–Einstein hydrodynamics and inspect Spot-On bound vs free chromatin pools.',
+          vi: 'Liên kết bán kính hồi chuyển AlphaFold/PDB qua Stokes–Einstein và đo tỷ lệ gắn/tự do Spot-On trên nhiễm sắc chất.',
+        },
+        researcher: {
+          en: 'Benchmark Michalet–Berglund CVE ± CRLB against blurred OLS, Van Hove α₂ kurtosis, and 7-model held-out NLL/AIC inference.',
+          vi: 'Đánh giá bộ ước lượng CVE ± CRLB trước nhiễu định vị/mờ chuyển động, độ nhọn Van Hove α₂ và suy luận NLL/AIC 7 mô hình.',
+        },
+      },
+      tour: [
+        {
+          selector: '#world',
+          titleEn: '1. 3D Live-Cell Single-Particle Stage',
+          titleVi: '1. Sân khấu Theo dõi Đơn hạt 3D',
+          bodyEn: 'Orbit 3D trajectories with ±1σ covariance ellipsoids, comet tails, and optional virtual FRAP bleach spheres.',
+          bodyVi: 'Xoay không gian quỹ đạo 3D kèm elip hiệp phương sai ±1σ, đuôi sao chổi và vùng tẩy huỳnh quang FRAP ảo.',
+        },
+        {
+          selector: '.tp-controls-card',
+          titleEn: '2. Transport Regimes & Camera Blur',
+          titleVi: '2. Chế độ Vận chuyển & Nhiễu Camera',
+          bodyEn: 'Switch between Brownian, fBm, CTRW, Spot-On, and tune AlphaFold macromolecular tracers plus localization blur.',
+          bodyVi: 'Chọn cơ chế Brownian, fBm, CTRW, Spot-On và tinh chỉnh phân tử AlphaFold cùng sai số định vị sCMOS.',
+        },
+        {
+          selector: '.tp-analytics-grid',
+          titleEn: '3. 10-Panel MSD, CVE & Inference Suite',
+          titleVi: '3. 10 Đồ thị MSD, CVE & Suy luận Mô hình',
+          bodyEn: 'Inspect anomalous exponent α̂, ergodicity breaking, CVE vs CRLB efficiency, and 7-model held-out Akaike weights.',
+          bodyVi: 'Kiểm tra số mũ dị thường α̂, phá vỡ ergodic, hiệu suất CVE so với CRLB và trọng số Akaike 7 mô hình.',
+        },
+      ],
+    },
+    'audit.html': {
+      h1Vi: 'Kiểm định Phân đoạn Cellpose & Độ tin cậy AlphaFold',
+      leadVi: 'Kiểm định khớp đối tượng Hungarian, Panoptic Quality (PQ = SQ × RQ) và lỗi gộp/tách Cellpose song song với logit PredictedLDDTHead, entropy Shannon, hiệu chuẩn T* và ma trận PAE/pTM 48×48 AlphaFold DB v6.',
+      colab: true,
+      audienceNotes: {
+        explorer: {
+          en: 'Click any cell nucleus to see if AI merged or split it—and inspect where AlphaFold is confident vs uncertain along a protein.',
+          vi: 'Nhấp vào từng nhân tế bào để xem AI có gộp nhầm hay tách đôi—và kiểm tra vùng AlphaFold chắc chắn hay mơ hồ trên chuỗi protein.',
+        },
+        student: {
+          en: 'Sweep IoU threshold τ and shift Δx to see how Cellpose AP(τ) and Panoptic Quality react to tiny boundary errors.',
+          vi: 'Kéo ngưỡng IoU τ và độ lệch Δx để thấy AP(τ) cùng Panoptic Quality biến đổi ra sao trước sai số biên nhỏ.',
+        },
+        biologist: {
+          en: 'Compare 5 microscopy segmentation pipelines and inspect residue-level pLDDT logits & rigid PAE domain blocks across 12 structures.',
+          vi: 'So sánh 5 thuật toán phân đoạn ảnh hiển vi và xem phân phối logit pLDDT, khối miền PAE cứng trên 12 cấu trúc sinh học.',
+        },
+        researcher: {
+          en: 'Audit exact Kuhn–Munkres IoU assignment, Boundary F1, temperature-scaled ECE(T*), Shannon entropy Ĥ, and Jumper Eq. 38 pTM.',
+          vi: 'Kiểm định gán cặp Kuhn–Munkres chuẩn, Boundary F1, ECE(T*) sau hiệu chuẩn nhiệt độ, entropy Ĥ và pTM theo Jumper Eq. 38.',
+        },
+      },
+      tour: [
+        {
+          selector: '#mask-canvas',
+          titleEn: '1. Track A · Cellpose Hungarian IoU Inspector',
+          titleVi: '1. Track A · Kiểm định Phân đoạn Cellpose',
+          bodyEn: 'Click any nucleus to inspect pairwise IoU, true-positive matching, and merge/split/shift failure taxonomy.',
+          bodyVi: 'Nhấp vào từng nhân tế bào để xem IoU từng cặp, khớp 1-1 Hungarian và phân loại lỗi gộp/tách/dịch biên.',
+        },
+        {
+          selector: '#pae-canvas',
+          titleEn: '2. Track B · AlphaFold PAE & Logit Head',
+          titleVi: '2. Track B · Ma trận PAE & Logit AlphaFold',
+          bodyEn: 'Click the 48×48 PAE domain map or adjust temperature T* to inspect per-residue softmax logits and Shannon entropy.',
+          bodyVi: 'Nhấp lên bản đồ miền PAE 48×48 hoặc chỉnh nhiệt độ T* để kiểm định phân phối logit và entropy từng residue.',
+        },
+        {
+          selector: '.au-analytics-grid',
+          titleEn: '3. Quantitative AP(τ) & Calibration Curves',
+          titleVi: '3. Đường cong AP(τ) & Hiệu chuẩn ECE(T)',
+          bodyEn: 'Switch tabs to audit COCO mAP@[.5:.95], Hungarian matrices, reliability diagrams, and the 12-structure atlas.',
+          bodyVi: 'Chuyển tab để kiểm tra COCO mAP@[.5:.95], ma trận IoU, độ tin cậy hiệu chuẩn và toàn bộ 12 cấu trúc.',
+        },
+      ],
+    },
+    'research.html': {
+      h1Vi: 'Khi nào xếp hạng tốt hơn mang lại xác suất chuẩn xác hơn?',
+      leadVi: 'So sánh bốn họ mô hình huấn luyện trên cùng 569 mẫu tế bào học. Khảo sát năng lực xếp hạng (AUROC), sai số xác suất (Brier) và tác động khi thay đổi ngưỡng quyết định.',
+      colab: true,
+      audienceNotes: {
+        explorer: {
+          en: 'A model can sort high-risk vs low-risk patients well yet still give poorly calibrated probability numbers.',
+          vi: 'Một mô hình có thể xếp hạng nguy cơ tốt nhưng vẫn cho con số xác suất dự báo lệch khỏi thực tế.',
+        },
+        student: {
+          en: 'Move the decision threshold slider to watch false positives and false negatives trade off across 569 cytology cases.',
+          vi: 'Kéo thanh ngưỡng quyết định để quan sát sự đánh đổi giữa dương tính giả và âm tính giả trên 569 ca tế bào học.',
+        },
+        biologist: {
+          en: 'Compare logistic regression, k-NN, RBF SVM, and random forest reliability before picking clinical operating points.',
+          vi: 'Đối chiếu độ tin cậy xác suất của hồi quy logistic, k-NN, RBF SVM và random forest trước khi chọn ngưỡng sàng lọc.',
+        },
+        researcher: {
+          en: 'Examine 5×4 nested CV fold AUROCs alongside 1,000-draw paired stratified bootstrap ΔBrier intervals.',
+          vi: 'Kiểm định AUROC từng fold 5×4 lồng nhau cùng khoảng tin cậy bootstrap phân tầng bắt cặp 1.000 lần cho ΔBrier.',
+        },
+      },
+      tour: [
+        {
+          selector: '#models',
+          titleEn: '1. 5×4 Nested CV Model Comparison',
+          titleVi: '1. Bảng So sánh Kiểm chéo Lồng nhau 5×4',
+          bodyEn: 'Compare mean outer-fold AUROC ranking against pooled Brier probability error and paired bootstrap ΔBrier intervals.',
+          bodyVi: 'So sánh xếp hạng AUROC trung bình với sai số xác suất Brier gộp và khoảng tin cậy ΔBrier bootstrap.',
+        },
+        {
+          selector: '#reliability',
+          titleEn: '2. Probability Reliability Diagram',
+          titleVi: '2. Biểu đồ Độ tin cậy Xác suất',
+          bodyEn: 'Points close to the dashed diagonal mean predicted probabilities match observed malignancy proportions.',
+          bodyVi: 'Các điểm nằm sát đường chéo đứt nét chứng tỏ xác suất dự báo khớp với tỷ lệ thực tế.',
+        },
+        {
+          selector: '#threshold',
+          titleEn: '3. Interactive Decision Threshold Sandbox',
+          titleVi: '3. Hộp thử Ngưỡng Quyết định Tương tác',
+          bodyEn: 'Drag the cutoff slider to inspect live confusion counts, sensitivity, and specificity before saving to workspace.',
+          bodyVi: 'Kéo thanh ngưỡng để xem ma trận nhầm lẫn, độ nhạy và độ đặc hiệu theo thời gian thực.',
+        },
+      ],
+    },
+    'practical.html': {
+      h1Vi: 'Thực hành Động học Enzyme',
+      leadVi: 'Hai chế phẩm có dùng chung một đường bão hòa không? Khớp tốc độ ban đầu, dự đoán nồng độ chưa thấy và bảo vệ giới hạn kết luận của bạn.',
+      colab: true,
+      audienceNotes: {
+        explorer: {
+          en: 'Load the classic enzyme dataset, click Fit, and test whether a drug shifts the saturation curve.',
+          vi: 'Nạp bộ dữ liệu enzyme kinh điển, bấm Khớp mô hình và kiểm tra xem thuốc có làm dịch chuyển đường bão hòa không.',
+        },
+        student: {
+          en: 'Write your hypothesis first, compare shared vs separate RMSE across concentration folds, and check the rubric.',
+          vi: 'Ghi giả thuyết trước khi chạy, so sánh RMSE dùng chung với tách riêng theo từng nồng độ và đối chiếu rubric.',
+        },
+        biologist: {
+          en: 'Upload your own conc,rate,state CSV with explicit units and evaluate apparent Vmax/Km shifts without overclaiming Kd.',
+          vi: 'Tải CSV đo đạc riêng (conc,rate,state) kèm đơn vị chuẩn và đánh giá dịch chuyển Vmax/Km biểu kiến thận trọng.',
+        },
+        researcher: {
+          en: 'Contrast observation-weighted vs equal-concentration RMSE across held-out folds and export a lossless JSON/CSV lab record.',
+          vi: 'So sánh RMSE trọng số mẫu với trọng số đều theo nồng độ trên tập giữ lại và xuất hồ sơ thực hành JSON/CSV.',
+        },
+      },
+      tour: [
+        {
+          selector: '#track',
+          titleEn: '1. Select Practical Track & Hypothesis',
+          titleVi: '1. Chọn Lộ trình & Ghi Giả thuyết',
+          bodyEn: 'Pick Undergraduate (30 min) or Graduate (60 min) track and record your prediction before running the fit.',
+          bodyVi: 'Chọn lộ trình Đại học (30 phút) hoặc Sau đại học (60 phút) và ghi giả thuyết trước khi khớp số liệu.',
+        },
+        {
+          selector: '#example',
+          titleEn: '2. Load Puromycin Data or Local CSV',
+          titleVi: '2. Nạp Dữ liệu Puromycin hoặc File CSV',
+          bodyEn: 'Populate the 23 published galactosyltransferase measurements or upload your own comma-separated assay file.',
+          bodyVi: 'Nạp nhanh 23 phép đo galactosyltransferase công bố hoặc tải tệp CSV thực nghiệm từ máy của bạn.',
+        },
+        {
+          selector: '#run',
+          titleEn: '3. Fit & Validate Leave-One-Concentration-Out',
+          titleVi: '3. Khớp & Kiểm định Bỏ-Một-Nồng-Độ',
+          bodyEn: 'Run shared vs separate Michaelis–Menten nonlinear fits, inspect fold RMSEs, and save your record to the workspace.',
+          bodyVi: 'Chạy khớp phi tuyến dùng chung và tách riêng, đối chiếu sai số từng nồng độ và lưu vào kho bằng chứng.',
+        },
+      ],
+    },
+    'language.html': {
+      h1Vi: 'Phòng Lab Ngôn ngữ & Vật lý 3D',
+      leadVi: 'Hai ngôn ngữ có thể điều khiển cùng một cảnh vật lý không? Theo dõi câu lệnh từ đếm từ (token) đến hành động có cấu trúc và thử lược bỏ từ.',
+      colab: true,
+      audienceNotes: {
+        explorer: {
+          en: 'Type an English or Spanish instruction like "drop the red ball" and watch AI translate words into 3D motion.',
+          vi: 'Nhập lệnh tiếng Anh hoặc Tây Ban Nha như "drop the red ball" và xem AI biến ngôn từ thành chuyển động 3D.',
+        },
+        student: {
+          en: 'Scrub the Transformation Timeline slider to see gradient-guided filler compression keep meaning while shrinking tokens.',
+          vi: 'Kéo thanh giai đoạn chuyển hóa để thấy cơ chế nén theo gradient lược bỏ từ đệm mà vẫn giữ nguyên ý nghĩa.',
+        },
+        biologist: {
+          en: 'Notice how an independent symbolic grammar gate withholds physical execution whenever out-of-scope words appear.',
+          vi: 'Quan sát cổng kiểm tra văn phạm độc lập chặn thực thi vật lý khi đầu vào vượt ngoài miền từ vựng hợp lệ.',
+        },
+        researcher: {
+          en: 'Inspect 12D class-weight vectors, k-NN semantic shortest paths, logit contribution beams, and Shannon class entropy.',
+          vi: 'Khảo sát vector trọng số 12 chiều, đường đi ngắn nhất k-NN, tia đóng góp logit từng từ và entropy phân loại.',
+        },
+      },
+      tour: [
+        {
+          selector: '#prompt',
+          titleEn: '1. Bilingual Command Input',
+          titleVi: '1. Nhập Câu lệnh Song ngữ',
+          bodyEn: 'Test English or Spanish commands with filler words and check when the independent grammar validator accepts or withholds physics.',
+          bodyVi: 'Thử nghiệm lệnh tiếng Anh hoặc Tây Ban Nha có kèm từ đệm và kiểm tra cổng xác thực văn phạm độc lập.',
+        },
+        {
+          selector: '#scene',
+          titleEn: '2. 4-Stage Transformation & 3D Physics',
+          titleVi: '2. Chuỗi Biến đổi 4 Giai đoạn & Cảnh 3D',
+          bodyEn: 'Drag the timeline slider from raw tokens to gradient-guided compression and play the resulting 3D ball/cube motion.',
+          bodyVi: 'Kéo thanh giai đoạn từ token thô tới nén theo gradient và chạy mô phỏng rơi/trượt vật thể 3D.',
+        },
+        {
+          selector: '#token',
+          titleEn: '3. Weight-Space & Entropy Inspector',
+          titleVi: '3. Khảo sát Không gian Trọng số & Entropy',
+          bodyEn: 'Select any vocabulary token to view signed logit contributions, shortest semantic paths, and class entropy.',
+          bodyVi: 'Chọn từng từ vựng để xem mức đóng góp logit có dấu, đường đi ngữ nghĩa ngắn nhất và entropy phân loại.',
+        },
+      ],
+    },
+    'workspace.html': {
+      h1Vi: 'Kho bằng chứng & Đối chiếu',
+      leadVi: 'Tổng hợp kết quả đo đạc, khoảng cách cấu trúc, kiểm chuẩn mô hình và mô phỏng từ cả 10 phòng lab. Đối chiếu các lượt chạy tương thích và xuất gói dữ liệu độc lập.',
+      colab: false,
+      audienceNotes: {
+        explorer: {
+          en: 'This is your lab notebook: load the sample comparison or save runs from any lab to view them side by side.',
+          vi: 'Đây là sổ tay lưu trữ: nạp mẫu so sánh có sẵn hoặc lưu kết quả từ bất kỳ phòng lab nào để đặt cạnh nhau.',
+        },
+        student: {
+          en: 'Pick two runs with matching metrics, examine the delta bar chart, and write a brief claim + limitation review note.',
+          vi: 'Chọn 2 lượt chạy cùng chỉ số, xem biểu đồ chênh lệch và ghi nhận định khoa học kèm giới hạn trước khi xuất.',
+        },
+        biologist: {
+          en: 'Notice how Measured vs Simulated badges and comparisonKey guards prevent misleading subtraction across incompatible assays.',
+          vi: 'Nhãn Đo đạc vs Mô phỏng cùng comparisonKey giúp ngăn phép trừ sai lệch giữa các phép đo khác bản chất.',
+        },
+        researcher: {
+          en: 'Export portable assay-evidence/1 JSON packets, tabular CSVs, or peer-review Markdown reports directly from browser storage.',
+          vi: 'Xuất gói dữ liệu chuẩn assay-evidence/1 (JSON), bảng CSV hoặc báo cáo phản biện Markdown trực tiếp từ trình duyệt.',
+        },
+      },
+      tour: [
+        {
+          selector: '.toolbar',
+          titleEn: '1. Filter Evidence by Type & Dataset',
+          titleVi: '1. Lọc Bằng chứng theo Loại & Tập dữ liệu',
+          bodyEn: 'Separate Measured from Simulated runs, filter by dataset, search methods, or sort by metric value.',
+          bodyVi: 'Tách biệt kết quả Đo đạc với Mô phỏng, lọc theo tập dữ liệu, tìm phương pháp hoặc sắp xếp theo giá trị.',
+        },
+        {
+          selector: '#records',
+          titleEn: '2. Saved Lab Records',
+          titleVi: '2. Thẻ Kết quả Đã lưu từ Các Lab',
+          bodyEn: 'Check any two compatible records (or load the sample comparison above) to compare them side by side.',
+          bodyVi: 'Chọn hai thẻ tương thích (hoặc nạp mẫu so sánh) để đối chiếu trực tiếp cạnh nhau.',
+        },
+        {
+          selector: '#compare-panel',
+          titleEn: '3. Side-by-Side Comparison & Export',
+          titleVi: '3. So sánh Trực quan & Xuất Báo cáo',
+          bodyEn: 'Inspect metric deltas, attach your review note, and export JSON, CSV, or Markdown packets.',
+          bodyVi: 'Xem chênh lệch chỉ số, đính kèm ghi chú phản biện và xuất gói JSON, CSV hoặc Markdown.',
+        },
+      ],
+    },
+    'customize.html': {
+      h1Vi: 'Tùy biến & Triển khai Studio',
+      leadVi: 'Chỉnh sửa thương hiệu, bảng màu và danh sách thẻ phòng lab trực quan ngay trên trình duyệt. Xem trước tức thì rồi xuất bản lên GitHub Pages, Vercel, Netlify hoặc tên miền riêng.',
+      colab: false,
+      audienceNotes: {
+        explorer: {
+          en: 'Change the studio name, colors, and lab cards visually and preview your customized version in one click.',
+          vi: 'Đổi tên studio, bảng màu và danh sách thẻ phòng lab trực quan rồi xem trước phiên bản riêng chỉ với một cú nhấp.',
+        },
+        student: {
+          en: 'Try a color theme swatch and click "Apply live browser preview" to customize your local study workspace.',
+          vi: 'Thử chọn bảng màu mới và bấm "Apply live browser preview" để cá nhân hóa giao diện học tập của bạn.',
+        },
+        biologist: {
+          en: 'Tailor lab cards and workspace banners for your research group or course syllabus without writing code.',
+          vi: 'Tùy chỉnh danh sách thẻ phòng lab và biểu ngữ cho nhóm nghiên cứu hoặc giáo trình giảng dạy mà không cần viết code.',
+        },
+        researcher: {
+          en: 'Generate deterministic studio-config.js builds ready for static deployment on GitHub Pages, Vercel, Netlify, or Cloudflare.',
+          vi: 'Xuất cấu hình studio-config.js hoàn chỉnh để triển khai tĩnh tức thì lên GitHub Pages, Vercel, Netlify hoặc Cloudflare.',
+        },
+      },
+      tour: [
+        {
+          selector: '#brandName',
+          titleEn: '1. Brand & Hero Copy',
+          titleVi: '1. Thương hiệu & Tiêu đề Trang chủ',
+          bodyEn: 'Edit the studio name, mark symbol, hero accent text, and repository URL in real time.',
+          bodyVi: 'Chỉnh sửa tên studio, biểu tượng, tiêu đề chính và liên kết kho mã nguồn ngay lập tức.',
+        },
+        {
+          selector: '#presets',
+          titleEn: '2. Theme Palette & Colors',
+          titleVi: '2. Bảng màu & Chủ đề Giao diện',
+          bodyEn: 'Apply curated palettes like Botanical Forest or Deep Marine, or pick exact hex colors.',
+          bodyVi: 'Chọn nhanh bộ màu dựng sẵn như Botanical Forest, Deep Marine hoặc tinh chỉnh từng mã màu hex.',
+        },
+        {
+          selector: '#code-output',
+          titleEn: '3. Live Preview & Generated Config',
+          titleVi: '3. Xem trước & Xuất studio-config.js',
+          bodyEn: 'Preview changes locally in your browser or copy/download studio-config.js to publish on any static host.',
+          bodyVi: 'Xem trước ngay trên trình duyệt hoặc sao chép/tải studio-config.js để xuất bản lên mọi nền tảng tĩnh.',
+        },
+      ],
+    },
+    'methods.html': {
+      h1Vi: 'Phương pháp & Nguồn dữ liệu',
+      leadVi: 'Truy vết từng kết quả trong Assay Evidence Studio về tập dữ liệu gốc, công thức toán học, mã nguồn tham chiếu và giới hạn phạm vi đã biết.',
+      colab: true,
+      audienceNotes: {
+        explorer: {
+          en: 'Browse plain-language links to the public datasets, biological structures, and notebooks powering every lab.',
+          vi: 'Tra cứu nguồn dữ liệu công khai, cấu trúc sinh học và sổ tay lập trình đứng sau từng phòng lab.',
+        },
+        student: {
+          en: 'Follow the 10 KEGG gene entries, Puromycin kinetics citations, and the unified PyTorch/ML/RL starter notebooks.',
+          vi: 'Theo dõi 10 mã gen KEGG, nguồn số liệu động học Puromycin và các sổ tay PyTorch/ML/RL đi kèm.',
+        },
+        biologist: {
+          en: 'Verify RCSB PDB complex chains (8AW3, 1MBO, 1BNA), AlphaFold DB v6 accessions, and biological model assumptions.',
+          vi: 'Kiểm tra danh sách chuỗi PDB (8AW3, 1MBO, 1BNA), mã truy cập AlphaFold DB v6 và giả định mô hình sinh học.',
+        },
+        researcher: {
+          en: 'Audit pinned upstream commits (Cellpose a54cb48, AlphaFold c77e5d2, MACE 1f44a4b), exact equations, and offline CLI scripts.',
+          vi: 'Đối chiếu commit gốc (Cellpose a54cb48, AlphaFold c77e5d2, MACE 1f44a4b), phương trình toán học và công cụ CLI ngoại tuyến.',
+        },
+      },
+      tour: [
+        {
+          selector: '.toc',
+          titleEn: '1. Section Jump Index',
+          titleVi: '1. Mục lục Nhanh Toàn Studio',
+          bodyEn: 'Jump directly to the dataset provenance, formulas, and caveats for any of the Studio workbenches.',
+          bodyVi: 'Di chuyển nhanh tới nguồn dữ liệu, công thức toán học và giới hạn của từng phòng lab trong Studio.',
+        },
+        {
+          selector: '#molecular',
+          titleEn: '2. Unified PyTorch, ML & RL Suite',
+          titleVi: '2. Bộ Notebook PyTorch, ML & RL',
+          bodyEn: 'Access the heavyweight Colab suite covering KinResNet, GolubAttentionNet, PredictedLDDTHead, Double DQN, and PPO.',
+          bodyVi: 'Truy cập notebook Colab hợp nhất gồm KinResNet, GolubAttentionNet, PredictedLDDTHead, Double DQN và PPO.',
+        },
+        {
+          selector: '#audit',
+          titleEn: '3. Upstream Numerical Specifications',
+          titleVi: '3. Đặc tả Thuật toán Gốc Tham chiếu',
+          bodyEn: 'Review pinned Cellpose, AlphaFold, MACE, BioEmu, TomoPy, and AnDi equations and offline verification scripts.',
+          bodyVi: 'Xem các phương trình chuẩn từ Cellpose, AlphaFold, MACE, BioEmu, TomoPy, AnDi cùng bộ kiểm thử ngoại tuyến.',
+        },
+      ],
+    },
+  };
+
+  let activePage = '';
+  let syncingLocalAudience = false;
+
+  function syncLocalAudienceButtons() {
+    if (typeof document === 'undefined') return;
+    const btns = [...document.querySelectorAll('main [data-audience]')];
+    if (!btns.length) return;
+    for (const btn of btns) {
+      if (!btn.dataset.spAudBound) {
+        btn.dataset.spAudBound = '1';
+        btn.addEventListener('click', () => {
+          if (syncingLocalAudience) return;
+          const next = btn.dataset.audience;
+          if (next && next !== current.audience) save({ audience: next });
+        });
+      }
+    }
+    const match = btns.find(b => b.dataset.audience === current.audience);
+    if (!match) return;
+    if (match.getAttribute('aria-pressed') !== 'true') {
+      syncingLocalAudience = true;
+      try {
+        btns.forEach(b => b.setAttribute('aria-pressed', String(b === match)));
+        match.click();
+      } catch {} finally {
+        syncingLocalAudience = false;
+      }
+    }
+  }
+
+  function syncPageBar(pageName) {
+    const key = String(pageName || '').toLowerCase();
+    const meta = PAGE_META[key];
+    if (!meta || typeof document === 'undefined') return;
+    activePage = key;
+
+    const isVi = current.lang === 'vi';
+    const tr = t();
+    const main = document.querySelector('main');
+    const h1 = main ? main.querySelector('h1') : document.querySelector('h1');
+    const lead = (h1 && h1.nextElementSibling && h1.nextElementSibling.tagName === 'P')
+      ? h1.nextElementSibling
+      : (main ? (main.querySelector('p.intro, p.kw-subtitle, p.tw-subtitle, p.tp-subtitle, p.au-subtitle') || main.querySelector('p')) : null);
+
+    if (h1) {
+      if (h1.dataset.spEn === undefined) h1.dataset.spEn = h1.textContent;
+      h1.textContent = isVi ? meta.h1Vi : h1.dataset.spEn;
+    }
+    if (lead) {
+      if (lead.dataset.spEn === undefined) lead.dataset.spEn = lead.textContent;
+      else if (isVi && lead.textContent !== meta.leadVi) lead.dataset.spEn = lead.textContent;
+      lead.textContent = isVi ? meta.leadVi : lead.dataset.spEn;
+    }
+
+    let bar = document.getElementById('sp-page-bar');
+    if (!bar) {
+      bar = document.createElement('aside');
+      bar.id = 'sp-page-bar';
+      bar.className = 'sp-page-bar';
+      bar.innerHTML = `
+        <div class="sp-page-bar-info">
+          <span class="sp-aud-badge" id="sp-page-aud"></span>
+          <p class="sp-page-note" id="sp-page-note"></p>
+        </div>
+        <div class="sp-page-bar-actions">
+          <button type="button" class="sp-page-btn" id="sp-page-tour"></button>
+          ${meta.colab ? `<a class="sp-page-btn primary" id="sp-page-colab" href="${COLAB_URL}" target="_blank" rel="noopener noreferrer"></a>` : ''}
+        </div>
+      `;
+      if (main) {
+        main.prepend(bar);
+      } else {
+        const header = document.querySelector('header.studio-header');
+        if (header) header.insertAdjacentElement('afterend', bar);
+        else if (document.body) document.body.prepend(bar);
+      }
+    }
+
+    bar.setAttribute('aria-label', tr.pageBarLabel);
+    const audBadge = bar.querySelector('#sp-page-aud');
+    const noteEl = bar.querySelector('#sp-page-note');
+    const tourBtn = bar.querySelector('#sp-page-tour');
+    const colabLink = bar.querySelector('#sp-page-colab');
+
+    const aud = ['explorer', 'student', 'biologist', 'researcher'].includes(current.audience)
+      ? current.audience
+      : 'student';
+    const personaLabel = (tr.personas[aud] && tr.personas[aud][0]) || aud;
+    const noteObj = meta.audienceNotes[aud] || meta.audienceNotes.student;
+    if (audBadge) audBadge.textContent = personaLabel;
+    if (noteEl) noteEl.textContent = isVi ? noteObj.vi : noteObj.en;
+    if (tourBtn) {
+      tourBtn.textContent = tr.tourBtn;
+      tourBtn.onclick = () => {
+        const vi = current.lang === 'vi';
+        startTour(meta.tour.map(step => ({
+          selector: step.selector,
+          title: vi ? step.titleVi : step.titleEn,
+          body: vi ? step.bodyVi : step.bodyEn,
+        })));
+      };
+    }
+    if (colabLink) {
+      colabLink.textContent = tr.colabBtn;
+      colabLink.hidden = !meta.colab;
+    }
+
+    syncLocalAudienceButtons();
   }
 
   if (typeof document !== 'undefined') {
@@ -473,6 +1056,12 @@ const StudioPrefs = (() => {
     });
   }
 
+  if (typeof globalThis.addEventListener === 'function') {
+    globalThis.addEventListener('studio-prefs-change', () => {
+      if (activePage) syncPageBar(activePage);
+    });
+  }
+
   return {
     get: () => ({ ...current }),
     save,
@@ -480,6 +1069,7 @@ const StudioPrefs = (() => {
     pick: (enText, viText) => (current.lang === 'vi' ? viText : enText),
     applyDom,
     mountHeaderTools,
+    syncPageBar,
     openPrefsModal,
     openGlossaryModal,
     startTour,
@@ -487,6 +1077,7 @@ const StudioPrefs = (() => {
     copyPermalink,
     showToast,
     GLOSSARY,
+    PAGE_META,
   };
 })();
 

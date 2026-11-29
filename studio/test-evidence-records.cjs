@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 
 // Minimal in-memory localStorage mock for Node testing
 const store = new Map();
@@ -106,7 +107,69 @@ assert.ok(md.includes('## Review note'));
 assert.ok(md.includes('Condition-specific Vmax reduces held-out RMSE at 0.56 ppm.'));
 assert.ok(md.includes('| Type | Title | Dataset | Method | Metric | Value | Unit | Saved |'));
 
-// 10. Remove, clear, and badge update
+// 10. Signed evidence packet verification, tamper detection & legacy compatibility
+const fixedTs = '2026-11-29T00:00:00.000Z';
+const signed = evidenceRecords.signPacket(allRuns, evidenceRecords.readNote(), fixedTs);
+assert.equal(signed.schema, 'assay-evidence/1');
+assert.equal(signed.exportedAt, fixedTs);
+assert.equal(signed.integrity.algorithm, 'SHA-256');
+assert.equal(signed.integrity.recordCount, allRuns.length);
+assert.match(signed.integrity.sha256, /^[0-9a-f]{64}$/);
+
+// Verify FIPS 180-4 SHA-256 matches Node crypto across canonical sorted JSON and key reordering
+const sortObj = v => Array.isArray(v) ? v.map(sortObj) : (v && typeof v === 'object'
+  ? Object.fromEntries(Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => [k, sortObj(v[k])]))
+  : v);
+const expectedHash = crypto.createHash('sha256')
+  .update(JSON.stringify(sortObj({ schema: signed.schema, exportedAt: signed.exportedAt, note: signed.note, runs: signed.runs })), 'utf8')
+  .digest('hex');
+assert.equal(signed.integrity.sha256, expectedHash);
+assert.deepEqual(evidenceRecords.verifyPacket(signed), {
+  status: 'verified',
+  expected: signed.integrity.sha256,
+  actual: signed.integrity.sha256,
+});
+
+// Key-reordered copy still verifies deterministically
+const reordered = {
+  integrity: signed.integrity,
+  runs: signed.runs.map(r => ({
+    value: r.value,
+    details: Object.fromEntries(Object.keys(r.details).reverse().map(k => [k, r.details[k]])),
+    id: r.id,
+    kind: r.kind,
+    title: r.title,
+    dataset: r.dataset,
+    method: r.method,
+    metric: r.metric,
+    unit: r.unit,
+    source: r.source,
+    savedAt: r.savedAt,
+  })),
+  note: signed.note,
+  schema: signed.schema,
+  exportedAt: signed.exportedAt,
+};
+assert.equal(evidenceRecords.verifyPacket(reordered).status, 'verified');
+
+// Tampering a run value is detected
+const tampered = JSON.parse(JSON.stringify(signed));
+tampered.runs[0].value += 0.01;
+const tamperedCheck = evidenceRecords.verifyPacket(tampered);
+assert.equal(tamperedCheck.status, 'tampered');
+assert.equal(tamperedCheck.expected, signed.integrity.sha256);
+assert.notEqual(tamperedCheck.actual, tamperedCheck.expected);
+assert.match(tamperedCheck.actual, /^[0-9a-f]{64}$/);
+
+// Legacy packet without integrity reports unsigned and merges cleanly
+const legacy = evidenceRecords.samplePacket();
+assert.deepEqual(evidenceRecords.verifyPacket(legacy), {
+  status: 'unsigned',
+  expected: null,
+  actual: null,
+});
+
+// 11. Remove, clear, legacy & signed packet merge, and badge update
 evidenceRecords.remove(sim.id);
 assert.equal(evidenceRecords.count(), 3);
 refreshBadge();
@@ -114,7 +177,12 @@ assert.equal(fakeBadge.textContent, 'Evidence workspace (3)');
 
 evidenceRecords.clear();
 assert.deepEqual(evidenceRecords.read(), []);
+assert.equal(evidenceRecords.merge(legacy), 2);
+evidenceRecords.clear();
+assert.equal(evidenceRecords.merge(signed), allRuns.length);
+evidenceRecords.clear();
+assert.deepEqual(evidenceRecords.read(), []);
 refreshBadge();
 assert.equal(fakeBadge.textContent, 'Evidence workspace');
 
-console.log('All evidence-records tests passed (capture, count, compatibleIds, compare, merge, badge, validation, note, CSV/Markdown export, remove/clear).');
+console.log('All evidence-records tests passed (capture, count, compatibleIds, compare, merge, signed/verified/tampered/unsigned packets, badge, validation, note, CSV/Markdown export, remove/clear).');

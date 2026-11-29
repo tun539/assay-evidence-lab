@@ -91,6 +91,8 @@
   let degrees = [];
   let farthest = [0, 0, 0];
   let hiddenChains = new Set();
+  let challengeAnswers = { q1: null, q2: null };
+  let lastChallengePair = '';
   const baseMap = document.createElement('canvas');
   const thumbCache = new Map();
 
@@ -571,6 +573,116 @@
     }
   }
 
+  function getStructChallengeSpec() {
+    if (!active || !active.residues.length) return null;
+    const a = Number(el('a').value), b = Number(el('b').value);
+    const ra = active.residues[a], rb = active.residues[b];
+    if (!ra || !rb) return null;
+
+    const dist = Mol3D.vDist(ra.xyz, rb.xyz);
+    const within8 = dist <= 8;
+    const metric = (ra.chainType === 'protein' && rb.chainType === 'protein') ? 'Cα–Cα distance' : 'backbone distance';
+    const pairStr = `${resLabel(ra)} – ${resLabel(rb)}`;
+    const q1 = {
+      key: 'q1',
+      prompt: `Q1. Does the active pair (${pairStr}) satisfy the 8 Å structural contact cutoff?`,
+      options: [
+        { value: 'yes', label: 'Yes, <= 8 Å' },
+        { value: 'no', label: 'No, > 8 Å' },
+      ],
+      answer: within8 ? 'yes' : 'no',
+      explain: ok => ok
+        ? `Correct! Exact measured ${metric} (${pairStr}) is ${dist.toFixed(2)} Å (${within8 ? '≤ 8.00 Å contact' : '> 8.00 Å, outside cutoff'}).`
+        : `Not quite — exact measured ${metric} (${pairStr}) is ${dist.toFixed(2)} Å (${within8 ? '≤ 8.00 Å, inside cutoff' : '> 8.00 Å, outside cutoff'}). Hint: check the distance readout above (${dist.toFixed(2)} Å).`,
+    };
+
+    let q2;
+    if (active.hasPlddt) {
+      const scored = active.residues.filter(r => Number.isFinite(r.plddt));
+      const high = scored.filter(r => r.plddt >= 70).length;
+      const pct = scored.length ? (100 * high / scored.length) : 0;
+      const bucket = pct < 25 ? '<25' : pct < 50 ? '25-50' : pct < 75 ? '50-75' : '>=75';
+      q2 = {
+        key: 'q2',
+        prompt: 'Q2. Which fraction of residues has high confidence (pLDDT ≥ 70)?',
+        options: [
+          { value: '<25', label: '< 25%' },
+          { value: '25-50', label: '25% – 49%' },
+          { value: '50-75', label: '50% – 74%' },
+          { value: '>=75', label: '≥ 75%' },
+        ],
+        answer: bucket,
+        explain: ok => ok
+          ? `Correct! Exact measured high-confidence fraction is ${high}/${scored.length} residues (${pct.toFixed(1)}% with pLDDT ≥ 70).`
+          : `Not quite — exact measured high-confidence count is ${high}/${scored.length} residues (${pct.toFixed(1)}% with pLDDT ≥ 70). Hint: combine the >90 and 70–90 bands in the confidence meter above.`,
+      };
+    } else {
+      const count = active.chains.length;
+      const start = Math.max(1, count >= 4 ? count - 2 : 1);
+      const choices = [start, start + 1, start + 2, start + 3];
+      const chainNames = active.chains.map(c => `${c.id} (${c.type.toUpperCase()})`).join(', ');
+      q2 = {
+        key: 'q2',
+        prompt: 'Q2. How many distinct polymer/nucleic entities are resolved in this structure?',
+        options: choices.map(n => ({ value: String(n), label: `${n} ${n === 1 ? 'entity' : 'entities'}` })),
+        answer: String(count),
+        explain: ok => ok
+          ? `Correct! Exact measured assembly resolves ${count} distinct polymer/nucleic ${count === 1 ? 'entity' : 'entities'} (${chainNames})${active.ligands.length ? ` plus ${active.ligands.length} non-polymer ligand/ion atoms` : ''}.`
+          : `Not quite — this structure resolves ${count} polymer/nucleic ${count === 1 ? 'entity' : 'entities'} (${chainNames}). Hint: count the polymer/nucleic entity rows above (ions/ligands are separate HETATMs).`,
+      };
+    }
+    return [q1, q2];
+  }
+
+  function renderStructChallenge() {
+    const host = el('struct-challenge-questions');
+    const fb = el('struct-challenge-feedback');
+    const scoreEl = el('struct-challenge-score');
+    const qs = getStructChallengeSpec();
+    if (!host || !fb || !scoreEl || !qs) return;
+
+    host.replaceChildren();
+    let score = 0;
+    const notes = [];
+    for (const q of qs) {
+      const card = document.createElement('div');
+      card.className = 'af-challenge-q';
+      const title = document.createElement('p');
+      title.style.margin = '0';
+      title.style.fontWeight = '600';
+      title.style.fontSize = '13.5px';
+      title.textContent = q.prompt;
+
+      const opts = document.createElement('div');
+      opts.className = 'af-challenge-opts';
+      const picked = challengeAnswers[q.key];
+      if (picked !== null) {
+        const ok = picked === q.answer;
+        if (ok) score++;
+        notes.push(q.explain(ok));
+      }
+
+      for (const opt of q.options) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'af-chip-btn';
+        btn.textContent = opt.label;
+        btn.setAttribute('aria-pressed', String(picked === opt.value));
+        btn.onclick = () => {
+          challengeAnswers[q.key] = opt.value;
+          renderStructChallenge();
+        };
+        opts.append(btn);
+      }
+      card.append(title, opts);
+      host.append(card);
+    }
+    scoreEl.textContent = `Score: ${score} / 2`;
+    fb.textContent = notes.length
+      ? notes.join(' · ')
+      : 'Select answers above to verify your structural reading.';
+  }
+
   function updateSelection() {
     if (!active) return;
     const a = Number(el('a').value), b = Number(el('b').value);
@@ -595,6 +707,12 @@
     viewer.setSelection(a, b);
     drawMatrixOverlay();
     highlightSequenceButtons();
+    const pairKey = `${a}:${b}`;
+    if (pairKey !== lastChallengePair) {
+      challengeAnswers.q1 = null;
+      lastChallengePair = pairKey;
+    }
+    renderStructChallenge();
   }
 
   function updateStageBadge() {
@@ -659,6 +777,8 @@
     active = model;
     activeCatalog = catItem;
     hiddenChains.clear();
+    challengeAnswers = { q1: null, q2: null };
+    lastChallengePair = '';
 
     el('specimen-eyebrow').textContent = catItem?.badge || model.method;
     el('heading').textContent = model.name;
@@ -975,22 +1095,57 @@
     if (typeof StudioPrefs !== 'undefined') StudioPrefs.save({ reducedMotion: on });
   };
 
-  // Local .PDB / .CIF file upload
-  el('load-pdb').onchange = async e => {
-    const file = e.target.files[0];
+  // Local .PDB / .CIF / .MMCIF file upload (click picker & 3D stage drag-and-drop)
+  async function loadLocalStructureFile(file) {
     if (!file) return;
     try {
+      const lower = (file.name || '').toLowerCase();
+      if (!/\.(pdb|ent|cif|mmcif)$/.test(lower)) {
+        throw Error('Unsupported file type. Drop or choose a .pdb, .cif, or .mmcif file.');
+      }
       if (file.size > 16_000_000) throw Error('Choose a .pdb or .cif file smaller than 16 MB.');
       const text = await file.text();
-      const isCif = file.name.toLowerCase().endsWith('.cif') || file.name.toLowerCase().endsWith('.mmcif') || text.includes('_atom_site.');
+      const isCif = lower.endsWith('.cif') || lower.endsWith('.mmcif') || text.includes('_atom_site.');
       const model = isCif ? Mol3D.parseCIF(text, file.name) : Mol3D.parsePDB(text, file.name);
-      presentModel(model, { id: model.id, group: 'pdb', badge: isCif ? 'Local mmCIF Upload' : 'Local PDB Upload', defaultColor: model.hasPlddt ? 'plddt' : (model.chains.length > 1 ? 'chain' : 'spectrum') });
+      presentModel(model, {
+        id: model.id,
+        group: 'pdb',
+        badge: isCif ? 'Local mmCIF Upload' : 'Local PDB Upload',
+        defaultColor: model.hasPlddt ? 'plddt' : (model.chains.length > 1 ? 'chain' : 'spectrum'),
+      });
+      el('load-status').textContent = `Loaded ${file.name} 100% locally in browser · zero server upload`;
     } catch (err) {
       el('load-status').textContent = 'Could not load structure file: ' + err.message;
+    }
+  }
+
+  el('load-pdb').onchange = async e => {
+    try {
+      await loadLocalStructureFile(e.target.files[0]);
     } finally {
       e.target.value = '';
     }
   };
+
+  const stageWrap = el('stage-wrap');
+  if (stageWrap) {
+    stageWrap.addEventListener('dragover', e => {
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      stageWrap.classList.add('is-dragover');
+    });
+    stageWrap.addEventListener('dragleave', e => {
+      if (!e.relatedTarget || (typeof stageWrap.contains === 'function' && !stageWrap.contains(e.relatedTarget))) {
+        stageWrap.classList.remove('is-dragover');
+      }
+    });
+    stageWrap.addEventListener('drop', e => {
+      e.preventDefault();
+      stageWrap.classList.remove('is-dragover');
+      const file = e.dataTransfer?.files?.[0];
+      if (file) loadLocalStructureFile(file);
+    });
+  }
 
   // Optional online full-atom fetch from RCSB PDB / AlphaFold DB
   el('fetch-live').onclick = async () => {

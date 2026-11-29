@@ -1486,7 +1486,7 @@
       return;
     }
     byId('custom-csv').value = await file.text();
-    byId('csv-status').textContent = `Loaded ${file.name}. Click "Fit all 6 models on CSV" to analyze.`;
+    byId('csv-status').textContent = `Loaded ${file.name} locally in browser. Click "Fit all 6 models on CSV" to analyze.`;
   };
 
   byId('apply-csv').onclick = () => {
@@ -1510,7 +1510,7 @@
       if (customBest) state.modelId = customBest.id;
       populateSelectors(true);
       byId('csv-status').style.color = '#14532d';
-      byId('csv-status').textContent = `Analyzed ${parsed.length} custom observations across all 6 kinetic models.`;
+      byId('csv-status').textContent = `Analyzed ${parsed.length} custom observations across all 6 kinetic models. Fit completed 100% locally in your browser (zero data uploaded).`;
       renderAll();
     } catch (err) {
       byId('csv-status').style.color = '#991b1b';
