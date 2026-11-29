@@ -25,7 +25,7 @@ globalThis.STUDIO_CONFIG = {
   },
   workspaceBanner: {
     enabled: true,
-    emptyText: 'Capture runs from any of the 10 quantitative labs, compare compatible results with side-by-side SVG bar charts, and export JSON, Markdown, or CSV packets.',
+    emptyText: 'Capture runs and self-checks from any of the 11 quantitative labs, compare compatible results with SVG charts, and export SHA-256 signed JSON, Markdown, or CSV packets.',
   },
   labs: [
     { id: 'structure', title: '3D Molecular & Gene Structure Studio', href: 'structure.html', description: 'AlphaFold-style 3D cartoon workbench with PDB 8AW3, 10 KEGG gene folds, real PAE maps, audience modes, and local .PDB upload.', savesToWorkspace: true },
@@ -37,9 +37,9 @@ globalThis.STUDIO_CONFIG = {
     { id: 'audit', title: 'Cellpose & AlphaFold prediction audit', href: 'audit.html', description: 'Audit 5 microscopy instance segmenters (Hungarian IoU, Panoptic PQ, merge/split taxonomy) alongside AlphaFold softmax logits, ECE calibration, and 48×48 PAE pTM.', savesToWorkspace: true },
     { id: 'molecular', title: 'Molecular learning lab', href: 'molecular.html', description: 'Train active-learning Q-policies & PyTorch/RF models on enzyme kinetics in synchronized dual WebGL2 3D pocket catalysis, molforge SMILES & ChemLint audits.', savesToWorkspace: true },
     { id: 'expression', title: 'Gene expression atlas', href: 'expression.html', description: 'Explore 7,129 Golub probes across train/test cohorts with MA/scatter replication, ROC/PR curves, 34-patient waterfalls, leakage audits, and 3D AlphaFold bridges.', savesToWorkspace: true },
-    { id: 'research', title: 'Research benchmark', href: 'research.html', description: 'Compare model families, probability reliability, and decision thresholds on 569 specimens.', savesToWorkspace: true },
-    { id: 'practical', title: 'Enzyme kinetics practical', href: 'practical.html', description: 'Fit four hypotheses on the published assay or your own CSV and export held-out predictions.', savesToWorkspace: true },
-    { id: 'language', title: 'Language and physics lab', href: 'language.html', description: 'Trace a bilingual command from trained token weights to a 3D scene.', savesToWorkspace: false },
+    { id: 'research', title: 'Research benchmark', href: 'research.html', description: 'Audit 5×4 nested CV calibration across 569 cytology specimens (AUROC, Brier & Murphy decomposition, ECE, Decision Curve Net Benefit) and import Colab JSON benchmarks.', savesToWorkspace: true },
+    { id: 'practical', title: 'Enzyme kinetics practical', href: 'practical.html', description: 'Fit shared vs. separate Michaelis–Menten saturation curves on Treloar Puromycin or local CSVs with Leave-1-[S]-Out CV, OOD zone plots & Colab fit overlay.', savesToWorkspace: true },
+    { id: 'language', title: 'Language and physics lab', href: 'language.html', description: 'Test bilingual EN/ES grounding, symbolic safety gates, gradient-guided filler compression, live 3D weight trajectories, and Colab weight imports.', savesToWorkspace: true },
   ],
 };
 

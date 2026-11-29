@@ -18,6 +18,8 @@ const studioRuntime = require('./studio-runtime.js');
 // 1. Default configuration loads cleanly
 assert.equal(defaultConfig.brandName, 'Assay Evidence Studio');
 assert.equal(defaultConfig.labs.length, 12);
+assert.equal(defaultConfig.labs.filter(l => l.savesToWorkspace).length, 11);
+assert.equal(defaultConfig.labs.find(l => l.id === 'language').savesToWorkspace, true);
 assert.equal(studioRuntime.hasPreview(), false);
 assert.equal(studioRuntime.get().brandName, 'Assay Evidence Studio');
 

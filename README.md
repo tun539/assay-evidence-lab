@@ -2,172 +2,182 @@
 
 ![Assay Evidence Studio · Biology, machine learning, and interactive experiments](docs/assets/assay-evidence-banner.svg)
 
-**A playable biology lab for exploring molecular structures, comparing models, and tracing predictions back to evidence.** Orbit the 3D atlas, run an experiment, and test your reasoning at one of nine research stations.
+**An open, browser-native scientific workbench & BioAI discovery studio for connecting 3D molecular structures, mechanistic physics, ML benchmarks, and tamper-evident evidence packets — with zero backend lock-in.**
 
-[![Open Assay Evidence Studio](https://img.shields.io/badge/OPEN-LIVE%20STUDIO-17483c?style=for-the-badge)](https://tun539.github.io/assay-evidence-lab/)
-[![Play the 3D atlas](https://img.shields.io/badge/PLAY-3D%20ATLAS-176953?style=for-the-badge)](https://tun539.github.io/assay-evidence-lab/atlas.html)
-[![Download the offline app](https://img.shields.io/badge/DOWNLOAD-OFFLINE%20APP-b86c2f?style=for-the-badge)](https://tun539.github.io/assay-evidence-lab/assay-evidence-studio.zip)
-[![Download full source](https://img.shields.io/badge/GET-FULL%20SOURCE-334c56?style=for-the-badge)](https://github.com/tun539/assay-evidence-lab/archive/refs/heads/main.zip)
+[![Open Live Studio](https://img.shields.io/badge/OPEN-LIVE%20STUDIO-17483c?style=for-the-badge)](https://tun539.github.io/assay-evidence-lab/)
+[![3D Molecular Studio](https://img.shields.io/badge/3D%20STUDIO-18%20MODELS-0053D6?style=for-the-badge)](https://tun539.github.io/assay-evidence-lab/structure.html)
+[![Play 3D Atlas](https://img.shields.io/badge/EXPLORE-3D%20ATLAS-176953?style=for-the-badge)](https://tun539.github.io/assay-evidence-lab/atlas.html)
+[![Evidence Workspace](https://img.shields.io/badge/WORKSPACE-SHA--256%20PACKETS-12343d?style=for-the-badge)](https://tun539.github.io/assay-evidence-lab/workspace.html)
+[![Download Offline App](https://img.shields.io/badge/DOWNLOAD-OFFLINE%20ZIP-b86c2f?style=for-the-badge)](https://tun539.github.io/assay-evidence-lab/assay-evidence-studio.zip)
+[![Open PyTorch & RL Colab](https://img.shields.io/badge/COLAB-PYTORCH%20%26%20RL%20SUITE-b04437?style=for-the-badge)](https://colab.research.google.com/github/tun539/assay-evidence-lab/blob/main/ml/BioAI_PyTorch_ML_RL_Suite.ipynb)
 
-[Evidence workspace](https://tun539.github.io/assay-evidence-lab/workspace.html) · [Customize & deploy](https://tun539.github.io/assay-evidence-lab/customize.html) · [Deploy anywhere guide](DEPLOY.md) · [Local play guide](PLAY.md) · [Methods and data sources](https://tun539.github.io/assay-evidence-lab/methods.html) · [MIT license](LICENSE)
+[Quick Start (`PLAY.md`)](PLAY.md) · [Customize & Deploy](https://tun539.github.io/assay-evidence-lab/customize.html) · [Deploy Anywhere (`DEPLOY.md`)](DEPLOY.md) · [Instructor Guide (`TEACHING.md`)](TEACHING.md) · [Methods & Sources](https://tun539.github.io/assay-evidence-lab/methods.html) · [MIT License](LICENSE)
 
-## Tools used
+---
 
-[![Python](https://img.shields.io/badge/Python-356da0?style=flat-square&logo=python&logoColor=white)](ml/molecular.py)
-[![Pandas](https://img.shields.io/badge/Pandas-59417d?style=flat-square&logo=pandas&logoColor=white)](ml/MultilingualTraining.ipynb)
-[![NumPy](https://img.shields.io/badge/NumPy-386280?style=flat-square&logo=numpy&logoColor=white)](ml/molecular.py)
-[![SciPy](https://img.shields.io/badge/SciPy-32658b?style=flat-square&logo=scipy&logoColor=white)](kinetics/model.py)
-[![scikit-learn](https://img.shields.io/badge/scikit--learn-965529?style=flat-square&logo=scikitlearn&logoColor=white)](research/benchmark.py)
-[![PyTorch](https://img.shields.io/badge/PyTorch-b04437?style=flat-square&logo=pytorch&logoColor=white)](ml/MolecularLearning.ipynb)
-[![TensorFlow](https://img.shields.io/badge/TensorFlow-9b510e?style=flat-square&logo=tensorflow&logoColor=white)](ml/MultilingualTraining.ipynb)
-[![Jupyter](https://img.shields.io/badge/Jupyter-9b510e?style=flat-square&logo=jupyter&logoColor=white)](ml/MolecularLearning.ipynb)
-[![JavaScript + Canvas](https://img.shields.io/badge/JavaScript%20%2B%20Canvas-266454?style=flat-square&logo=javascript&logoColor=white)](studio/molecular-scene.js)
-[![Cellpose](https://img.shields.io/badge/Cellpose-32658b?style=flat-square)](evidence/README.md)
-[![AlphaFold DB](https://img.shields.io/badge/AlphaFold%20DB-266454?style=flat-square)](studio/folds)
-[![Lovable](https://img.shields.io/badge/Lovable-6c4380?style=flat-square)](https://lovable.dev/projects/a7c9db51-fe59-46af-bd6a-52c1b9d893ce)
+## Why Assay Evidence Studio
 
-| Area | What the tools do here |
-| --- | --- |
-| Scientific computing | **NumPy** generates synthetic assays and computes metrics. **Pandas** prepares training data in the notebooks. **SciPy** fits Michaelis–Menten curves. |
-| Model training &amp; RL suite | **scikit-learn**, **PyTorch Deep Learning** (`KinResNet` heteroscedastic GaussianNLL + MC Dropout, `GolubAttentionNet` gene saliency, `PredictedLDDTHead` L-BFGS calibration, Conservative Neural Potential `F=-∇U`), and **Reinforcement Learning** (Tabular Q-learning, **Double DQN** with Polyak target net, and continuous-dose **PPO-Clip** with Fisher D-optimality) in [`ml/BioAI_PyTorch_ML_RL_Suite.ipynb`](ml/BioAI_PyTorch_ML_RL_Suite.ipynb) ([Open in Colab](https://colab.research.google.com/github/tun539/assay-evidence-lab/blob/main/ml/BioAI_PyTorch_ML_RL_Suite.ipynb)). |
-| Structure and prediction audits | The **Cellpose** metric routines score segmentation overlap. **AlphaFold DB** supplies predicted structures for the 3D explorer. The audit also includes upstream routines for residue confidence. |
-| App and design | **HTML, CSS, JavaScript, and Canvas** power the offline labs and 3D playback. **Lovable** was used for a separate mission-control UI prototype. |
+Modern computational biology and scientific ML break in repeatable ways: **same-concentration data leakage**, **overconfident poorly calibrated probabilities**, **out-of-distribution (OOD) force-field blowups**, **missing-wedge tomography artifacts**, and **unconstrained model outputs** when inputs leave training support.
 
-## Evidence workspace
+**Assay Evidence Studio** turns those failure modes into **12 interactive labs (18 Studio pages)** running 100% locally in your browser via **WebGL2**, **HTML5 Canvas**, and **SVG**, paired with verifiable **Python 3.12 / SciPy / scikit-learn / PyTorch** scripts and **SHA-256 signed evidence packets**. Every prediction traces directly back to coordinates, concentration splits, residuals, or primary citations.
 
-[Open the workspace](https://tun539.github.io/assay-evidence-lab/workspace.html). Capture runs from all ten quantitative labs — Kinetics & OOD workbench, Simulation & ML force-field workbench, 3D Molecular Studio, Molecular learning lab, Enzyme practical, Research benchmark, Gene expression atlas, Tomography, Molecular transport in 3D, and Prediction audit. Filter by evidence type or dataset, search and sort saved runs, jump straight to matching peers with **Compare with match**, inspect side-by-side SVG bar charts and parameter diffs (with **Swap A ↔ B**), persist review notes in the browser, and export JSON packets, Markdown reports (download or copy to clipboard), or CSV summary tables. Run `node studio/test-evidence-records.cjs` to verify record validation, comparison, and export logic.
+```mermaid
+flowchart LR
+  A["Primary Data & Notebooks<br/>(AFDB v6 · PDB · KEGG · Puromycin · WDBC · Golub · Colab)"] --> B["12 Interactive Studio Labs<br/>(WebGL2 3D · MACE/BioEmu · Cryo-ET · SPT · Kinetics · Calibration · EN/ES)"]
+  B <-->|"JSON Weights / Fits / Audits<br/>(Colab-to-Studio Bridge)"| A
+  B -->|"Stateful Share Links<br/>(?preset= · ?t= · ?cmd=)"| B
+  B -->|"Capture Runs + Self-Check Scores"| C["Evidence Workspace<br/>(Side-by-Side SVG Diffs · Rubric Grading)"]
+  C -->|"SHA-256 Signed Packet"| D["Portable Deliverables<br/>(assay-evidence/1 JSON · Markdown · CSV · Print/PDF)"]
+```
 
-## Explore the studio
+---
 
-| Research area | Open a lab | What to try |
-| --- | --- | --- |
-| Molecular structure (18 3D models) | [3D Molecular Studio](https://tun539.github.io/assay-evidence-lab/structure.html) · [Linked residue explorer](https://tun539.github.io/assay-evidence-lab/linked.html) | Inspect PDB 8AW3 (Protein–RNA–2×Zn²⁺) or 10 AlphaFold DB v6 gene folds with cartoon ribbons, real PAE maps, local `.pdb` upload, and Explorer/Student/Researcher modes. |
-| Enzyme kinetics (6 models · 9 views) | [Kinetics & OOD Workbench](https://tun539.github.io/assay-evidence-lab/kinetics.html) · [Molecular Learning Lab](https://tun539.github.io/assay-evidence-lab/molecular.html) | Audit 6 rate laws (Michaelis–Menten, Cooperative Hill & Haldane Substrate Inhibition) across Log₁₀[S], Lineweaver–Burk, Hanes–Woolf, Parity, Q–Q, 2D SSE contours, Active-Learning Fisher curves, and OOD holdouts. |
-| Molecular dynamics & ensembles | [Simulation & ML Force-Field Workbench](https://tun539.github.io/assay-evidence-lab/simulation.html) · [Transport in 3D](https://tun539.github.io/assay-evidence-lab/transport.html) | Benchmark 5 conservative MLIP force fields (MACE/GP/Committee), symplectic phase space & $S(\omega)$ spectra, 2D Ramachandran / Müller–Brown landscapes, 3D BioEmu protein ensembles, or 3D tracer diffusion. |
-| Genomics & imaging (10 linked genes) | [3D Gene & DNA Lab](https://tun539.github.io/assay-evidence-lab/dna.html) · [Expression atlas](https://tun539.github.io/assay-evidence-lab/expression.html) · [Tomography](https://tun539.github.io/assay-evidence-lab/tomography.html) | Orbit 10 full coding genes in shaded 3D B-DNA duplexes, jump straight from any codon to its AlphaFold 3D residue, reconstruct parallel-beam slices, or compare microarray cohorts. |
-| Model & segmentation audits | [Prediction audit](https://tun539.github.io/assay-evidence-lab/audit.html) · [Research benchmark](https://tun539.github.io/assay-evidence-lab/research.html) | Inspect Cellpose instance matching & AlphaFold pLDDT calibration, or compare calibrated classifiers and decision thresholds on shared outer folds. |
+## Complete Lab Directory (12 Scientific Workbenches · 18 Pages)
 
-## Edit anywhere, deploy everywhere
+| Domain | Lab & Live Link | Core Capabilities & Quantitative Audits | Saved to Workspace & Tests |
+| :--- | :--- | :--- | :--- |
+| **3D Structure & Genomics** | [3D Molecular & Gene Studio](https://tun539.github.io/assay-evidence-lab/structure.html) (`studio/structure.html`) | WebGL2 cartoon ribbons for **18 bundled 3D structures** (flagship `PDB 8AW3` Protein–RNA–2×Zn²⁺ `ipTM 0.78`, `7` experimental PDBs, `10` AlphaFold DB v6 folds), interactive 48×48 **PAE matrices**, per-residue `pLDDT`, live RCSB/AFDB `.cif`/`.pdb` fetch & local file upload | ✅ `Yes` · `test-studio-pages.cjs`, `test-studio-dom.cjs` |
+| **3D Structure & Genomics** | [3D Gene & DNA Lab](https://tun539.github.io/assay-evidence-lab/dna.html) (`studio/dna.html`) | **10 linked KEGG coding genes** (`MT-ATP6`, `rplJ`, `TDH3`, `rbcL`, `AT4G14320`, `TP53`, `HBB`, `INS`, `recA`, `SOD1`) in shaded 3D B-DNA duplexes (`3.38 Å/bp`, major/minor grooves, H-bonds), live codon→AlphaFold residue jump, FASTA export & read assembly | `Atlas linked` · `test-studio-pages.cjs` |
+| **3D Structure & Genomics** | [Linked Residue Explorer](https://tun539.github.io/assay-evidence-lab/linked.html) (`studio/linked.html`) | 8 Å Cα contact map + WebGL2 residue-pair distance bridge synced with AlphaFold PAE blocks across all 10 gene folds | `Structure link` · `test-studio-dom.cjs` |
+| **3D Structure & Genomics** | [3D Research Atlas](https://tun539.github.io/assay-evidence-lab/atlas.html) (`studio/atlas.html`) | Unified 3D constellation explorer connecting **11 research stations**, concept self-checks, and EN/VI bilingual briefings | `Hub` · `test-studio-dom.cjs` |
+| **Kinetics & Molecular AI** | [Kinetics & OOD Workbench](https://tun539.github.io/assay-evidence-lab/kinetics.html) (`studio/kinetics.html`) | **6 nonlinear rate laws** (`Shared MM`, `Sep Vmax`, `Sep Km`, `Sep Both`, `Hill n`, `Haldane Ki`) × **5 curated OOD benchmarks** + custom CSV across **9 diagnostic views** (`Log10[S]`, Lineweaver–Burk, Hanes–Woolf, Parity, Q–Q, 2D SSE contours, Fisher D-optimal next-dose, AICc, 500-draw bootstrap CIs) | ✅ `Yes` · `test-fit.cjs`, `kinetics/` |
+| **Kinetics & Molecular AI** | [Enzyme Kinetics Practical](https://tun539.github.io/assay-evidence-lab/practical.html) (`studio/practical.html`) | Classroom & local-CSV (`drag & drop`) practical comparing Shared vs. Separate saturation curves via **Leave-1-[S]-Out CV**, OOD extrapolation zone, Colab fit overlay (`#prac-colab-import`), `#share-link`, Markdown audit & 2-question challenge | ✅ `Yes` · `test-fit.cjs`, `test-studio-dom.cjs` |
+| **Kinetics & Molecular AI** | [Molecular Learning Lab](https://tun539.github.io/assay-evidence-lab/molecular.html) (`studio/molecular.html`) | Active-learning tabular **Q-policy**, PyTorch/RF enzyme classification, SMILES/`molforge` & `STRIPES` descriptors, `ChemLint` leakage audits & dual WebGL2 3D GAPDH (`P00359`) catalysis docking | ✅ `Yes` · `ml/molecular.py`, `ml/verify_notebooks.py` |
+| **Physics & Bio-Imaging** | [Simulation & BioEmu Workbench](https://tun539.github.io/assay-evidence-lab/simulation.html) (`studio/simulation.html`) | **Track A**: 5 potentials × 5 conservative MLIPs (`Harmonic`, `Taylor`, `RBF-GP`, `MACE-style Radial–Bessel`, `Neural Committee` + active DFT queries), `Velocity Verlet` vs. `Euler`/`RK4`/`BAOAB`, $\Delta H(t)$ drift & $S(\omega)$ spectra. **Track B**: `Langevin MD`, `MCMC`, `Metadynamics`, `BioEmu` across 2D Müller–Brown / Ramachandran $(\phi,\psi)$ + 3D breathing (`1MBO`, `1UBQ`, `TP53`) | ✅ `Yes` · `test-simulation.cjs`, `evidence/check_simulation.py` |
+| **Physics & Bio-Imaging** | [Inside the Specimen · Cryo-ET](https://tun539.github.io/assay-evidence-lab/tomography.html) (`studio/tomography.html`) | **16 specimens** × **6 tomographic solvers** (`SIRT`, `SART`, `FBP Ram-Lak`, `WBP Hann`, `Poisson MLEM`, `CS-TV FISTA`), $\text{FRC}_{0.143}$, 2D Central-Slice **Missing Wedge**, 300 kV CTF phase-flipping, Hansen L-curve, Leave-One-Tilt-Out CV & Kaipio–Somersalo Inverse-Crime audit | ✅ `Yes` · `test-tomography.cjs` |
+| **Physics & Bio-Imaging** | [3D Molecular Transport & SPT](https://tun539.github.io/assay-evidence-lab/transport.html) (`studio/transport.html`) | **8 stochastic diffusion regimes** (Brownian, Directed Drift, Harmonic Trap, Anisotropic, Flow, `AnDi` viscoelastic **fBm**, Pareto **CTRW** ergodicity breaking, `Spot-On` 2-state Markov) + Stokes–Einstein hydrodynamics on 14 AFDB/PDB tracers, Michalet–Berglund **CVE & CRLB**, Virtual 3D FRAP & 7-model NLL ranking | ✅ `Yes` · `test-transport.cjs` |
+| **Calibration & Safety** | [Prediction Audit Workbench](https://tun539.github.io/assay-evidence-lab/audit.html) (`studio/audit.html`) | **5 Cellpose/microscopy pipelines** (`Hungarian IoU` matching, `COCO mAP@[0.50:0.95]`, `Panoptic Quality PQ = SQ × RQ`, Boundary F1, Merge/Split taxonomy) + **AlphaFold `PredictedLDDTHead` softmax** logits, post-hoc temperature **ECE**, Jumper Eq. 38 **PAE pTM**, and `evidence/audit.py` JSON import | ✅ `Yes` · `test-audit.cjs`, `evidence/test_audit.py` |
+| **Calibration & Safety** | [Gene Expression Atlas](https://tun539.github.io/assay-evidence-lab/expression.html) (`studio/expression.html`) | **7,129 Golub AML/ALL microarray probes**, MA/scatter cohort replication, 3-classifier ROC/PR curves, 34-patient waterfall plots, clean-vs-leaky split audit & 3D AlphaFold probe bridges (`TP53`, `SOD1`, `GAPDH`) | ✅ `Yes` · `test-expression.cjs`, `research/expression.py` |
+| **Calibration & Safety** | [Research Calibration Benchmark](https://tun539.github.io/assay-evidence-lab/research.html) (`studio/research.html`) | **569 WDBC specimens** (`5×4` nested CV, `1,000` paired bootstrap draws): **AUROC** vs **Pooled Brier Score**, **Murphy (1973) Decomposition** (`Unc − Res + Rel`), 10-bin **ECE**, **Log Loss (BCE)**, **Decision Curve Net Benefit** (guarded `τ ≥ 0.99`), outer-fold stability charts, `#share-link`, Colab JSON import & 2-question challenge | ✅ `Yes` · `research/verify.py`, `test-studio-dom.cjs` |
+| **Calibration & Safety** | [Language & Physics Lab](https://tun539.github.io/assay-evidence-lab/language.html) (`studio/language.html`) | **Bilingual EN/ES spatial grounding** (`96` train / `48` test, `12` meanings): Top-5 softmax probabilities, per-token signed logit contributions `w[token][y*]`, **Symbolic 3-Slot Safety Gate** (withholding physics on OOV or conflicting actions), **Gradient-Guided Beam Compression**, HiDPI 3D trajectory canvas + HUD, Colab weight JSON import, `#share-link` & `#lang-challenge` | ✅ `Yes` · `ml/train.py`, `test-studio-dom.cjs` |
 
-1. **Visual browser customizer (zero install):** Open [Customize & deploy](https://tun539.github.io/assay-evidence-lab/customize.html) to edit branding, theme colors, and lab cards visually, preview live in your browser, then copy the generated [`studio/studio-config.js`](studio/studio-config.js) straight into GitHub's web editor.
-2. **Edit directly from phone or browser:** Edit [`studio/studio-config.js`](https://github.com/tun539/assay-evidence-lab/edit/main/studio/studio-config.js), `studio/atlas.js`, or any lab page on GitHub and commit to `main`—GitHub Actions runs all tests and deploys automatically in ~40 seconds.
-3. **Run locally or deploy to your own host:** Run `python3 scripts/play_studio.py` locally, or build a portable `dist/` folder with `python3 scripts/build_site.py --out dist`. Ready-made configs are included for **GitHub Pages**, **Vercel** (`vercel.json`), **Netlify** (`netlify.toml`), and **Cloudflare Pages**—see [DEPLOY.md](DEPLOY.md) for custom domain (`CNAME`) and multi-host instructions.
-4. **Offline app:** [Download and extract the offline app](https://tun539.github.io/assay-evidence-lab/assay-evidence-studio.zip) and open `studio/atlas.html` in any browser. See [PLAY.md](PLAY.md) for platform notes.
+> Supporting platform pages: [Studio Home (`index.html`)](https://tun539.github.io/assay-evidence-lab/) · [Evidence Workspace (`workspace.html`)](https://tun539.github.io/assay-evidence-lab/workspace.html) · [Customize & Deploy (`customize.html`)](https://tun539.github.io/assay-evidence-lab/customize.html) · [Methods & Citations (`methods.html`)](https://tun539.github.io/assay-evidence-lab/methods.html).
 
-## Featured experiment
+---
 
-**Does a treatment change the plateau of an enzyme response, its half-saturation concentration, or both?** Explore 23 measured rates from a galactosyltransferase assay and compare four explanations using concentration-level holdouts.
+## Colab-to-Studio Bridge, Permalinks & SHA-256 Workspace Packets
+
+### 1. Import Colab / Python Outputs Straight Into the Browser
+Run training or inference in [`ml/BioAI_PyTorch_ML_RL_Suite.ipynb`](ml/BioAI_PyTorch_ML_RL_Suite.ipynb) (or local scripts) and inspect your own `.json` exports directly inside the interactive UI — zero backend server needed:
+
+| Lab | Trigger Button | Expected JSON Schema |
+| :--- | :--- | :--- |
+| **Research Benchmark** (`research.html`) | `Import Colab JSON` | Matches `research/benchmark.py`: `{ models: [{ key, name, fold_auc?, mean_auc?, delta_brier?, interval?, params? }], rows: [[id, y, fold, ...probs]] }` (`models.length ≥ 2`, `rows.length ≥ 10`, `probs ∈ [0, 1]`) |
+| **Enzyme Practical** (`practical.html`) | `Import Colab Fit (.json)` | Parametric reference overlay `{ treated: { vmax, km }, untreated: { vmax, km }, label? }` (or flat `vmax_treated`...) **or** raw points `{ observations: [{ conc, rate, state }], dataset?, unitX?, unitY? }` |
+| **Language & Physics** (`language.html`) | `Import Colab Weights` | Matches `ml/train.py`: `{ vocab, meanings, weights[V][C], bias[C], dictionary, accuracy?, train?, test?, loss? }` |
+| **Prediction Audit** (`audit.html`) | `Import JSON audit` | `evidence-audit/1` report emitted by `python evidence/audit.py` (see [`evidence/README.md`](evidence/README.md)) |
+
+### 2. Stateful Permalink Snapshots (`#share-link`)
+Every benchmark & lab state can be shared verbatim via query string using `StudioPrefs.copyPermalink(...)`:
+- `research.html?preset=rf-vs-lr&model=forest&t=0.80&left=reliability&right=brier&ref=1`
+- `practical.html?preset=tight&track=grad&ux=uM`
+- `language.html?cmd=por+favor+suelta+la+esfera+de+color+verde&out=en&stage=3`
+- Audience & localization preferences append automatically (`&audience=researcher&lang=vi`).
+
+### 3. Tamper-Evident Evidence Workspace & Self-Check Grading (`workspace.html`)
+- **11 quantitative labs** push structured records into browser storage (`assay-evidence-records-v1`) carrying `kind` (`measured` vs. `simulated`), `comparisonKey` compatibility guards, and optional **`details.selfCheckScore` / `details.selfCheckTotal` / `details.selfCheck`**.
+- **Rubric aggregation (`summarizeCheckpoints`)**: `workspace.html` aggregates `#stat-rubric` (`earned / possible` across verified runs), surfaces self-check status on each card, renders side-by-side SVG comparisons with **Swap A ↔ B**, and embeds a **`## Self-check rubric summary`** section automatically in Markdown exports and **Print / Save PDF** reports.
+- **Canonical FIPS 180-4 SHA-256 signing**: `evidenceRecords.signPacket(...)` emits canonical sorted-key `assay-evidence/1` packets with `integrity.sha256`; re-importing into any copy of Studio verifies integrity and flags modified packets (`verified` vs. `tampered` vs. `unsigned`). See `node studio/test-evidence-records.cjs`.
+
+---
+
+## Multi-Audience Accessibility & Bilingual Studio (`EN / VI`)
+
+Accessible from the persistent header bar across all **18 Studio pages** ([`studio/studio-prefs.js`](studio/studio-prefs.js)):
+- **4 Audience Depth Tiers**: **Explorer** (everyday intuition), **Student** (guided hypotheses & interactive challenges), **Biologist** (catalytic sites, PAE/pLDDT & units), and **Researcher** (nested CV diagnostics, `.cif` fetching & raw CSV/JSON provenance).
+- **Bilingual EN / VI Toggle**: Translates navigation, lab banners, guided tours, glossary terms (`pLDDT`, `PAE`, `pTM & ipTM`, `Michaelis–Menten`, `Active-Learning Q-Policy`, `OOD Extrapolation`, `SMILES/STRIPES`), and station explanations live.
+- **Accessibility Modes**: **Okabe–Ito colorblind-safe palettes** synced across WebGL2 ribbons & 2D charts, **High Contrast**, **Reduced Motion**, large-text toggle, and keyboard 3D viewport controls (`←`/`→`).
+
+---
+
+## Featured Reference Studies
+
+### 1. Enzyme Kinetics · Puromycin (Treloar 1974)
+Holding out all observations at one substrate concentration at a time (`0.02–1.1 ppm`, `23` observations across `6` folds), allowing condition-specific plateaus lowers pooled leave-one-concentration-out RMSE substantially, while allowing both $V_{\max}$ and $K_m$ to vary achieves the lowest overall error:
+
+| Parameters allowed to differ | Held-concentration RMSE (`counts/min/min`) | Scientific Interpretation |
+|---|---:|---|
+| **Neither (Shared curve)** | **19.33** | Common saturation curve misses divergence at high `[S]`. |
+| **Apparent $V_{\max}$** | **11.92** | Fitted plateaus `166.60` untreated vs. `208.63` treated at shared `Km = 0.0580 ppm`. |
+| **Apparent $K_m$** | **16.50** | Horizontal affinity shift alone leaves systematic plateau residuals. |
+| **Both $V_{\max}$ & $K_m$** | **11.62** | Lowest pooled error (`0.30` better than separate plateaus); independent preparations and dense mid-`Km` replicates would resolve the remaining gap. |
 
 ![Measured galactosyltransferase reaction rates in two conditions and prediction error for four kinetic models](kinetics/comparison.png)
 
-[Open the enzyme practical](https://tun539.github.io/assay-evidence-lab/practical.html) · [Inspect measured rates](kinetics/puromycin.csv) · [Review held-out predictions](kinetics/predictions.csv)
+[Open Enzyme Practical](https://tun539.github.io/assay-evidence-lab/practical.html) · [Kinetics 6-Model Workbench](https://tun539.github.io/assay-evidence-lab/kinetics.html) · [Puromycin CSV](kinetics/puromycin.csv) · [Fits JSON](kinetics/fits.json) · [Held-Out Predictions](kinetics/predictions.csv)
 
-## 3D Gene & DNA Lab (10 linked KEGG genes)
+### 2. Ranking vs. Probability Calibration · WDBC (569) & NucleusAudit (114)
+- **WDBC `5×4` Nested CV** ([`research/benchmark.py`](research/benchmark.py), [`research/README.md`](research/README.md)): Demonstrates why near-0.99 AUROC models (such as tree-vote ensembles) can incur higher Brier squared error and Log Loss than well-calibrated logistic regression, evaluated via paired bootstrap Brier intervals and Decision Curve Net Benefit.
+- **NucleusAudit Feature-Removal Ablation** ([`NucleusAudit/README.md`](NucleusAudit/README.md)): Tests 114 held-out cytology specimens (`ROC-AUC 0.9901` for the 30-feature classifier, `2` missed positives) with independently replayable weights.
 
-Open `studio/dna.html` online or offline. **Ten linked KEGG coding sequences** (`MT-ATP6`, `rplJ`, `TDH3`, `rbcL`, `AT4G14320`, `TP53`, `HBB`, `INS`, `recA`, and `SOD1`) render in **AlphaFold 3 / Mol\*-style 3D right-handed B-DNA** (3.38 Å/bp, asymmetric 22 Å major / 12 Å minor grooves, Catmull–Rom sugar–phosphate ribbons, deoxyribose pentoses, fused 5+6 purine & 6-ring pyrimidine slabs, All-Atom CPK Ball & Stick, Groove Spacefill VdW, and 2/3 dashed Watson–Crick H-bonds), with live mitochondrial/standard codon translation directly linking into each residue of the paired AlphaFold 3D protein fold, FASTA export, and simulated read-assembly exercises.
+### 3. Gene Expression Leukemia Atlas & Language Grounding
+- **Golub AML/ALL Microarray Cohort** ([`research/expression.py`](research/expression.py)): Search `7,129` probes, inspect fixed `25`-probe training-only selection (`r = 0.603`, Ridge `R² = 0.916`) without test leakage, and jump from probes to 3D AlphaFold folds.
+- **Language & Physics EN/ES Grounding** ([`ml/train.py`](ml/train.py), [`ml/MultilingualTraining.ipynb`](ml/MultilingualTraining.ipynb)): Compares grouped template holdouts (`96` training / `48` held-out prompts) alongside symbolic parse safety validation and gradient beam compression.
 
-## AlphaFold-Style 3D Molecular Studio (18 models)
+---
 
-Open [the 3D Molecular & Gene Structure Studio](https://tun539.github.io/assay-evidence-lab/structure.html) online or offline to explore **18 bundled 3D structures** rendered with smooth Catmull–Rom cartoon ribbons, α-helices, sculpted β-strand arrowheads, nucleic acid base rungs, metallic ions, covalent ligands, and interactive green 0–30 Å Expected Position Error (PAE) matrices:
+## Customize, Run Locally & Deploy Anywhere
 
-- **10 KEGG-linked AlphaFold DB v6 gene folds** (`P00846` MT-ATP6, `P0A7J3` rplJ, `P00359` TDH3, `Q31BY4` rbcL, `O23290` AT4G14320, `P04637` TP53, `P68871` HBB, `P01308` INS, `P0A7G6` recA, `P00441` SOD1), each carrying real per-residue pLDDT confidence scores and real 48×48 AlphaFold PAE matrices.
-- **8 experimental RCSB PDB macromolecular structures**, headlined by **PDB `8AW3`** (AlphaFold Server Protein–RNA–2×Zn²⁺ flagship complex with `ipTM = 0.78`, `pTM = 0.75`), **`1MBO`** (Oxymyoglobin + Heme porphyrin & O₂), **`1GFL`** (Green Fluorescent Protein β-barrel), **`1BNA`** (B-DNA dodecamer duplex), **`1UBQ`** (Ubiquitin), **`1GCN`**, **`1CRN`**, and **`2RBG`**, plus direct browser `.pdb` file upload.
-- **Multi-audience accessibility:** Switch between **Explorer**, **Student**, and **Researcher** modes, toggle **Okabe–Ito colorblind-safe palettes**, **High Contrast**, **Reduced Motion**, light/dark stage themes, and full keyboard 3D navigation.
+1. **Zero-Install Visual Customizer**: Edit brand title, hex theme, banner, and all 12 lab cards interactively in [`customize.html`](https://tun539.github.io/assay-evidence-lab/customize.html), preview in local storage (`studioRuntime`), then paste the exported [`studio/studio-config.js`](studio/studio-config.js) straight into GitHub's web editor.
+2. **Offline Portable Bundle**: [Download `assay-evidence-studio.zip`](https://tun539.github.io/assay-evidence-lab/assay-evidence-studio.zip) (`102` pre-built files), extract, and open `studio/index.html` or `studio/atlas.html` in any modern browser — works offline with zero server setup.
+3. **Run Local Dev Server & Multi-Host Build**:
+   - Play locally: `python scripts/play_studio.py` (see [`PLAY.md`](PLAY.md))
+   - Build static bundle + offline ZIP + `build-info.json`: `python scripts/build_site.py --out dist` (`93` Studio files + `102`-file ZIP)
+   - Multi-host configs ready out of the box for **GitHub Pages**, **Vercel** (`vercel.json`), **Netlify** (`netlify.toml`), and **Cloudflare Pages** — see [`DEPLOY.md`](DEPLOY.md).
 
-Coordinates are derived from [AlphaFold Protein Structure Database](https://alphafold.ebi.ac.uk/) predictions under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and deposited [RCSB PDB](https://www.rcsb.org/) structures. Run `python scripts/refresh_gene_models.py` and `python scripts/refresh_experimental_and_dna.py` to refresh bundled coordinates and PAE matrices from upstream APIs. Distances in predicted monomers describe model geometry.
+---
 
-## Enzyme Kinetics & OOD Benchmark Workbench (6 models · 9 diagnostic views)
+## Tools, Notebooks & Upstream Attribution
 
-Open [the Kinetics & OOD Benchmark Workbench](https://tun539.github.io/assay-evidence-lab/kinetics.html) (`studio/kinetics.html`) to audit **6 nonlinear rate laws** (`Shared MM`, `Separate Vmax`, `Separate Km`, `Separate Vmax & Km`, `Cooperative Hill` $n$, and `Haldane Substrate Inhibition` $K_i$) across **5 curated benchmarks** (Treloar 1974 Puromycin, Competitive Inhibitor, Allosteric Sigmoidal Cooperativity, Haldane High-$[S]$ Substrate Inhibition, and High-Noise Low-Replication Stress Test) or your own uploaded CSV. Compare `Random` vs. **Concentration-OOD Holdout** splits alongside **AICc / Akaike weights**, **500-draw parametric bootstrap 95% CIs**, **2D $(V_{\max}, K_m)$ SSE likelihood contours**, **D-optimal Fisher Information next-dose curves**, and auto-generated Mechanistic & Statistical Interpretation cards.
+| Component | Stack & Role | Entry Points |
+| :--- | :--- | :--- |
+| **PyTorch & RL Suite** | `KinResNet` (heteroscedastic Gaussian NLL + MC Dropout), `GolubAttentionNet`, `PredictedLDDTHead` calibration, Conservative Neural Potential $F=-\nabla U$, Tabular Q-learning, Double DQN, continuous-dose PPO-Clip | [`ml/BioAI_PyTorch_ML_RL_Suite.ipynb`](ml/BioAI_PyTorch_ML_RL_Suite.ipynb) · [Colab](https://colab.research.google.com/github/tun539/assay-evidence-lab/blob/main/ml/BioAI_PyTorch_ML_RL_Suite.ipynb) · [`ml/MolecularLearning.ipynb`](ml/MolecularLearning.ipynb) · [`ml/MultilingualTraining.ipynb`](ml/MultilingualTraining.ipynb) |
+| **Scientific Python** | `NumPy`, `SciPy`, `Pandas`, `scikit-learn` for nonlinear kinetics, nested CV calibration, Golub cohorts, and Segmentation/AlphaFold CLI scoring | [`kinetics/model.py`](kinetics/model.py) · [`research/benchmark.py`](research/benchmark.py) · [`research/expression.py`](research/expression.py) · [`NucleusAudit/train.py`](NucleusAudit/train.py) · [`evidence/audit.py`](evidence/audit.py) |
+| **Browser Engine** | Vanilla JS, WebGL2 ribbons & PAE heatmaps, HiDPI Canvas, accessible SVG plots, pure-JS SHA-256 packet verification | `studio/mol3d-webgl.js` · `studio/mol3d-engine.js` · `studio/evidence-records.js` · `studio/studio-prefs.js` |
+| **3D Structure Refresh** | Refreshes bundled KEGG/AlphaFold DB v6 (`studio/folds/*.js`) & RCSB PDB experimental complexes (`studio/experimental.js`) | `scripts/refresh_gene_models.py` · `scripts/refresh_experimental_and_dna.py` |
 
-## Simulation & Conformational Ensemble Workbench
+Data attributions: AlphaFold coordinates & PAE matrices derive from [AlphaFold Protein Structure Database](https://alphafold.ebi.ac.uk/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); experimental complexes come from [RCSB PDB](https://www.rcsb.org/); coding sequences from KEGG; Puromycin enzyme rates from M. A. Treloar (1974) via [Rdatasets](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/Puromycin.html); Cellpose & AlphaFold Head audit algorithms reference upstream `MouseLand/cellpose` and `google-deepmind/alphafold`. Early UI exploration used a separate [Lovable concept prototype](https://lovable.dev/projects/a7c9db51-fe59-46af-bd6a-52c1b9d893ce). The original repository code is licensed under [MIT](LICENSE); reference implementations and educational texts include AI-assisted authoring (see [`CONTRIBUTING.md`](CONTRIBUTING.md)).
 
-Open [the Simulation & ML Force-Field Workbench](https://tun539.github.io/assay-evidence-lab/simulation.html) (`studio/simulation.html`) to audit **5 physical potentials × 5 conservative MLIP surrogates** (`Harmonic`, `Quartic Taylor`, `Conservative RBF-GP`, `MACE-inspired Radial–Bessel`, and `Neural Committee` with live **Active-Learning DFT query `+ Add x*`**) across symplectic `Velocity Verlet` vs. `Euler`/`RK4`/`BAOAB Langevin` integrators, phase-space portraits, Hamiltonian drift $\Delta H(t)$, and vibrational power spectra $S(\omega)$ (*Fu et al., ICLR 2023*), or switch to **Track B** to compare `Langevin MD`, `MCMC`, `Well-Tempered Metadynamics`, and `BioEmu`-style equilibrium generation across 1D cryptic pockets and 2D **Müller–Brown / Alanine Dipeptide $(\phi, \psi)$ Ramachandran** free-energy landscapes coupled to live 3D protein breathing (`1MBO`, `1UBQ`, `TP53`). See [SIMULATIONS.md](SIMULATIONS.md) for the team exercise and independent MACE metric checker (`python evidence/check_simulation.py`).
+---
 
-## Inside the Specimen · Cryo-ET & Computational Tomography Workbench
+## Reproduce & Verify Everything Locally
 
-Open [Inside the Specimen](https://tun539.github.io/assay-evidence-lab/tomography.html) (`studio/tomography.html`) to reconstruct **16 macromolecular & calibration specimens** (10 KEGG/AlphaFold DB v6 folds, 4 multi-entity RCSB PDB complexes including `8AW3` & `1MBO`, and the Modified Shepp–Logan phantom) across **6 canonical solvers** (`SIRT`, `SART`, `FBP Ram-Lak`, `WBP Hann`, `Poisson MLEM`, and `CS-TV FISTA` compressed sensing). Audit **Gold-Standard $\text{FRC}_{0.143}$ resolution (Å)** vs. the Crowther limit, **2D Fourier Central-Slice Missing-Wedge cones** ($120^\circ$ Cryo-ET $\pm 60^\circ$ & $90^\circ$ limits), **300 kV Cryo-EM CTF phase-flipping**, **low-dose shot noise** ($12\text{–}200\text{ e}^-/\text{Å}^2$), **Leave-One-Tilt-Out validation**, **Hansen's L-curve**, and a **120-run 10-gene Leave-One-Protein-Out + Kaipio & Somersalo Inverse-Crime discretization benchmark**.
-
-## 3D Molecular Transport, Single-Particle Tracking (SPT) & Anomalous Diffusion Workbench
-
-Open [the 3D Molecular Transport & SPT Workbench](https://tun539.github.io/assay-evidence-lab/transport.html) (`studio/transport.html`) to track ensembles of 3D macromolecules at 40 Hz across **8 generative stochastic regimes** (`Isotropic Brownian`, `Directed Motor Drift`, `Harmonic Confinement`, `Anisotropic Filament Diffusion`, `Periodic Flow`, exact Toeplitz–Cholesky **Viscoelastic Fractional Brownian Motion `AnDi fBm`**, Pareto renewal **Transient Traps `AnDi CTRW`** demonstrating Weak Ergodicity Breaking, and **`Spot-On` Chromatin Bound $\rightleftharpoons$ Free Markov Switching**). Couple real 3D radii of gyration $R_g$ from 14 bundled AlphaFold DB v6 & RCSB PDB structures via **Stokes–Einstein hydrodynamics** ($D = k_B T / 6\pi\eta_{\text{eff}} R_h$), benchmark **Michalet–Berglund / Vestergaard Covariance-Based Estimation (`CVE`)** & **Cramér–Rao Lower Bounds (`CRLB`)** under camera localization error $\sigma_{\text{loc}}$ and shutter motion blur $R$, and rank **7 candidate stochastic laws** by out-of-sample predictive NLL (`nats/coord`), `AIC`, and Akaike weights across **10 interactive diagnostic views**.
-
-## Classroom and research practical
-
-[Download the classroom files](https://github.com/tun539/assay-evidence-lab/archive/refs/heads/main.zip), extract the ZIP and open `studio/practical.html`. Choose the undergraduate or graduate track, fit the published example or a local CSV, inspect held-concentration errors, and export your lab record and predictions. The [instructor guide](TEACHING.md) includes learning goals, submission requirements, a reference result and marking criteria. Run `node studio/test-fit.cjs` to check the browser fits against the SciPy benchmark.
-
-## Cellpose Instance Segmentation & AlphaFold Confidence Audit Workbench
-
-Open [the Cellpose & AlphaFold Prediction Audit Workbench](https://tun539.github.io/assay-evidence-lab/audit.html) (`studio/audit.html`) to audit **5 microscopy instance segmentation pipelines** (`Cellpose-cyto3`, `StarDist-2D`, `Distance Watershed`, `Semantic U-Net`, and `Mis-tuned Flow`) using exact Kuhn–Munkres 1-to-1 linear sum assignment (`MouseLand/cellpose@a54cb48`), **COCO `mAP@[0.50:0.95]`**, **Kirillov Panoptic Quality (`PQ = SQ × RQ`)**, 1-px morphological `Boundary F1`, and under-segmentation **Merge** vs. over-segmentation **Split** error decomposition alongside **AlphaFold `PredictedLDDTHead` softmax logits** (`google-deepmind/alphafold@c77e5d2`), per-residue Shannon entropy $\hat{H}$, post-hoc **Logit Temperature Scaling `ECE`**, and **Jumper Eq. 38 `PAE pTM`** domain analysis across all 10 KEGG/AlphaFold DB v6 folds and `PDB 8AW3`. Score your own label maps or logits offline with [`evidence/audit.py`](evidence/README.md) and import any `evidence-audit/1` JSON report directly in the browser.
-
-## Interactive studio
-
-Open the [studio folder](studio), download the repository and open `studio/index.html` in any modern browser. The app runs offline. Switch between an evidence diagram and quantitative figures for four kinetic hypotheses and four classifier configurations. Try “compare enzyme plateaus” or “show cytology errors”, then export the current canvas as SVG. The search matches supported topics locally. Model training and fitting run in Python.
-
-Rebuild the embedded data with `python studio/build.py` after regenerating either benchmark. See the [contributor guide](CONTRIBUTING.md) for scientific review criteria. The MIT license applies to the original software. Third-party datasets retain their upstream terms and attribution.
-
-## What the assay supports
-
-Holding out one substrate concentration at a time, a model with separate apparent maximum rates reduced pooled prediction error from **19.33 to 11.92 counts/min/min**. Giving each condition its own half-saturation parameter as well reduced the error to **11.62**. We retain the three-parameter model as a descriptive reference. It captures most of the improvement with one additional parameter. The fourth parameter remains plausible.
-
-| Parameters allowed to differ | Held-concentration RMSE | Interpretation |
-|---|---:|---|
-| Neither | 19.33 | A common saturation curve misses the separation at high concentration. |
-| Apparent maximum rate | 11.92 | Fitted plateaus are 166.60 untreated and 208.63 treated, with shared half-saturation at 0.0580 ppm. |
-| Apparent half-saturation | 16.50 | A horizontal shift alone describes the high-concentration observations less well. |
-| Both | 11.62 | Lowest pooled error in this comparison. The gain over separate plateaus is 0.30 counts/min/min. |
-
-### What would change the decision?
-
-Each condition comes from a single experiment. Treatment and run therefore vary together. Independent preparations per condition would allow a test of whether the apparent plateau difference persists across runs. Concentrations around the apparent half-saturation region would help resolve the smaller difference between the two leading models. The observations contain neither an equilibrium binding measurement nor an active enzyme concentration. Inferring a dissociation constant or molecular turnover number would require additional evidence.
-
-## Reproduce or use your own assay
-
-Tested with Python 3.12. From the repository root in an activated virtual environment:
+Every push and pull request runs the full verification pipeline in [`.github/workflows/`](.github/workflows): **10 Node.js unit/DOM suites**, **JS syntax validation**, **5 Python/scikit-learn/notebook suites**, **offline ZIP build**, and an **18-page headless Chrome WebGL2/pixel layout audit**.
 
 ```sh
-python -m pip install -r requirements.txt
-python kinetics/model.py
-python kinetics/figure.py
-python -m unittest discover -s kinetics
-python -m unittest discover -s evidence
-python NucleusAudit/train.py
-python NucleusAudit/verify.py
-python research/verify.py
+# 1. Install Python dependencies (tested on Python 3.12)
+python -m pip install -r NucleusAudit/requirements.txt
+
+# 2. Run all 10 browser-engine, rubric, config & DOM tests + JS syntax checks (Node 22+)
 node studio/test-fit.cjs
 node studio/test-simulation.cjs
 node studio/test-tomography.cjs
 node studio/test-transport.cjs
 node studio/test-audit.cjs
+node studio/test-expression.cjs
 node studio/test-evidence-records.cjs
 node studio/test-studio-config.cjs
 node studio/test-studio-pages.cjs
-```
+node studio/test-studio-dom.cjs
+for f in studio/*.js scripts/*.cjs; do node --check "$f"; done
 
-To review a second assay, use the example CSV schema with columns `conc,rate,state`. Provide positive finite substrate concentrations and initial rates, both states labeled `treated` and `untreated`, and at least three common concentration levels. Keep units consistent and record them with the input. The figure script is specific to the published example.
+# 3. Run Python verification suites & notebook AST/parity verification
+python -m unittest discover -s kinetics
+python -m unittest discover -s evidence
+python NucleusAudit/verify.py
+python research/verify.py
+python ml/verify_notebooks.py
 
-```sh
+# 4. Build static bundle + offline ZIP and audit all 18 pages in headless Chrome
+python scripts/build_site.py --out /tmp/verify-site
+node scripts/verify_live_chrome.cjs --studio-dir /tmp/verify-site
+
+# Optional: audit a live deployment directly
+node scripts/verify_live_chrome.cjs --base-url https://tun539.github.io/assay-evidence-lab/
+
+# Optional: refit kinetics CSV or regenerate dataset bundles
 python kinetics/model.py --csv my_assay.csv --out my_results
+python studio/build.py
 ```
 
-The fit uses positive parameters, equal observation weights and nonlinear least squares on the original rate scale. Each of six folds omits **all** observations at one concentration in both conditions. Endpoint folds evaluate limited extrapolation. Interior folds evaluate interpolation. Model selection and reporting use the same folds, so the comparison is exploratory. File-level predictions allow independent recalculation of the pooled RMSE. Parameter order in the export is untreated Vmax and Km, then the treated Vmax and/or Km when allowed to differ. Fold errors follow increasing concentration.
-
-[Input measurements](kinetics/puromycin.csv) · [Fitted parameters and fold errors](kinetics/fits.json) · [Held-out predictions](kinetics/predictions.csv) · [Related work and applications](LANDSCAPE.md)
-
-## Research benchmark · model comparison and probability error
-
-[Open the interactive benchmark](https://tun539.github.io/assay-evidence-lab/research.html) to compare logistic regression, k-nearest neighbors, RBF SVM and random forest on shared outer folds. Explore reliability, threshold behavior and paired Brier differences. The [research report](research/README.md) includes commands to reproduce and independently verify the results.
-
-## Second case study · NucleusAudit
-
-A separate supervised learning benchmark tests how removing direct nuclear-size descriptors affects prediction on 114 held-out cytology specimens. The 30-feature classifier reached ROC-AUC 0.9901 and missed two positive specimens. Exported weights can be replayed independently. [Read the model report and error analysis](NucleusAudit/README.md).
-
-## Data and contribution record
-
-The enzyme measurements originate from M. A. Treloar's 1974 thesis on galactosyltransferase in Golgi membranes, included in R's Puromycin dataset and distributed as CSV by Rdatasets. Source units are ppm and counts/min/min. Row numbers preserve the source order. [R dataset documentation](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/Puromycin.html) · [CSV source](https://github.com/vincentarelbundock/Rdatasets/blob/master/csv/datasets/Puromycin.csv)
-
-The reference implementation and interpretation were prepared with AI assistance. To add a personal technical contribution, record a prediction before reanalysis, implement one sensitivity check, commit the resulting fold-level table, and explain whether the change alters the decision. One concrete question is whether averaging squared errors equally across concentrations changes the model ranking when the final concentration has fewer observations.
-
-## Gene expression atlas
-
-[Open the atlas](https://tun539.github.io/assay-evidence-lab/expression.html). Search 7,129 microarray probe sets, compare cohort means, export the training-selected panel and inspect specimen-level predictions. To reproduce, download `actual.csv`, `data_set_ALL_AML_train.csv` and `data_set_ALL_AML_independent.csv` from the [data mirror](https://github.com/varshith-alladi/Leukemia-Cancer-Classification), install the root requirements, then run `python research/expression.py /path/to/csv-directory`. Hyperparameters and the 25-probe panel size are fixed. The small historical test cohort limits precision and transportability.
+Related docs: [`SIMULATIONS.md`](SIMULATIONS.md) · [`TEACHING.md`](TEACHING.md) · [`LANDSCAPE.md`](LANDSCAPE.md) · [`PLAY.md`](PLAY.md) · [`DEPLOY.md`](DEPLOY.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`research/README.md`](research/README.md) · [`NucleusAudit/README.md`](NucleusAudit/README.md) · [`evidence/README.md`](evidence/README.md)
