@@ -44,6 +44,7 @@ jobs:
           node studio/test-evidence-records.cjs
           node studio/test-studio-config.cjs
           node studio/test-studio-pages.cjs
+          node studio/test-studio-dom.cjs
           for f in studio/*.js; do
             node --check "$f"
           done

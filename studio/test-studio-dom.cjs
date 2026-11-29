@@ -1,0 +1,778 @@
+'use strict';
+
+/**
+ * Multi-page DOM hydration & regression smoke test for all 18 Studio HTML pages.
+ * Runs inside Node `vm` with a lightweight, strict DOM parser + Canvas2D stub so
+ * any HTML/JS ID mismatch, null DOM lookup, script load error, or unhydrated stage
+ * fails CI immediately (preventing blank-page regressions like unhydrated workbenches).
+ */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const studioDir = __dirname;
+const VOID_TAGS = new Set([
+  'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
+  'link', 'meta', 'param', 'source', 'track', 'wbr',
+]);
+
+function decodeEntities(s) {
+  return String(s || '')
+    .replaceAll('&amp;', '&')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&#39;', "'");
+}
+
+function parseAttrs(raw) {
+  const attrs = {};
+  const re = /([a-zA-Z0-9_:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+  let m;
+  while ((m = re.exec(raw))) {
+    const k = m[1].toLowerCase();
+    const v = m[2] ?? m[3] ?? m[4] ?? '';
+    attrs[k] = decodeEntities(v);
+  }
+  return attrs;
+}
+
+function createDomEnvironment(pageFile) {
+  let rootDoc = null;
+
+  class MockClassList {
+    constructor(el) { this.el = el; }
+    _set() {
+      return new Set(String(this.el.attributes.class || '').trim().split(/\s+/).filter(Boolean));
+    }
+    _save(set) { this.el.attributes.class = [...set].join(' '); }
+    add(...cls) { const s = this._set(); cls.forEach(c => s.add(c)); this._save(s); }
+    remove(...cls) { const s = this._set(); cls.forEach(c => s.delete(c)); this._save(s); }
+    contains(c) { return this._set().has(c); }
+    toggle(c, force) {
+      const s = this._set();
+      const next = force !== undefined ? Boolean(force) : !s.has(c);
+      if (next) s.add(c); else s.delete(c);
+      this._save(s);
+      return next;
+    }
+  }
+
+  function makeDatasetProxy(el) {
+    return new Proxy({}, {
+      get(_, prop) {
+        if (typeof prop !== 'string') return undefined;
+        const kebab = prop.replace(/[A-Z]/g, ch => '-' + ch.toLowerCase());
+        return el.attributes['data-' + kebab];
+      },
+      set(_, prop, val) {
+        if (typeof prop !== 'string') return false;
+        const kebab = prop.replace(/[A-Z]/g, ch => '-' + ch.toLowerCase());
+        el.attributes['data-' + kebab] = String(val);
+        return true;
+      },
+      has(_, prop) {
+        if (typeof prop !== 'string') return false;
+        const kebab = prop.replace(/[A-Z]/g, ch => '-' + ch.toLowerCase());
+        return ('data-' + kebab) in el.attributes;
+      },
+    });
+  }
+
+  function makeCanvasCtx2D() {
+    const grad = { addColorStop() {} };
+    const base = {
+      canvas: null,
+      fillStyle: '#000',
+      strokeStyle: '#000',
+      lineWidth: 1,
+      lineCap: 'butt',
+      lineJoin: 'miter',
+      font: '12px sans-serif',
+      textAlign: 'left',
+      textBaseline: 'alphabetic',
+      globalAlpha: 1,
+      measureText: s => ({ width: String(s || '').length * 7 }),
+      createLinearGradient: () => grad,
+      createRadialGradient: () => grad,
+      getImageData: (_x, _y, w, h) => ({ data: new Uint8ClampedArray(Math.max(4, Math.abs(w * h) * 4)) }),
+      createImageData: (w, h) => ({ data: new Uint8ClampedArray(Math.max(4, Math.abs(w * h) * 4)) }),
+      isPointInPath: () => false,
+    };
+    return new Proxy(base, {
+      get(target, prop) {
+        if (prop in target) return target[prop];
+        return () => {};
+      },
+      set(target, prop, val) {
+        target[prop] = val;
+        return true;
+      },
+    });
+  }
+
+  class MockElement {
+    constructor(tagName, attrs = {}) {
+      this.nodeType = 1;
+      this.tagName = String(tagName || 'div').toUpperCase();
+      this.nodeName = this.tagName;
+      this.attributes = { ...attrs };
+      this.children = [];
+      this.parentNode = null;
+      this._text = '';
+      this._rawHtml = '';
+      this._listeners = {};
+      this.style = { setProperty() {}, removeProperty() {} };
+      this.classList = new MockClassList(this);
+      this.dataset = makeDatasetProxy(this);
+      this._ctx2d = null;
+      this._selectedIndex = 0;
+      if ('value' in attrs) this._value = attrs.value;
+      if ('min' in attrs) this.min = attrs.min;
+      if ('max' in attrs) this.max = attrs.max;
+      if ('step' in attrs) this.step = attrs.step;
+      if ('placeholder' in attrs) this.placeholder = attrs.placeholder;
+      if ('type' in attrs) this.type = attrs.type;
+    }
+
+    get id() { return this.attributes.id || ''; }
+    set id(v) { this.attributes.id = String(v); }
+    get className() { return this.attributes.class || ''; }
+    set className(v) { this.attributes.class = String(v); }
+    get hidden() { return 'hidden' in this.attributes; }
+    set hidden(v) {
+      if (v) this.attributes.hidden = '';
+      else delete this.attributes.hidden;
+    }
+    get disabled() { return 'disabled' in this.attributes; }
+    set disabled(v) {
+      if (v) this.attributes.disabled = '';
+      else delete this.attributes.disabled;
+    }
+    get checked() { return 'checked' in this.attributes; }
+    set checked(v) {
+      if (v) this.attributes.checked = '';
+      else delete this.attributes.checked;
+    }
+    get href() { return this.attributes.href || ''; }
+    set href(v) { this.attributes.href = String(v); }
+    get src() { return this.attributes.src || ''; }
+    set src(v) { this.attributes.src = String(v); }
+    get htmlFor() { return this.attributes.for || ''; }
+    set htmlFor(v) { this.attributes.for = String(v); }
+    get width() { return Number(this.attributes.width) || 640; }
+    set width(v) { this.attributes.width = String(v); }
+    get height() { return Number(this.attributes.height) || 320; }
+    set height(v) { this.attributes.height = String(v); }
+    get clientWidth() { return this.width || 640; }
+    get clientHeight() { return this.height || 320; }
+    get options() {
+      const opts = [];
+      for (const ch of this.children) {
+        if (ch.tagName === 'OPTION') opts.push(ch);
+        else if (ch.tagName === 'OPTGROUP') opts.push(...ch.children.filter(c => c.tagName === 'OPTION'));
+      }
+      return opts;
+    }
+    get selectedOptions() {
+      const v = this.value;
+      const m = this.options.filter(o => String(o.value) === String(v));
+      return m.length ? m : (this.options.length ? [this.options[0]] : []);
+    }
+    get selectedIndex() {
+      const opts = this.options;
+      if (!opts.length) return -1;
+      const idx = opts.findIndex(o => o.value === this._value);
+      return idx >= 0 ? idx : Math.min(this._selectedIndex, opts.length - 1);
+    }
+    set selectedIndex(idx) {
+      const opts = this.options;
+      if (opts[idx]) {
+        this._selectedIndex = idx;
+        this._value = opts[idx].value;
+      }
+    }
+    get value() {
+      if (this.tagName === 'SELECT') {
+        if (this._value !== undefined) return String(this._value);
+        const opts = this.options;
+        return opts.length ? String(opts[0].value) : '';
+      }
+      if (this._value !== undefined) return String(this._value);
+      return String(this.attributes.value ?? this._text ?? '');
+    }
+    set value(v) {
+      this._value = String(v);
+      this.attributes.value = String(v);
+    }
+    get text() { return this.textContent; }
+    set text(v) { this.textContent = v; }
+    get textContent() {
+      if (this.children.length) {
+        const childText = this.children.map(c => c.textContent).filter(Boolean).join(' ');
+        return (this._text + (childText ? ' ' + childText : '')).trim();
+      }
+      return this._text;
+    }
+    set textContent(v) {
+      this.children = [];
+      this._rawHtml = '';
+      this._text = String(v ?? '');
+    }
+    get innerText() { return this.textContent; }
+    set innerText(v) { this.textContent = v; }
+    get innerHTML() {
+      if (this._rawHtml) return this._rawHtml;
+      return this.children.map(c => c.outerHTML).join('');
+    }
+    set innerHTML(html) {
+      this._text = '';
+      this.children = [];
+      this._rawHtml = String(html ?? '');
+      if (this._rawHtml.trim()) {
+        const frag = parseHtmlFragment(this._rawHtml);
+        for (const ch of frag) {
+          ch.parentNode = this;
+          this.children.push(ch);
+        }
+      }
+    }
+    get outerHTML() {
+      const tag = this.tagName.toLowerCase();
+      const attrStr = Object.entries(this.attributes)
+        .map(([k, v]) => (v === '' ? k : `${k}="${String(v).replaceAll('"', '&quot;')}"`))
+        .join(' ');
+      const open = attrStr ? `<${tag} ${attrStr}>` : `<${tag}>`;
+      if (VOID_TAGS.has(tag)) return open;
+      return `${open}${this.innerHTML || this._text}</${tag}>`;
+    }
+    get firstElementChild() { return this.children[0] || null; }
+    get lastElementChild() { return this.children[this.children.length - 1] || null; }
+    get childElementCount() { return this.children.length; }
+    get nextElementSibling() {
+      if (!this.parentNode) return null;
+      const idx = this.parentNode.children.indexOf(this);
+      return idx >= 0 ? (this.parentNode.children[idx + 1] || null) : null;
+    }
+
+    getAttribute(k) {
+      const key = String(k).toLowerCase();
+      return key in this.attributes ? this.attributes[key] : null;
+    }
+    setAttribute(k, v) { this.attributes[String(k).toLowerCase()] = String(v); }
+    hasAttribute(k) { return String(k).toLowerCase() in this.attributes; }
+    removeAttribute(k) { delete this.attributes[String(k).toLowerCase()]; }
+
+    appendChild(node) {
+      if (!node) return node;
+      if (node.parentNode && node.parentNode !== this) {
+        node.parentNode.removeChild(node);
+      }
+      node.parentNode = this;
+      this.children.push(node);
+      return node;
+    }
+    append(...nodes) {
+      for (const n of nodes) {
+        if (n instanceof MockElement) this.appendChild(n);
+        else if (n != null) this._text += String(n);
+      }
+    }
+    prepend(...nodes) {
+      const items = [];
+      for (const n of nodes) {
+        if (n instanceof MockElement) {
+          if (n.parentNode) n.parentNode.removeChild(n);
+          n.parentNode = this;
+          items.push(n);
+        } else if (n != null) {
+          this._text = String(n) + this._text;
+        }
+      }
+      this.children.unshift(...items);
+    }
+    insertAdjacentHTML(_pos, html) {
+      const frag = parseHtmlFragment(String(html || ''));
+      for (const ch of frag) this.appendChild(ch);
+      this._rawHtml += String(html || '');
+    }
+    insertAdjacentElement(pos, el) {
+      if (pos === 'afterend' && this.parentNode) {
+        if (el.parentNode) el.parentNode.removeChild(el);
+        el.parentNode = this.parentNode;
+        const i = this.parentNode.children.indexOf(this);
+        this.parentNode.children.splice(i + 1, 0, el);
+        return el;
+      }
+      return this.appendChild(el);
+    }
+    replaceChildren(...nodes) {
+      this.children = [];
+      this._rawHtml = '';
+      this._text = '';
+      this.append(...nodes);
+    }
+    removeChild(node) {
+      const i = this.children.indexOf(node);
+      if (i >= 0) {
+        this.children.splice(i, 1);
+        node.parentNode = null;
+      }
+      return node;
+    }
+    remove() {
+      if (this.parentNode) this.parentNode.removeChild(this);
+    }
+    cloneNode(deep = false) {
+      const copy = new MockElement(this.tagName, this.attributes);
+      copy._text = this._text;
+      copy._rawHtml = this._rawHtml;
+      if (deep) {
+        for (const ch of this.children) copy.appendChild(ch.cloneNode(true));
+      }
+      return copy;
+    }
+    insertRow(idx = -1) {
+      const tr = new MockElement('tr');
+      if (idx < 0 || idx >= this.children.length) this.appendChild(tr);
+      else { tr.parentNode = this; this.children.splice(idx, 0, tr); }
+      return tr;
+    }
+    insertCell(idx = -1) {
+      const td = new MockElement('td');
+      if (idx < 0 || idx >= this.children.length) this.appendChild(td);
+      else { td.parentNode = this; this.children.splice(idx, 0, td); }
+      return td;
+    }
+    createCaption() {
+      let cap = this.children.find(c => c.tagName === 'CAPTION');
+      if (!cap) { cap = new MockElement('caption'); this.prepend(cap); }
+      return cap;
+    }
+    createTHead() {
+      let th = this.children.find(c => c.tagName === 'THEAD');
+      if (!th) { th = new MockElement('thead'); this.appendChild(th); }
+      return th;
+    }
+    createTBody() {
+      const tb = new MockElement('tbody');
+      this.appendChild(tb);
+      return tb;
+    }
+    add(optionEl) { this.appendChild(optionEl); }
+
+    addEventListener(type, fn) {
+      if (!fn) return;
+      (this._listeners[type] ||= []).push(fn);
+    }
+    removeEventListener(type, fn) {
+      const list = this._listeners[type];
+      if (!list) return;
+      this._listeners[type] = list.filter(f => f !== fn);
+    }
+    dispatchEvent(evt) {
+      const ev = typeof evt === 'string' ? { type: evt } : (evt || {});
+      ev.target ||= this;
+      ev.currentTarget = this;
+      ev.preventDefault ||= () => {};
+      ev.stopPropagation ||= () => {};
+      const handler = this['on' + ev.type];
+      if (typeof handler === 'function') handler.call(this, ev);
+      for (const fn of this._listeners[ev.type] || []) fn.call(this, ev);
+      return true;
+    }
+    click() {
+      return this.dispatchEvent({ type: 'click', target: this, currentTarget: this, preventDefault() {}, stopPropagation() {} });
+    }
+    focus() {}
+    blur() {}
+    scrollIntoView() {}
+    reportValidity() { return true; }
+    checkValidity() { return true; }
+    setCustomValidity() {}
+    setAttributeNS(_ns, k, v) { this.setAttribute(k, v); }
+    setPointerCapture() {}
+    releasePointerCapture() {}
+    getBoundingClientRect() {
+      const w = this.width || 640, h = this.height || 320;
+      return { left: 0, top: 0, right: w, bottom: h, width: w, height: h };
+    }
+    getContext(kind) {
+      if (kind === '2d') {
+        if (!this._ctx2d) {
+          this._ctx2d = makeCanvasCtx2D();
+          this._ctx2d.canvas = this;
+        }
+        return this._ctx2d;
+      }
+      return null; // Fallback cleanly to Canvas2D in headless CI
+    }
+    toDataURL() { return 'data:image/png;base64,iVBORw0KGgo='; }
+
+    matches(selector) { return matchesSelector(this, selector); }
+    closest(selector) {
+      let cur = this;
+      while (cur && cur instanceof MockElement) {
+        if (cur.matches(selector)) return cur;
+        cur = cur.parentNode;
+      }
+      return null;
+    }
+    querySelectorAll(selector) {
+      const sels = String(selector).split(',').map(s => s.trim()).filter(Boolean);
+      const out = [];
+      const seen = new Set();
+      const walk = node => {
+        for (const ch of node.children) {
+          for (const s of sels) {
+            if (matchesChain(ch, s, this) && !seen.has(ch)) {
+              seen.add(ch);
+              out.push(ch);
+              break;
+            }
+          }
+          walk(ch);
+        }
+      };
+      walk(this);
+      return out;
+    }
+    querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
+  }
+
+  function matchesSimple(el, part) {
+    let rest = part.trim();
+    if (!rest) return false;
+    const tagM = rest.match(/^[a-zA-Z0-9_-]+/);
+    if (tagM) {
+      if (el.tagName !== tagM[0].toUpperCase()) return false;
+      rest = rest.slice(tagM[0].length);
+    }
+    while (rest) {
+      if (rest[0] === '#') {
+        const m = rest.slice(1).match(/^[a-zA-Z0-9_-]+/);
+        if (!m || el.id !== m[0]) return false;
+        rest = rest.slice(1 + m[0].length);
+      } else if (rest[0] === '.') {
+        const m = rest.slice(1).match(/^[a-zA-Z0-9_-]+/);
+        if (!m || !el.classList.contains(m[0])) return false;
+        rest = rest.slice(1 + m[0].length);
+      } else if (rest[0] === '[') {
+        const end = rest.indexOf(']');
+        if (end < 0) return false;
+        const inner = rest.slice(1, end);
+        const eq = inner.indexOf('=');
+        if (eq < 0) {
+          if (!el.hasAttribute(inner.trim())) return false;
+        } else {
+          const rawKey = inner.slice(0, eq).trim();
+          const op = ['*', '^', '$'].includes(rawKey.slice(-1)) ? rawKey.slice(-1) + '=' : '=';
+          const k = (op === '=' ? rawKey : rawKey.slice(0, -1)).trim().toLowerCase();
+          const v = inner.slice(eq + 1).trim().replace(/^["']|["']$/g, '');
+          const actual = el.getAttribute(k);
+          if (actual == null) return false;
+          if (op === '*=' && !actual.includes(v)) return false;
+          if (op === '^=' && !actual.startsWith(v)) return false;
+          if (op === '$=' && !actual.endsWith(v)) return false;
+          if (op === '=' && actual !== v) return false;
+        }
+        rest = rest.slice(end + 1);
+      } else if (rest[0] === '*') {
+        rest = rest.slice(1);
+      } else {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function matchesChain(el, selector, scopeRoot) {
+    const parts = selector.replace(/\s*>\s*/g, ' > ').trim().split(/\s+/);
+    const simpleParts = parts.filter(p => p !== '>');
+    if (!simpleParts.length || !matchesSimple(el, simpleParts[simpleParts.length - 1])) return false;
+    let cur = el.parentNode;
+    for (let i = simpleParts.length - 2; i >= 0; i--) {
+      const target = simpleParts[i];
+      while (cur && cur !== scopeRoot && !matchesSimple(cur, target)) {
+        cur = cur.parentNode;
+      }
+      if (!cur || !matchesSimple(cur, target)) return false;
+      cur = cur.parentNode;
+    }
+    return true;
+  }
+
+  function matchesSelector(el, selector) {
+    return String(selector).split(',').some(s => matchesChain(el, s.trim(), null));
+  }
+
+  function parseHtmlFragment(html) {
+    const container = new MockElement('template');
+    const stack = [container];
+    const tokenRe = /<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>|<\s*\/([a-zA-Z0-9:-]+)\s*>|<\s*([a-zA-Z0-9:-]+)((?:\s+[^>]*?)?)\s*(\/?)\s*>|([^<]+)/gi;
+    let m;
+    while ((m = tokenRe.exec(html))) {
+      const top = stack[stack.length - 1];
+      if (m[1]) {
+        const closeTag = m[1].toUpperCase();
+        for (let i = stack.length - 1; i >= 1; i--) {
+          if (stack[i].tagName === closeTag) {
+            stack.length = i;
+            break;
+          }
+        }
+      } else if (m[2]) {
+        const tag = m[2].toLowerCase();
+        const selfClose = m[4] === '/' || VOID_TAGS.has(tag);
+        const el = new MockElement(tag, parseAttrs(m[3] || ''));
+        top.appendChild(el);
+        if (!selfClose) stack.push(el);
+      } else if (m[5]) {
+        const txt = decodeEntities(m[5]).replace(/\s+/g, ' ').trim();
+        if (txt) top._text += (top._text ? ' ' : '') + txt;
+      }
+    }
+    return container.children.map(c => { c.parentNode = null; return c; });
+  }
+
+  function buildDocumentFromHtml(html) {
+    const htmlRoot = new MockElement('html');
+    const head = new MockElement('head');
+    const body = new MockElement('body');
+    htmlRoot.appendChild(head);
+    htmlRoot.appendChild(body);
+    const headM = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i);
+    if (headM) {
+      for (const node of parseHtmlFragment(headM[1])) head.appendChild(node);
+    }
+    const bodyM = html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i);
+    const bodyInner = bodyM ? bodyM[1] : html;
+    for (const node of parseHtmlFragment(bodyInner)) body.appendChild(node);
+
+    const docListeners = {};
+    const titleM = html.match(/<title>([\s\S]*?)<\/title>/i);
+
+    const doc = {
+      documentElement: htmlRoot,
+      head,
+      body,
+      title: titleM ? decodeEntities(titleM[1]).trim() : '',
+      readyState: 'interactive',
+      createElement: tag => new MockElement(tag),
+      createElementNS: (_ns, tag) => new MockElement(tag),
+      createTextNode: txt => ({ nodeType: 3, textContent: String(txt ?? '') }),
+      getElementById(id) {
+        const walk = node => {
+          for (const ch of node.children) {
+            if (ch.id === id) return ch;
+            const found = walk(ch);
+            if (found) return found;
+          }
+          return null;
+        };
+        return walk(htmlRoot);
+      },
+      querySelectorAll: sel => htmlRoot.querySelectorAll(sel),
+      querySelector: sel => htmlRoot.querySelector(sel),
+      addEventListener: (t, fn) => { (docListeners[t] ||= []).push(fn); },
+      removeEventListener: (t, fn) => {
+        if (docListeners[t]) docListeners[t] = docListeners[t].filter(f => f !== fn);
+      },
+      dispatchEvent: ev => {
+        const e = typeof ev === 'string' ? { type: ev } : ev;
+        for (const fn of docListeners[e.type] || []) fn(e);
+        return true;
+      },
+    };
+    rootDoc = doc;
+    return doc;
+  }
+
+  const storageMap = new Map();
+  const winListeners = {};
+  let rafSeq = 0;
+
+  const win = {
+    location: {
+      href: `https://assay-evidence-studio.local/${pageFile}`,
+      pathname: `/studio/${pageFile}`,
+      search: '',
+      hash: '',
+      origin: 'https://assay-evidence-studio.local',
+      toString() { return this.href; },
+    },
+    history: { replaceState() {}, pushState() {} },
+    devicePixelRatio: 1,
+    innerWidth: 1280,
+    innerHeight: 800,
+    addEventListener: (t, fn) => { (winListeners[t] ||= []).push(fn); },
+    removeEventListener: (t, fn) => {
+      if (winListeners[t]) winListeners[t] = winListeners[t].filter(f => f !== fn);
+    },
+    dispatchEvent: ev => {
+      const e = typeof ev === 'string' ? { type: ev } : ev;
+      for (const fn of winListeners[e.type] || []) fn(e);
+      return true;
+    },
+  };
+
+  const doc = buildDocumentFromHtml(fs.readFileSync(path.join(studioDir, pageFile), 'utf8'));
+  win.document = doc;
+
+  function MockOption(text, value, defaultSelected = false, selected = false) {
+    const opt = new MockElement('option', { value: value !== undefined ? String(value) : String(text || '') });
+    opt.textContent = String(text || '');
+    opt.selected = Boolean(selected || defaultSelected);
+    return opt;
+  }
+
+  class MockCustomEvent {
+    constructor(type, init = {}) {
+      this.type = type;
+      this.detail = init.detail;
+    }
+  }
+  class MockEvent {
+    constructor(type) { this.type = type; }
+  }
+  class MockBlob {
+    constructor(parts, opts) { this.parts = parts; this.type = opts?.type || ''; }
+  }
+
+  const sandbox = {
+    document: doc,
+    location: win.location,
+    history: win.history,
+    navigator: { clipboard: { writeText: () => Promise.resolve() } },
+    localStorage: {
+      getItem: k => (storageMap.has(k) ? storageMap.get(k) : null),
+      setItem: (k, v) => storageMap.set(k, String(v)),
+      removeItem: k => storageMap.delete(k),
+      clear: () => storageMap.clear(),
+    },
+    sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    URL: class MockURL extends URL {
+      static createObjectURL() { return 'blob:mock'; }
+      static revokeObjectURL() {}
+    },
+    URLSearchParams,
+    Blob: MockBlob,
+    Option: MockOption,
+    CustomEvent: MockCustomEvent,
+    Event: MockEvent,
+    Image: class MockImage { constructor() { this.onload = null; this.onerror = null; } },
+    FileReader: class MockFileReader { readAsText() {} },
+    fetch: () => Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve({}), text: () => Promise.resolve('') }),
+    getComputedStyle: () => ({ getPropertyValue: () => '' }),
+    ResizeObserver: class { observe() {} disconnect() {} },
+    IntersectionObserver: class { observe() {} disconnect() {} },
+    matchMedia: () => ({ matches: false, addEventListener() {} }),
+    requestAnimationFrame: () => ++rafSeq,
+    cancelAnimationFrame: () => {},
+    performance: { now: () => 0 },
+    console,
+    setTimeout: (fn) => 0,
+    clearTimeout: () => {},
+    setInterval: () => 0,
+    clearInterval: () => {},
+    HTMLElement: MockElement,
+    Element: MockElement,
+    SVGElement: MockElement,
+    devicePixelRatio: 1,
+    innerWidth: 1280,
+    innerHeight: 800,
+    addEventListener: win.addEventListener,
+    removeEventListener: win.removeEventListener,
+    dispatchEvent: win.dispatchEvent,
+  };
+  sandbox.window = sandbox;
+  sandbox.self = sandbox;
+  sandbox.globalThis = sandbox;
+
+  const ctx = vm.createContext(sandbox);
+  return { ctx, doc, win, studioDir };
+}
+
+function bootPage(pageFile) {
+  const env = createDomEnvironment(pageFile);
+  const html = fs.readFileSync(path.join(studioDir, pageFile), 'utf8');
+  const scriptSrcs = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(m => m[1]);
+  for (const rel of scriptSrcs) {
+    const code = fs.readFileSync(path.join(studioDir, rel), 'utf8');
+    vm.runInContext(code, env.ctx, { filename: `${pageFile}:${rel}` });
+  }
+  env.doc.readyState = 'complete';
+  env.doc.dispatchEvent({ type: 'DOMContentLoaded' });
+  return env;
+}
+
+const htmlFiles = fs.readdirSync(studioDir).filter(f => f.endsWith('.html')).sort();
+assert.equal(htmlFiles.length, 18, `Expected 18 Studio HTML files, found ${htmlFiles.length}`);
+
+// 1. Boot every single HTML page in exact script order and assert 0 uncaught errors + nav mounted
+for (const page of htmlFiles) {
+  let env;
+  assert.doesNotThrow(() => {
+    env = bootPage(page);
+  }, `${page}: threw exception while executing DOM & scripts`);
+
+  const nav = env.doc.querySelector('.studio-header .studio-nav') || env.doc.querySelector('.studio-header nav');
+  assert.ok(nav && nav.children.length >= 2, `${page}: studio-nav.js failed to hydrate navigation links`);
+}
+
+// 2. Deep interactive + hydration assertions on key Studio workbenches (incl. simulation.html)
+{
+  const sim = bootPage('simulation.html');
+  const kpi = sim.doc.getElementById('sim-kpi-strip');
+  assert.equal(kpi.children.length, 6, 'simulation.html: expected 6 rendered KPI cards in #sim-kpi-strip');
+  assert.ok(sim.doc.getElementById('selector-bar').children.length >= 2, 'simulation.html: missing populated #selector-bar');
+  assert.ok(sim.doc.getElementById('controls').children.length >= 2, 'simulation.html: missing populated #controls sliders');
+  assert.ok(/<(?:path|polyline)\b/.test(sim.doc.getElementById('left-svg').innerHTML), 'simulation.html: #left-svg plot is empty');
+  assert.ok(/<(?:path|polyline)\b/.test(sim.doc.getElementById('right-svg').innerHTML), 'simulation.html: #right-svg plot is empty');
+  assert.ok(sim.doc.getElementById('sweep-heatmap').innerHTML.includes('<tr'), 'simulation.html: #sweep-heatmap table is empty');
+  assert.ok(sim.doc.getElementById('sweep-bars').innerHTML.includes('<rect'), 'simulation.html: #sweep-bars SVG is empty');
+  assert.ok(sim.doc.getElementById('leaderboard-body').children.length >= 5, 'simulation.html: #leaderboard-body must list 5 surrogates');
+  assert.ok(sim.doc.getElementById('hud-conformer').textContent.includes('Å'), 'simulation.html: 3D pocket gate distance not hydrated');
+  assert.ok(sim.doc.getElementById('sw-audience-note').textContent.length > 20, 'simulation.html: audience note empty');
+
+  // Exercise Active Learning DFT Query loop
+  sim.doc.getElementById('add-active-anchor').click();
+  assert.equal(sim.doc.getElementById('reset-anchors').hidden, false, 'simulation.html: #reset-anchors should become visible after adding DFT anchor');
+  sim.doc.getElementById('reset-anchors').click();
+  assert.equal(sim.doc.getElementById('reset-anchors').hidden, true, 'simulation.html: #reset-anchors should hide after reset');
+
+  // Switch to Track B 2D Ramachandran preset (verifies 2D contour canvas toggle + BioEmu table)
+  const bioBtn = sim.doc.querySelector('#sim-presets [data-preset="bioemu-rama"]');
+  assert.ok(bioBtn, 'simulation.html: missing bioemu-rama preset button');
+  bioBtn.click();
+  assert.equal(sim.doc.getElementById('left-canvas').hidden, false, 'simulation.html: 2D #left-canvas must unhide for ramachandran');
+  assert.equal(sim.doc.getElementById('leaderboard-body').children.length, 4, 'simulation.html: Track B leaderboard must list 4 samplers');
+}
+
+{
+  const kin = bootPage('kinetics.html');
+  assert.ok(kin.doc.getElementById('kpi-strip').children.length >= 4, 'kinetics.html: #kpi-strip unhydrated');
+  assert.ok(kin.doc.getElementById('curves').innerHTML.length > 50, 'kinetics.html: #curves SVG empty');
+  assert.ok(kin.doc.getElementById('comparison').children.length >= 5, 'kinetics.html: #comparison table empty');
+}
+
+{
+  const ex = bootPage('expression.html');
+  assert.notEqual(ex.doc.getElementById('kpi-auc').textContent.trim(), '—', 'expression.html: #kpi-auc remained unhydrated "—"');
+  assert.notEqual(ex.doc.getElementById('kpi-pearson').textContent.trim(), '—', 'expression.html: #kpi-pearson remained unhydrated "—"');
+}
+
+{
+  const mol = bootPage('molecular.html');
+  assert.notEqual(mol.doc.getElementById('kpi-anchor').textContent.trim(), '—', 'molecular.html: #kpi-anchor unhydrated');
+  assert.notEqual(mol.doc.getElementById('kpi-policy').textContent.trim(), '—', 'molecular.html: #kpi-policy unhydrated');
+}
+
+{
+  const st = bootPage('structure.html');
+  const sel = st.doc.getElementById('model-select') || st.doc.querySelector('select');
+  assert.ok(sel && sel.options.length >= 10, 'structure.html: model selector not hydrated');
+}
+
+console.log(`DOM hydration verified across all ${htmlFiles.length} Studio pages (zero uncaught errors, live interactions tested).`);
