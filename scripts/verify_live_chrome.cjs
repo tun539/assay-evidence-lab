@@ -167,7 +167,7 @@ async function run() {
       const res = await send('Runtime.evaluate', {
         expression: `(() => {
           const overflowX = document.documentElement.scrollWidth > document.documentElement.clientWidth + 2;
-          const kpis = [...document.querySelectorAll('.sw-kpi,.kw-kpi,.ex-kpi,.ml-kpi,.tw-kpi,.tp-kpi,.au-kpi')].map(k => k.innerText.trim());
+          const kpis = [...document.querySelectorAll('.sw-kpi,.kw-kpi,.ex-kpi,.ml-kpi,.tw-kpi,.tp-kpi,.au-kpi,.prac-kpi')].map(k => k.innerText.trim());
           const emptyKpi = kpis.filter(t => /^—$|\\n—$/m.test(t) || /METRIC \\d/i.test(t)).length;
           const svgs = [...document.querySelectorAll('svg')].filter(s => { const r = s.getBoundingClientRect(); return r.width > 40 && r.height > 40; });
           const emptySvgs = svgs.filter(s => s.querySelectorAll('path,polyline,circle,rect,line,polygon').length === 0).length;
@@ -190,14 +190,22 @@ async function run() {
         })()`,
         returnByValue: true,
       });
+      await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+      await sleep(80);
+      const mobRes = await send('Runtime.evaluate', {
+        expression: 'document.documentElement.scrollWidth > document.documentElement.clientWidth + 2',
+        returnByValue: true,
+      });
+      const mobOverflowX = Boolean(mobRes.result?.value);
+      await send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 900, deviceScaleFactor: 1, mobile: false });
       const r = res.result?.value || {};
       const errs = events.filter(e =>
         e.method === 'Runtime.exceptionThrown' ||
         (e.method === 'Log.entryAdded' && e.params?.entry?.level === 'error' && !/favicon|build-info|404/.test(e.params?.entry?.text || ''))
       );
-      const count = errs.length + (r.overflowX ? 1 : 0) + r.emptyKpi + r.emptySvgs + r.blankCvs + r.brokenImg + (r.dashNodes?.length || 0);
+      const count = errs.length + (r.overflowX ? 1 : 0) + (mobOverflowX ? 1 : 0) + r.emptyKpi + r.emptySvgs + r.blankCvs + r.brokenImg + (r.dashNodes?.length || 0);
       totalIssues += count;
-      console.log(`${p.padEnd(18)} | overflowX=${r.overflowX} | blankCvs=${r.blankCvs}/${r.cvs} | emptySvg=${r.emptySvgs} | imgErr=${r.brokenImg} | dash=${r.dashNodes?.length || 0} | errs=${errs.length}`);
+      console.log(`${p.padEnd(18)} | overflowX=${r.overflowX} | mobOver=${mobOverflowX} | blankCvs=${r.blankCvs}/${r.cvs} | emptySvg=${r.emptySvgs} | imgErr=${r.brokenImg} | dash=${r.dashNodes?.length || 0} | errs=${errs.length}`);
     }
     ws.close();
     if (totalIssues > 0) process.exitCode = 1;

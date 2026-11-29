@@ -3,7 +3,11 @@
 .lk-main {
   max-width: 1320px;
   margin: 0 auto;
-  padding: 22px clamp(16px, 4vw, 40px) 44px;
+  padding: 22px clamp(14px, 4vw, 40px) 44px;
+  box-sizing: border-box;
+}
+.lk-main *, .lk-main *::before, .lk-main *::after {
+  box-sizing: border-box;
 }
 
 .lk-hero {
@@ -82,6 +86,8 @@
   flex-wrap: wrap;
   gap: 10px 14px;
   align-items: flex-end;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .lk-controls label {
@@ -92,6 +98,8 @@
   font-weight: 650;
   color: #3b584d;
   margin: 0;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .lk-controls select {
@@ -102,6 +110,9 @@
   background: #f8fbf9;
   color: #14332a;
   font-size: 13.5px;
+  max-width: 100%;
+  width: 100%;
+  text-overflow: ellipsis;
 }
 
 .lk-audience-strip {
@@ -109,15 +120,18 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  max-width: 100%;
 }
 
 .lk-segmented {
   display: inline-flex;
+  flex-wrap: wrap;
   padding: 3px;
   border-radius: 9px;
   background: #edf4ef;
   border: 1px solid #c9d8cd;
   gap: 3px;
+  max-width: 100%;
 }
 
 .lk-segmented button {
@@ -429,4 +443,10 @@
 
 @media (max-width: 900px) {
   .lk-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .lk-controls label { flex: 1 1 100%; }
+  .lk-segmented { width: 100%; }
+  .lk-segmented button { flex: 1 1 auto; }
+  .lk-tabs { flex-wrap: wrap; max-width: 100%; }
 }
