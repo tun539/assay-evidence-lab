@@ -82,6 +82,7 @@ function createDomEnvironment(pageFile) {
 
   function makeCanvasCtx2D() {
     const grad = { addColorStop() {} };
+    const drawOps = new Set(['fillRect', 'strokeRect', 'clearRect', 'fillText', 'strokeText', 'fill', 'stroke', 'putImageData', 'drawImage']);
     const base = {
       canvas: null,
       fillStyle: '#000',
@@ -102,12 +103,55 @@ function createDomEnvironment(pageFile) {
     };
     return new Proxy(base, {
       get(target, prop) {
+        if (typeof prop === 'string' && drawOps.has(prop) && target.canvas) {
+          target.canvas._draws = (target.canvas._draws || 0) + 1;
+        }
         if (prop in target) return target[prop];
         return () => {};
       },
       set(target, prop, val) {
         target[prop] = val;
         return true;
+      },
+    });
+  }
+
+  function makeCanvasCtxWebGL2(canvasEl) {
+    const base = {
+      canvas: canvasEl,
+      VERTEX_SHADER: 0x8B31,
+      FRAGMENT_SHADER: 0x8B30,
+      COMPILE_STATUS: 0x8B81,
+      LINK_STATUS: 0x8B82,
+      ARRAY_BUFFER: 0x8892,
+      ELEMENT_ARRAY_BUFFER: 0x8893,
+      FLOAT: 0x1406,
+      STATIC_DRAW: 0x88E4,
+      COLOR_BUFFER_BIT: 0x4000,
+      DEPTH_BUFFER_BIT: 0x0100,
+      DEPTH_TEST: 0x0B71,
+      LEQUAL: 0x0203,
+      BLEND: 0x0BE2,
+      ONE: 1,
+      ONE_MINUS_SRC_ALPHA: 0x0303,
+      TRIANGLES: 0x0004,
+      UNSIGNED_INT: 0x1405,
+      createShader: () => ({}),
+      createProgram: () => ({}),
+      createVertexArray: () => ({}),
+      createBuffer: () => ({}),
+      getShaderParameter: () => true,
+      getProgramParameter: () => true,
+      getUniformLocation: (_p, name) => ({ name }),
+      drawElements: (_mode, count) => {
+        canvasEl._glDraws = (canvasEl._glDraws || 0) + 1;
+        canvasEl._glTriangles = (canvasEl._glTriangles || 0) + Math.floor((count || 0) / 3);
+      },
+    };
+    return new Proxy(base, {
+      get(target, prop) {
+        if (prop in target) return target[prop];
+        return () => {};
       },
     });
   }
@@ -406,7 +450,11 @@ function createDomEnvironment(pageFile) {
         }
         return this._ctx2d;
       }
-      return null; // Fallback cleanly to Canvas2D in headless CI
+      if (kind === 'webgl2') {
+        if (!this._ctxGl) this._ctxGl = makeCanvasCtxWebGL2(this);
+        return this._ctxGl;
+      }
+      return null;
     }
     toDataURL() { return 'data:image/png;base64,iVBORw0KGgo='; }
 
@@ -710,7 +758,7 @@ function bootPage(pageFile) {
 const htmlFiles = fs.readdirSync(studioDir).filter(f => f.endsWith('.html')).sort();
 assert.equal(htmlFiles.length, 18, `Expected 18 Studio HTML files, found ${htmlFiles.length}`);
 
-// 1. Boot every single HTML page in exact script order and assert 0 uncaught errors + nav mounted
+// 1. Boot every single HTML page in exact script order and assert 0 uncaught errors + nav mounted + no stale "—"
 for (const page of htmlFiles) {
   let env;
   assert.doesNotThrow(() => {
@@ -719,9 +767,18 @@ for (const page of htmlFiles) {
 
   const nav = env.doc.querySelector('.studio-header .studio-nav') || env.doc.querySelector('.studio-header nav');
   assert.ok(nav && nav.children.length >= 2, `${page}: studio-nav.js failed to hydrate navigation links`);
+
+  // Verify no visible telemetry/metric placeholder remained stuck on '—' or 'METRIC n'
+  const stale = env.doc.querySelectorAll('[id]').filter(el => {
+    const id = el.id || '';
+    if (el.hidden || id === 'build-date' || id.includes('status')) return false;
+    const t = el.textContent.trim();
+    return t === '—' || /^METRIC \d+$/i.test(t) || /^Initializing/i.test(t);
+  });
+  assert.equal(stale.length, 0, `${page}: unhydrated placeholder nodes found: ${stale.map(x => x.id).join(', ')}`);
 }
 
-// 2. Deep interactive + hydration assertions on key Studio workbenches (incl. simulation.html)
+// 2. Deep interactive + canvas/SVG/WebGL2 hydration assertions across ALL Studio workbenches & viewers
 {
   const sim = bootPage('simulation.html');
   const kpi = sim.doc.getElementById('sim-kpi-strip');
@@ -734,6 +791,7 @@ for (const page of htmlFiles) {
   assert.ok(sim.doc.getElementById('sweep-bars').innerHTML.includes('<rect'), 'simulation.html: #sweep-bars SVG is empty');
   assert.ok(sim.doc.getElementById('leaderboard-body').children.length >= 5, 'simulation.html: #leaderboard-body must list 5 surrogates');
   assert.ok(sim.doc.getElementById('hud-conformer').textContent.includes('Å'), 'simulation.html: 3D pocket gate distance not hydrated');
+  assert.ok((sim.doc.getElementById('sim-3d-canvas')._draws || 0) > 0, 'simulation.html: #sim-3d-canvas never drew');
   assert.ok(sim.doc.getElementById('sw-audience-note').textContent.length > 20, 'simulation.html: audience note empty');
 
   // Exercise Active Learning DFT Query loop
@@ -742,12 +800,40 @@ for (const page of htmlFiles) {
   sim.doc.getElementById('reset-anchors').click();
   assert.equal(sim.doc.getElementById('reset-anchors').hidden, true, 'simulation.html: #reset-anchors should hide after reset');
 
-  // Switch to Track B 2D Ramachandran preset (verifies 2D contour canvas toggle + BioEmu table)
-  const bioBtn = sim.doc.querySelector('#sim-presets [data-preset="bioemu-rama"]');
-  assert.ok(bioBtn, 'simulation.html: missing bioemu-rama preset button');
-  bioBtn.click();
-  assert.equal(sim.doc.getElementById('left-canvas').hidden, false, 'simulation.html: 2D #left-canvas must unhide for ramachandran');
+  // Exercise ALL 5 curated Presets (catches invalid SimAnalytics catalog IDs & mode toggles)
+  for (const presetId of ['mace-parity', 'morse-blowup', 'al-heal', 'bioemu-rama', 'muller-meta']) {
+    const pBtn = sim.doc.querySelector(`#sim-presets [data-preset="${presetId}"]`);
+    assert.ok(pBtn, `simulation.html: missing preset button ${presetId}`);
+    assert.doesNotThrow(() => pBtn.click(), `simulation.html: clicking preset ${presetId} threw`);
+  }
+  assert.equal(sim.doc.getElementById('left-canvas').hidden, false, 'simulation.html: 2D #left-canvas must unhide for Track B 2D presets');
+  assert.ok((sim.doc.getElementById('left-canvas')._draws || 0) > 0, 'simulation.html: 2D #left-canvas must draw');
   assert.equal(sim.doc.getElementById('leaderboard-body').children.length, 4, 'simulation.html: Track B leaderboard must list 4 samplers');
+}
+
+{
+  const st = bootPage('structure.html');
+  const sel = st.doc.getElementById('model-select') || st.doc.querySelector('select');
+  assert.ok(sel && sel.options.length >= 10, 'structure.html: model selector not hydrated');
+  const drawn = st.doc.querySelectorAll('canvas').filter(c => (c._draws || 0) > 0);
+  assert.ok(drawn.length >= 2, 'structure.html: expected 3D stage & matrix canvases to render (incl. 8AW3 tRNA WebGL2 slabs)');
+}
+
+{
+  const ix = bootPage('index.html');
+  const cards = ix.doc.querySelectorAll('.specimen-card');
+  assert.ok(cards.length >= 6, 'index.html: Cosmos specimen gallery cards not hydrated');
+}
+
+{
+  const dna = bootPage('dna.html');
+  assert.ok(dna.doc.querySelectorAll('canvas').some(c => (c._draws || 0) > 0), 'dna.html: 3D canvas not drawn');
+  assert.ok(dna.doc.querySelectorAll('svg').some(s => s.innerHTML.trim().length > 20), 'dna.html: SVG sequence diagram empty');
+}
+
+{
+  const lk = bootPage('linked.html');
+  assert.ok(lk.doc.querySelectorAll('canvas').filter(c => (c._draws || 0) > 0).length >= 2, 'linked.html: dual 3D/matrix canvases not drawn');
 }
 
 {
@@ -755,24 +841,58 @@ for (const page of htmlFiles) {
   assert.ok(kin.doc.getElementById('kpi-strip').children.length >= 4, 'kinetics.html: #kpi-strip unhydrated');
   assert.ok(kin.doc.getElementById('curves').innerHTML.length > 50, 'kinetics.html: #curves SVG empty');
   assert.ok(kin.doc.getElementById('comparison').children.length >= 5, 'kinetics.html: #comparison table empty');
+  assert.ok(kin.doc.querySelectorAll('canvas').some(c => (c._draws || 0) > 0), 'kinetics.html: parameter contour canvas not drawn');
 }
 
 {
   const ex = bootPage('expression.html');
-  assert.notEqual(ex.doc.getElementById('kpi-auc').textContent.trim(), '—', 'expression.html: #kpi-auc remained unhydrated "—"');
-  assert.notEqual(ex.doc.getElementById('kpi-pearson').textContent.trim(), '—', 'expression.html: #kpi-pearson remained unhydrated "—"');
+  assert.notEqual(ex.doc.getElementById('kpi-auc').textContent.trim(), '—', 'expression.html: #kpi-auc remained unhydrated');
+  assert.notEqual(ex.doc.getElementById('kpi-pearson').textContent.trim(), '—', 'expression.html: #kpi-pearson remained unhydrated');
+  assert.ok(ex.doc.querySelectorAll('svg').some(s => s.innerHTML.trim().length > 50), 'expression.html: ROC/PR SVG empty');
+  const bridgeBtn = ex.doc.querySelector('[data-tab="fold3d"], [data-ltab="fold3d"], button[data-left="fold3d"]');
+  if (bridgeBtn) assert.doesNotThrow(() => bridgeBtn.click(), 'expression.html: switching to 3D bridge threw');
 }
 
 {
   const mol = bootPage('molecular.html');
   assert.notEqual(mol.doc.getElementById('kpi-anchor').textContent.trim(), '—', 'molecular.html: #kpi-anchor unhydrated');
   assert.notEqual(mol.doc.getElementById('kpi-policy').textContent.trim(), '—', 'molecular.html: #kpi-policy unhydrated');
+  assert.ok(mol.doc.querySelectorAll('canvas').filter(c => (c._draws || 0) > 0).length >= 2, 'molecular.html: dual 3D enzyme canvases not drawn');
 }
 
 {
-  const st = bootPage('structure.html');
-  const sel = st.doc.getElementById('model-select') || st.doc.querySelector('select');
-  assert.ok(sel && sel.options.length >= 10, 'structure.html: model selector not hydrated');
+  const tom = bootPage('tomography.html');
+  assert.ok(tom.doc.querySelectorAll('canvas').filter(c => (c._draws || 0) > 0).length >= 4, 'tomography.html: expected 4 tomography canvases drawn');
+  assert.ok(tom.doc.querySelectorAll('svg').filter(s => s.innerHTML.trim().length > 20).length >= 2, 'tomography.html: expected FRC/plot SVGs rendered');
 }
 
-console.log(`DOM hydration verified across all ${htmlFiles.length} Studio pages (zero uncaught errors, live interactions tested).`);
+{
+  const tp = bootPage('transport.html');
+  assert.ok(tp.doc.querySelectorAll('canvas').some(c => (c._draws || 0) > 0), 'transport.html: 3D SPT canvas not drawn');
+  assert.ok(tp.doc.querySelectorAll('svg').filter(s => s.innerHTML.trim().length > 20).length >= 2, 'transport.html: MSD/inference SVGs empty');
+}
+
+{
+  const au = bootPage('audit.html');
+  assert.ok(au.doc.querySelectorAll('canvas').filter(c => (c._draws || 0) > 0).length >= 2, 'audit.html: segmentation/PAE canvases not drawn');
+  assert.ok(au.doc.querySelectorAll('svg').filter(s => s.innerHTML.trim().length > 20).length >= 2, 'audit.html: PQ/calibration SVGs empty');
+}
+
+{
+  const res = bootPage('research.html');
+  assert.ok(res.doc.querySelectorAll('svg').filter(s => s.innerHTML.trim().length > 20).length >= 2, 'research.html: summary charts empty');
+  assert.ok(res.doc.querySelectorAll('tbody').filter(tb => tb.children.length > 0).length >= 2, 'research.html: summary tables empty');
+}
+
+{
+  const lang = bootPage('language.html');
+  assert.ok(lang.doc.querySelectorAll('canvas').some(c => (c._draws || 0) > 0), 'language.html: calibration canvas not drawn');
+}
+
+{
+  const at = bootPage('atlas.html');
+  assert.ok(at.doc.querySelectorAll('canvas').some(c => (c._draws || 0) > 0), 'atlas.html: 3D constellation map not drawn');
+  assert.ok(at.doc.getElementById('station-title').textContent.trim().length > 0, 'atlas.html: station title not hydrated');
+}
+
+console.log(`DOM + WebGL2 geometry + interactive hydration verified across all ${htmlFiles.length} Studio pages (0 uncaught errors).`);

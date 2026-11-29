@@ -1266,6 +1266,8 @@
   // ---------------------------------------------------------------------------
   // 6. RENDER DEEP SECTION LEFT: CLICKABLE SWEEP MATRIX + GROUPED REGIME BARS
   // ---------------------------------------------------------------------------
+  const sweepCache = new Map();
+
   function renderSweepSection() {
     const r = currentResult;
     const tbl = byId('sweep-heatmap');
@@ -1277,19 +1279,24 @@
       byId('sweep-title').textContent = 'OOD Training-Coverage vs. Displacement Matrix';
       const widths = [0.3, 0.5, 0.9, 1.4];
       const amps = [0.4, 0.8, 1.2, 1.6];
-      const gridVals = widths.map(w =>
-        amps.map(a =>
-          SimAnalytics.analyzeForceExperiment({
-            potentialId: state.potentialId,
-            surrogateId: state.surrogateId,
-            integratorId: 'verlet',
-            width: w,
-            amplitude: a,
-            dt: state.dt,
-            steps: 240,
-          }).rmse
-        )
-      );
+      const fKey = `F|${state.potentialId}|${state.surrogateId}|${state.dt}`;
+      let gridVals = sweepCache.get(fKey);
+      if (!gridVals) {
+        gridVals = widths.map(w =>
+          amps.map(a =>
+            SimAnalytics.analyzeForceExperiment({
+              potentialId: state.potentialId,
+              surrogateId: state.surrogateId,
+              integratorId: 'verlet',
+              width: w,
+              amplitude: a,
+              dt: state.dt,
+              steps: 240,
+            }).rmse
+          )
+        );
+        sweepCache.set(fKey, gridVals);
+      }
       const flat = gridVals.flat().filter(Number.isFinite);
       const lo = Math.min(...flat), hi = Math.max(lo + 0.05, ...flat);
 
@@ -1357,19 +1364,30 @@
       byId('sweep-title').textContent = 'Barrier Height × Sampler Free-Energy Error Matrix';
       const barriers = [1.0, 2.0, 3.0, 4.0];
       const samplers = SimAnalytics.SAMPLER_CATALOG;
-      const gridVals = samplers.map(s =>
-        barriers.map(b =>
+      const landKey = state.landscapeId === 'two_state' ? 'cryptic_1d' : state.landscapeId;
+      const eKey = `E|${landKey}|${state.gap}|${state.kBTEns}|${state.seed}`;
+      let gridVals = sweepCache.get(eKey);
+      if (!gridVals) {
+        // One analyzeEnsembleExperiment call per barrier computes all 4 samplers in `.leaderboard` (4x speedup)
+        const byBarrier = barriers.map(b =>
           SimAnalytics.analyzeEnsembleExperiment({
-            landscapeId: state.landscapeId === 'two_state' ? 'cryptic_1d' : state.landscapeId,
-            samplerId: s.id,
+            landscapeId: landKey,
+            samplerId: 'langevin_md',
             gap: state.gap,
             barrier: b,
             kBT: state.kBTEns,
             steps: 320,
             seed: state.seed,
-          }).deltaGError
-        )
-      );
+          })
+        );
+        gridVals = samplers.map(s =>
+          byBarrier.map(res => {
+            const hit = res.leaderboard.find(m => m.id === s.id);
+            return hit ? hit.deltaGError : res.deltaGError;
+          })
+        );
+        sweepCache.set(eKey, gridVals);
+      }
       const flat = gridVals.flat();
       const lo = Math.min(...flat), hi = Math.max(lo + 0.1, ...flat);
 
@@ -2000,14 +2018,14 @@
       note: 'Canonical MACE checker parity baseline (<1e-13 vs evidence/check_simulation.py).',
     },
     'morse-blowup': {
-      mode: 'force', potentialId: 'morse', surrogateId: 'quartic_poly', integratorId: 'verlet',
+      mode: 'force', potentialId: 'morse', surrogateId: 'poly4', integratorId: 'verlet',
       width: 0.45, amplitude: 1.85, dt: 0.025, leftTabForce: 'pes', rightTabForce: 'energy',
       note: 'Demonstrates Taylor p=4 OOD potential hole (Û → −∞) while in-domain MAE looks deceptively tiny.',
     },
     'al-heal': {
-      mode: 'force', potentialId: 'three_bpa', surrogateId: 'mace_bessel', integratorId: 'baoab',
+      mode: 'force', potentialId: 'torsion', surrogateId: 'mace_bessel', integratorId: 'langevin',
       width: 0.6, amplitude: 1.65, dt: 0.02, leftTabForce: 'active', rightTabForce: 'spectrum',
-      note: 'Conservative MACE Radial–Bessel potential + BAOAB Langevin thermostat; click "+ Add DFT Query x*" to heal OOD peaks.',
+      note: 'Conservative MACE Radial–Bessel potential + BAOAB Langevin thermostat on 3BPA torsion; click "+ Add DFT Query x*" to heal OOD peaks.',
     },
     'bioemu-rama': {
       mode: 'ensemble', landscapeId: 'ramachandran', samplerId: 'bioemu_iid',
