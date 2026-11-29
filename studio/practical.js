@@ -702,8 +702,8 @@ byId('share-link').onclick = () => {
   const params = {
     preset: activePreset,
     track: value('track'),
-    ux: value('unit-x'),
-    uy: value('unit-y'),
+    ux: value('xu'),
+    uy: value('yu'),
   };
   const shared = typeof StudioPrefs !== 'undefined' && typeof StudioPrefs.copyPermalink === 'function'
     ? StudioPrefs.copyPermalink(params)
@@ -720,9 +720,9 @@ byId('prac-colab-import').onchange = async e => {
     if (Array.isArray(parsed.observations) && parsed.observations.length >= 6) {
       const csvRows = ['conc,rate,state', ...parsed.observations.map(r => `${r.conc},${r.rate},${r.state}`)];
       byId('csv').value = csvRows.join('\n');
-      if (parsed.dataset || parsed.label) byId('source').value = String(parsed.dataset || parsed.label);
-      if (parsed.unitX || parsed.xu) byId('unit-x').value = String(parsed.unitX || parsed.xu);
-      if (parsed.unitY || parsed.yu) byId('unit-y').value = String(parsed.unitY || parsed.yu);
+      if (parsed.dataset || parsed.label) byId('origin').value = String(parsed.dataset || parsed.label);
+      if (parsed.unitX || parsed.xu) byId('xu').value = String(parsed.unitX || parsed.xu);
+      if (parsed.unitY || parsed.yu) byId('yu').value = String(parsed.unitY || parsed.yu);
       colabRef = null;
       setPresetActive('');
       runFit();
@@ -799,8 +799,8 @@ if (typeof location !== 'undefined' && location.search) {
   const p = q.get('preset');
   if (p && PRESETS[p]) loadPresetFields(p);
   if (['ug', 'grad'].includes(q.get('track'))) byId('track').value = q.get('track');
-  if (q.get('ux')) byId('unit-x').value = q.get('ux').slice(0, 24);
-  if (q.get('uy')) byId('unit-y').value = q.get('uy').slice(0, 24);
+  if (q.get('ux')) byId('xu').value = q.get('ux').slice(0, 24);
+  if (q.get('uy')) byId('yu').value = q.get('uy').slice(0, 24);
 }
 showTask();
 runFit();
