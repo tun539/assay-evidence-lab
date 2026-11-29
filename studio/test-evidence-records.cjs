@@ -185,4 +185,37 @@ assert.deepEqual(evidenceRecords.read(), []);
 refreshBadge();
 assert.equal(fakeBadge.textContent, 'Evidence workspace');
 
-console.log('All evidence-records tests passed (capture, count, compatibleIds, compare, merge, signed/verified/tampered/unsigned packets, badge, validation, note, CSV/Markdown export, remove/clear).');
+// 12. Checkpoint rubric aggregation and Markdown export summary
+const checkedA = evidenceRecords.capture({
+  kind: 'measured',
+  title: 'Research rubric run',
+  dataset: 'WDBC 569',
+  method: '5x4 CV',
+  metric: 'Brier',
+  unit: 'err',
+  value: 0.0254,
+  source: 'studio/research.html',
+  details: { comparisonKey: 'rubric-a', selfCheckScore: 2, selfCheckTotal: 2, selfCheck: '2/2 verified' },
+});
+const checkedB = evidenceRecords.capture({
+  kind: 'simulated',
+  title: 'Language rubric run',
+  dataset: 'EN/ES 12',
+  method: 'BOW',
+  metric: 'Confidence',
+  unit: '%',
+  value: 89.5,
+  source: 'studio/language.html',
+  details: { comparisonKey: 'rubric-b', selfCheckScore: 1, selfCheckTotal: 2, selfCheck: '1/2 verified' },
+});
+const rubricSummary = evidenceRecords.summarizeCheckpoints([checkedA, checkedB]);
+assert.equal(rubricSummary.checkedRuns, 2);
+assert.equal(rubricSummary.earned, 3);
+assert.equal(rubricSummary.possible, 4);
+assert.equal(rubricSummary.pct, 75);
+const rubricMd = evidenceRecords.toMarkdown([checkedA, checkedB], '');
+assert.ok(rubricMd.includes('## Self-check rubric summary'));
+assert.ok(rubricMd.includes('**3 / 4** (75%)'));
+evidenceRecords.clear();
+
+console.log('All evidence-records tests passed (capture, count, compatibleIds, compare, merge, signed/verified/tampered/unsigned packets, rubric, badge, validation, note, CSV/Markdown export, remove/clear).');

@@ -2,12 +2,21 @@
 
 (() => {
   const get = id => document.getElementById(id);
-  const { vocab, meanings, weights, bias, dictionary } = languageModel;
-  const index = new Map(vocab.map((word, i) => [word, i]));
-  const aliases = new Map(dictionary.flatMap(([en, es]) => [[en, en], [es, en]]));
+  let activeModel = languageModel;
+  let vocab = [];
+  let meanings = [];
+  let weights = [];
+  let bias = [];
+  let dictionary = [];
+  let index = new Map();
+  let aliases = new Map();
+  let groups = [];
+  let dims = [0, 5, 11];
+  let centers = [0, 0, 0];
+  let maxEntropy = Math.log2(12);
+  let distances = [];
+  let graph = [];
   const filler = new Set('please now the a could you one la el una un de color por favor ahora puedes'.split(' '));
-  const groups = [dictionary.slice(0, 2), dictionary.slice(2, 4), dictionary.slice(4)]
-    .map(group => new Set(group.map(pair => pair[0])));
   const stages = [
     'Raw input',
     'Action, object and color',
@@ -26,9 +35,59 @@
   const ctx = canvas.getContext('2d');
   const LOGICAL_W = 720;
   const LOGICAL_H = 430;
-  const dims = [0, 5, 11];
-  const centers = dims.map(d => weights.reduce((sum, row) => sum + row[d], 0) / vocab.length);
-  const maxEntropy = Math.log2(meanings.length);
+
+  function loadLanguageModel(raw) {
+    if (
+      !raw || !Array.isArray(raw.vocab) || raw.vocab.length < 4
+      || !Array.isArray(raw.meanings) || raw.meanings.length < 2
+      || !Array.isArray(raw.weights) || raw.weights.length !== raw.vocab.length
+      || !Array.isArray(raw.bias) || raw.bias.length !== raw.meanings.length
+      || !Array.isArray(raw.dictionary) || raw.dictionary.length < 6
+    ) {
+      throw Error('Expected Colab weight JSON with { vocab, meanings, weights[V][C], bias[C], dictionary }.');
+    }
+    const cLen = raw.meanings.length;
+    for (const row of raw.weights) {
+      if (!Array.isArray(row) || row.length !== cLen || !row.every(Number.isFinite)) {
+        throw Error('Every row in weights must contain ' + cLen + ' finite numeric values.');
+      }
+    }
+    if (!raw.bias.every(Number.isFinite)) throw Error('Bias vector must contain finite numbers.');
+
+    activeModel = {
+      ...raw,
+      accuracy: Number.isFinite(raw.accuracy) ? raw.accuracy : 1,
+      train: Number.isFinite(raw.train) ? raw.train : raw.vocab.length,
+      test: Number.isFinite(raw.test) ? raw.test : 0,
+      loss: Array.isArray(raw.loss) && raw.loss.length >= 2 ? raw.loss : [0, 0],
+    };
+    vocab = activeModel.vocab;
+    meanings = activeModel.meanings;
+    weights = activeModel.weights;
+    bias = activeModel.bias;
+    dictionary = activeModel.dictionary;
+    index = new Map(vocab.map((word, i) => [word, i]));
+    aliases = new Map(dictionary.flatMap(([en, es]) => [[en, en], [es, en]]));
+    groups = [dictionary.slice(0, 2), dictionary.slice(2, 4), dictionary.slice(4)]
+      .map(group => new Set(group.map(pair => pair[0])));
+    dims = [0, 5, 11].map(d => Math.min(d, meanings.length - 1));
+    centers = dims.map(d => weights.reduce((sum, row) => sum + row[d], 0) / vocab.length);
+    maxEntropy = Math.log2(meanings.length);
+    distances = weights.map(a => weights.map(b => Math.hypot(...a.map((v, i) => v - b[i]))));
+    graph = weights.map(() => new Map());
+    for (const [i, row] of distances.entries()) {
+      const neighbors = row.map((value, j) => ({ value, j }))
+        .filter(edge => edge.j !== i)
+        .sort((a, b) => a.value - b.value)
+        .slice(0, 4);
+      for (const { value, j } of neighbors) {
+        graph[i].set(j, value);
+        graph[j].set(i, value);
+      }
+    }
+  }
+
+  loadLanguageModel(languageModel);
 
   let yaw = 0.5;
   let drag = null;
@@ -145,19 +204,6 @@
       shortest = beam[0];
     }
     return shortest;
-  }
-
-  const distances = weights.map(a => weights.map(b => Math.hypot(...a.map((v, i) => v - b[i]))));
-  const graph = weights.map(() => new Map());
-  for (const [i, row] of distances.entries()) {
-    const neighbors = row.map((value, j) => ({ value, j }))
-      .filter(edge => edge.j !== i)
-      .sort((a, b) => a.value - b.value)
-      .slice(0, 4);
-    for (const { value, j } of neighbors) {
-      graph[i].set(j, value);
-      graph[j].set(i, value);
-    }
   }
 
   function shortestPath(source, target) {
@@ -324,8 +370,8 @@
       },
       {
         label: 'Template Holdout Acc',
-        val: (100 * languageModel.accuracy).toFixed(1) + '%',
-        sub: languageModel.train + ' train / ' + languageModel.test + ' test · NLL ' + languageModel.loss[1].toFixed(3),
+        val: (100 * activeModel.accuracy).toFixed(1) + '%',
+        sub: activeModel.train + ' train / ' + activeModel.test + ' test · NLL ' + activeModel.loss[1].toFixed(3),
       },
     ];
 
@@ -904,9 +950,8 @@
     renderStageExplain(stage);
   }
 
-  function renderChallenge() {
-    const box = get('lang-challenge');
-    if (!box || !experiment) return;
+  function buildChallengeQuestions() {
+    if (!experiment) return [];
     const { tokens, prediction, meaning, parseInfo, accepted, compression } = experiment;
     const topLabel = meanings[prediction.best].split('|').join(' · ');
     const topPct = (100 * prediction.probs[prediction.best]).toFixed(1) + '%';
@@ -972,7 +1017,7 @@
       return prefix + 'When accepted, beam search scores filler words by logit gradient and verifies parse + argmax preservation at every removal step.';
     };
 
-    const qs = [
+    return [
       {
         key: 'q1',
         prompt: 'Q1. Why did the symbolic grammar gate ' + (accepted ? 'accept' : 'withhold') + ' 3D physics for this command?',
@@ -988,6 +1033,12 @@
         explain: q2Explain,
       },
     ];
+  }
+
+  function renderChallenge() {
+    const box = get('lang-challenge');
+    if (!box || !experiment) return;
+    const qs = buildChallengeQuestions();
 
     box.replaceChildren();
     const head = document.createElement('div');
@@ -1077,10 +1128,48 @@
     render();
   };
 
+  get('share-link').onclick = () => {
+    const params = {
+      cmd: get('prompt').value.trim(),
+      out: get('target').value,
+      stage: get('stage').value,
+    };
+    const shared = typeof StudioPrefs !== 'undefined' && typeof StudioPrefs.copyPermalink === 'function'
+      ? StudioPrefs.copyPermalink(params)
+      : '';
+    if (shared) get('save-status').textContent = 'Copied stateful command permalink to clipboard.';
+  };
+
+  get('lang-colab-import').onchange = async e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      if (file.size > 5_000_000) throw Error('Weight JSON exceeds 5 MB limit.');
+      loadLanguageModel(JSON.parse(await file.text()));
+      answers = { q1: null, q2: null };
+      updateTrainingSummary();
+      run();
+      get('save-status').textContent = `Loaded Colab weight matrix (${vocab.length} tokens × ${meanings.length} meanings, acc ${(100 * activeModel.accuracy).toFixed(1)}%).`;
+    } catch (err) {
+      get('save-status').textContent = 'Colab import failed: ' + err.message;
+    } finally {
+      e.target.value = '';
+    }
+  };
+
   get('save-evidence').onclick = () => {
     if (!experiment || typeof evidenceRecords === 'undefined') return;
     const { raw, tokens, prediction, meaning, accepted, gateReason, compression } = experiment;
     const topPct = Number((100 * prediction.probs[prediction.best]).toFixed(2));
+    const qs = buildChallengeQuestions();
+    let score = 0;
+    let answered = 0;
+    for (const q of qs) {
+      if (answers[q.key] !== null) {
+        answered++;
+        if (answers[q.key] === q.answer) score++;
+      }
+    }
     const title = accepted
       ? meaning.split('|').join(' · ') + ' (' + tokens.length + '→' + compression.tokens.length + ' tok)'
       : 'Safety Hold · "' + raw.slice(0, 36) + (raw.length > 36 ? '…' : '') + '"';
@@ -1108,10 +1197,13 @@
           compressedPrompt: compression.tokens.join(' '),
           deltaNll: Number(compression.loss.toFixed(4)),
           translation: accepted ? translate(meaning) : 'Scene withheld',
-          templateHoldoutAccuracy: languageModel.accuracy,
+          templateHoldoutAccuracy: activeModel.accuracy,
+          selfCheckScore: score,
+          selfCheckTotal: qs.length,
+          selfCheck: `${score}/${qs.length} correct (${answered}/${qs.length} answered)`,
         },
       });
-      get('save-status').textContent = 'Saved "' + title + '" (' + topPct.toFixed(1) + '%) to the Evidence Workspace.';
+      get('save-status').textContent = 'Saved "' + title + '" (' + topPct.toFixed(1) + '%, self-check ' + score + '/' + qs.length + ') to the Evidence Workspace.';
     } catch (error) {
       get('save-status').textContent = 'Could not save the command audit. ' + error.message;
     }
@@ -1133,7 +1225,7 @@
       '- **Grammar Safety Gate:** ' + (accepted ? 'ACCEPTED' : 'WITHHELD') + ' — ' + gateReason,
       '- **Gradient Compression:** ' + tokens.length + ' → ' + compression.tokens.length + ' tokens (`' + compression.tokens.join(' ') + '`, Δ NLL = ' + compression.loss.toFixed(4) + ')',
       '- **Multilingual Output:** ' + (accepted ? translate(meaning) : 'Scene withheld'),
-      '- **Template Holdout Accuracy:** ' + (100 * languageModel.accuracy).toFixed(1) + '% (' + languageModel.train + ' train / ' + languageModel.test + ' held-out)',
+      '- **Template Holdout Accuracy:** ' + (100 * activeModel.accuracy).toFixed(1) + '% (' + activeModel.train + ' train / ' + activeModel.test + ' held-out)',
       '',
       '## Top-5 Predicted Meanings',
       '| Rank | Meaning | Softmax % |',
@@ -1231,9 +1323,20 @@
     get('lang-cb').setAttribute('aria-pressed', 'true');
   }
 
-  get('training').textContent =
-    languageModel.train + ' training prompts · ' + languageModel.test + ' held-out prompts · ' +
-    (100 * languageModel.accuracy).toFixed(1) + '% NumPy template-holdout accuracy.';
+  function updateTrainingSummary() {
+    get('training').textContent =
+      activeModel.train + ' training prompts · ' + activeModel.test + ' held-out prompts · ' +
+      (100 * activeModel.accuracy).toFixed(1) + '% template-holdout accuracy.';
+  }
 
+  if (typeof location !== 'undefined' && location.search) {
+    const q = new URLSearchParams(location.search);
+    if (q.get('cmd')) get('prompt').value = q.get('cmd').slice(0, 300);
+    if (['en', 'es'].includes(q.get('out'))) get('target').value = q.get('out');
+    const stg = Number(q.get('stage'));
+    if (q.has('stage') && Number.isInteger(stg) && stg >= 0 && stg <= 3) get('stage').value = String(stg);
+  }
+
+  updateTrainingSummary();
   run();
 })();

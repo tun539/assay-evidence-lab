@@ -53,34 +53,36 @@
         };
   }
 
-  // --- Exact quantitative metrics computed strictly from benchmark.rows (569 x 5) ---
-  const rows = benchmark.rows;
-  const N = rows.length;
-  const totalPos = rows.reduce((s, r) => s + r[1], 0);
-  const totalNeg = N - totalPos;
-  const prevalence = totalPos / N;
-  const uncertainty = prevalence * (1 - prevalence);
-  const logIdx = benchmark.models.findIndex(m => m.key === 'logistic');
+  // --- Exact quantitative metrics computed strictly from activeBenchmark.rows (569 x 5 default) ---
+  let activeBenchmark = benchmark;
+  let rows = [];
+  let N = 0;
+  let totalPos = 0;
+  let totalNeg = 0;
+  let prevalence = 0;
+  let uncertainty = 0;
+  let logIdx = 0;
+  let metricsByModel = [];
+  let nFolds = 5;
 
-  function buildRocCurve(modelIdx) {
-    const pairs = rows.map(r => ({ score: r[3 + modelIdx], y: r[1] }));
-    pairs.sort((a, b) => b.score - a.score);
+  function buildRocCurveFromPairs(pairs, posCount, negCount) {
+    const sorted = [...pairs].sort((a, b) => b.score - a.score);
     const pts = [{ fpr: 0, tpr: 0, threshold: 1 }];
     let tp = 0;
     let fp = 0;
     let i = 0;
-    while (i < pairs.length) {
-      const s = pairs[i].score;
+    while (i < sorted.length) {
+      const s = sorted[i].score;
       let gPos = 0;
       let gNeg = 0;
-      while (i < pairs.length && pairs[i].score === s) {
-        if (pairs[i].y === 1) gPos++;
+      while (i < sorted.length && sorted[i].score === s) {
+        if (sorted[i].y === 1) gPos++;
         else gNeg++;
         i++;
       }
       tp += gPos;
       fp += gNeg;
-      pts.push({ fpr: fp / totalNeg, tpr: tp / totalPos, threshold: s });
+      pts.push({ fpr: negCount ? fp / negCount : 0, tpr: posCount ? tp / posCount : 0, threshold: s });
     }
     if (pts[pts.length - 1].fpr < 1 || pts[pts.length - 1].tpr < 1) {
       pts.push({ fpr: 1, tpr: 1, threshold: 0 });
@@ -90,6 +92,10 @@
       auc += 0.5 * (pts[k].fpr - pts[k - 1].fpr) * (pts[k].tpr + pts[k - 1].tpr);
     }
     return { pts, pooledAuc: auc };
+  }
+
+  function buildRocCurve(modelIdx) {
+    return buildRocCurveFromPairs(rows.map(r => ({ score: r[3 + modelIdx], y: r[1] })), totalPos, totalNeg);
   }
 
   function buildDecisionCurve(modelIdx) {
@@ -115,7 +121,7 @@
     return curve;
   }
 
-  function computeModelMetrics(m, idx) {
+  function computeModelMetrics(m, idx, refIdx) {
     const bins = Array.from({ length: 10 }, (_, k) => ({
       idx: k,
       lo: k * 0.1,
@@ -125,16 +131,19 @@
       positive: 0,
     }));
     let brierSum = 0;
+    let deltaSum = 0;
     let logLossSum = 0;
-    const foldSums = [0, 0, 0, 0, 0];
-    const foldCounts = [0, 0, 0, 0, 0];
+    const foldSums = Array(nFolds).fill(0);
+    const foldCounts = Array(nFolds).fill(0);
 
     for (let i = 0; i < N; i++) {
       const y = rows[i][1];
       const fold = rows[i][2] - 1;
       const p = rows[i][3 + idx];
       const sq = (p - y) * (p - y);
+      const refSq = Math.pow(rows[i][3 + refIdx] - y, 2);
       brierSum += sq;
+      deltaSum += sq - refSq;
       foldSums[fold] += sq;
       foldCounts[fold]++;
       const pClip = Math.min(1 - 1e-15, Math.max(1e-15, p));
@@ -161,20 +170,31 @@
 
     const brier = brierSum / N;
     const logLoss = logLossSum / N;
-    const foldBrier = foldSums.map((s, f) => s / foldCounts[f]);
+    const foldBrier = foldSums.map((s, f) => foldCounts[f] ? s / foldCounts[f] : 0);
     const roc = buildRocCurve(idx);
     const decision = buildDecisionCurve(idx);
+    let foldAuc = Array.isArray(m.fold_auc) && m.fold_auc.length ? m.fold_auc : null;
+    if (!foldAuc) {
+      foldAuc = Array.from({ length: nFolds }, (_, f) => {
+        const fp = rows.filter(r => r[2] === f + 1).map(r => ({ score: r[3 + idx], y: r[1] }));
+        const pos = fp.reduce((s, r) => s + r.y, 0);
+        return fp.length ? buildRocCurveFromPairs(fp, pos, fp.length - pos).pooledAuc : 0.5;
+      });
+    }
+    const meanAuc = Number.isFinite(m.mean_auc)
+      ? m.mean_auc
+      : foldAuc.reduce((s, v) => s + v, 0) / foldAuc.length;
 
     return {
       idx,
-      key: m.key,
-      name: m.name,
-      foldAuc: m.fold_auc,
-      meanAuc: m.mean_auc,
+      key: String(m.key),
+      name: String(m.name || m.key),
+      foldAuc,
+      meanAuc,
       brier,
-      deltaBrier: m.delta_brier,
-      interval: m.interval,
-      params: m.params,
+      deltaBrier: Number.isFinite(m.delta_brier) ? m.delta_brier : deltaSum / N,
+      interval: Array.isArray(m.interval) && m.interval.length === 2 ? m.interval : [deltaSum / N, deltaSum / N],
+      params: Array.isArray(m.params) ? m.params : foldAuc.map(() => ({})),
       bins,
       ece,
       logLoss,
@@ -191,14 +211,58 @@
     };
   }
 
-  const metricsByModel = benchmark.models.map((m, idx) => computeModelMetrics(m, idx));
+  function loadBenchmarkData(data) {
+    if (!data || !Array.isArray(data.models) || data.models.length < 2 || !Array.isArray(data.rows) || data.rows.length < 10) {
+      throw Error('Expected JSON with { models: [...], rows: [[id, y, fold, ...probs], ...] } (at least 2 models and 10 rows).');
+    }
+    const mCount = data.models.length;
+    for (const m of data.models) {
+      if (!m || typeof m.key !== 'string' || !m.key.trim()) {
+        throw Error('Each model entry must define a non-empty string key.');
+      }
+    }
+    let maxFold = 1;
+    let pos = 0;
+    for (const r of data.rows) {
+      if (!Array.isArray(r) || r.length < 3 + mCount || (r[1] !== 0 && r[1] !== 1) || !Number.isInteger(r[2]) || r[2] < 1) {
+        throw Error('Invalid row format: expected [id, 0|1, fold>=1, ...probabilities].');
+      }
+      if (r[2] > maxFold) maxFold = r[2];
+      pos += r[1];
+      for (let j = 0; j < mCount; j++) {
+        const p = r[3 + j];
+        if (!Number.isFinite(p) || p < 0 || p > 1) throw Error('All predicted probabilities must be finite numbers in [0, 1].');
+      }
+    }
+    if (pos === 0 || pos === data.rows.length) throw Error('Rows must contain both positive (1) and negative (0) classes.');
 
-  const aucOrder = [...metricsByModel].sort((a, b) => b.meanAuc - a.meanAuc).map(x => x.key);
-  const brierOrder = [...metricsByModel].sort((a, b) => a.brier - b.brier).map(x => x.key);
-  for (const mm of metricsByModel) {
-    mm.aurocRank = aucOrder.indexOf(mm.key) + 1;
-    mm.brierRank = brierOrder.indexOf(mm.key) + 1;
+    activeBenchmark = {
+      seed: data.seed ?? 'custom',
+      bootstrap_replicates: data.bootstrap_replicates ?? 0,
+      sklearn: data.sklearn ?? 'Colab export',
+      models: data.models,
+      rows: data.rows,
+    };
+    rows = activeBenchmark.rows;
+    N = rows.length;
+    totalPos = pos;
+    totalNeg = N - pos;
+    prevalence = totalPos / N;
+    uncertainty = prevalence * (1 - prevalence);
+    nFolds = maxFold;
+    const foundLog = activeBenchmark.models.findIndex(m => m.key === 'logistic');
+    logIdx = foundLog >= 0 ? foundLog : 0;
+
+    metricsByModel = activeBenchmark.models.map((m, idx) => computeModelMetrics(m, idx, logIdx));
+    const aucOrder = [...metricsByModel].sort((a, b) => b.meanAuc - a.meanAuc).map(x => x.key);
+    const brierOrder = [...metricsByModel].sort((a, b) => a.brier - b.brier).map(x => x.key);
+    for (const mm of metricsByModel) {
+      mm.aurocRank = aucOrder.indexOf(mm.key) + 1;
+      mm.brierRank = brierOrder.indexOf(mm.key) + 1;
+    }
   }
+
+  loadBenchmarkData(benchmark);
 
   function computeThresholdStats(modelIdx, threshold) {
     const counts = [0, 0, 0, 0];
@@ -241,10 +305,15 @@
   };
 
   const select = get('model');
-  for (const m of benchmark.models) {
-    select.add(new Option(m.name, m.key));
+  function syncModelSelect(preferredKey) {
+    select.replaceChildren();
+    for (const m of activeBenchmark.models) {
+      select.add(new Option(m.name, m.key));
+    }
+    const keys = activeBenchmark.models.map(m => m.key);
+    select.value = keys.includes(preferredKey) ? preferredKey : keys[0];
   }
-  select.value = state.modelKey;
+  syncModelSelect(state.modelKey);
 
   const activeMetric = () => metricsByModel[Math.max(0, select.selectedIndex)];
 
@@ -461,8 +530,10 @@
       body += `<line x1="${BOX.x0}" y1="${yMean.toFixed(1)}" x2="${BOX.x1}" y2="${yMean.toFixed(1)}" stroke="${pal.accent}" stroke-width="1.2" stroke-dasharray="3 3"/>`;
 
       mm.foldAuc.forEach((auc, i) => {
-        const cx = BOX.x0 + 44 + i * 84;
-        const bw = 42;
+        const k = mm.foldAuc.length;
+        const step = k <= 5 ? 84 : Math.floor((BOX.w - 92) / k);
+        const bw = Math.min(42, Math.max(20, step - 10));
+        const cx = BOX.x0 + 44 + i * step;
         const x = cx - bw / 2;
         const y = py(auc, 0, yMax);
         const h = Math.max(2, BOX.y1 - y);
@@ -510,8 +581,10 @@
       }
 
       mm.foldBrier.forEach((fb, i) => {
-        const cx = BOX.x0 + 44 + i * 84;
-        const bw = 42;
+        const k = mm.foldBrier.length;
+        const step = k <= 5 ? 84 : Math.floor((BOX.w - 92) / k);
+        const bw = Math.min(42, Math.max(20, step - 10));
+        const cx = BOX.x0 + 44 + i * step;
         const x = cx - bw / 2;
         const y = py(fb, 0, yMax);
         const h = Math.max(2, BOX.y1 - y);
@@ -574,12 +647,15 @@
       };
     }
 
-    const bestAuc = metricsByModel.find(x => x.aurocRank === 1);
-    const forest = metricsByModel.find(x => x.key === 'forest');
-    const logM = metricsByModel.find(x => x.key === 'logistic');
+    const bestAuc = metricsByModel.find(x => x.aurocRank === 1) || metricsByModel[0];
+    const worstBrier = [...metricsByModel].sort((a, b) => b.brier - a.brier)[0];
+    const forest = metricsByModel.find(x => x.key === 'forest') || worstBrier;
+    const logM = metricsByModel[logIdx] || metricsByModel[0];
     get('models-synthesis').innerHTML =
       `<strong>Key takeaway:</strong> ${esc(bestAuc.name)} leads both ranking (${fmt4(bestAuc.meanAuc)} AUROC) and calibration (Brier ${fmt4(bestAuc.brier)}, Δ ${fmt4(bestAuc.deltaBrier)}, Log Loss ${fmt4(bestAuc.logLoss)}, ECE ${fmt4(bestAuc.ece)}). ` +
-      `By contrast, ${esc(forest.name)} achieves near-0.99 ranking (${fmt4(forest.meanAuc)}) yet loses on probability error (Brier ${fmt4(forest.brier)}, +${fmt4(forest.deltaBrier)} vs. ${esc(logM.name)}, Log Loss ${fmt4(forest.logLoss)}) because tree-vote fractions compress away from 0 and 1.`;
+      (forest && logM
+        ? `By contrast, ${esc(forest.name)} reaches ${fmt4(forest.meanAuc)} AUROC with probability error Brier ${fmt4(forest.brier)} (${forest.deltaBrier >= 0 ? '+' : ''}${fmt4(forest.deltaBrier)} vs. ${esc(logM.name)}, Log Loss ${fmt4(forest.logLoss)}).`
+        : '');
   }
 
   function renderKpiStrip(mm, st) {
@@ -589,14 +665,15 @@
     const nbSub = st.guarded
       ? 'Odds τ/(1−τ) diverges above 0.98'
       : `Treat-All ${st.nbAll >= 0 ? '+' : ''}${fmt4(st.nbAll)} · FP wt ${st.w.toFixed(2)}`;
-    const deltaSub = mm.key === 'logistic'
+    const deltaSub = mm.key === 'logistic' || mm.idx === logIdx
       ? 'Reference baseline (0.0000)'
       : `Δ ${mm.deltaBrier >= 0 ? '+' : ''}${fmt4(mm.deltaBrier)} [${mm.interval.map(fmt4).join(', ')}]`;
+    const mCount = metricsByModel.length;
     const cards = [
-      ['Mean Fold AUROC', fmt4(mm.meanAuc), `+${fmt4(mm.meanAuc - 0.5)} vs 0.500 prior · Rank #${mm.aurocRank}/5`],
+      ['Mean Fold AUROC', fmt4(mm.meanAuc), `+${fmt4(mm.meanAuc - 0.5)} vs 0.500 prior · Rank #${mm.aurocRank}/${mCount}`],
       ['Pooled Brier Score', fmt4(mm.brier), deltaSub],
       ['ECE (10-Bin)', fmt4(mm.ece), `Rel ${fmt4(mm.murphy.reliability)} · Res ${fmt4(mm.murphy.resolution)} · Unc ${fmt4(mm.murphy.uncertainty)}`],
-      ['Log Loss (BCE)', fmt4(mm.logLoss), `${N} held-out specimens · Rank #${[...metricsByModel].sort((a, b) => a.logLoss - b.logLoss).findIndex(x => x.key === mm.key) + 1}/5`],
+      ['Log Loss (BCE)', fmt4(mm.logLoss), `${N} held-out specimens · Rank #${[...metricsByModel].sort((a, b) => a.logLoss - b.logLoss).findIndex(x => x.key === mm.key) + 1}/${mCount}`],
       ['Sens / Spec @ τ', `${(100 * st.sens).toFixed(1)}% / ${(100 * st.spec).toFixed(1)}%`, `Prec ${precStr} · F1 ${fmt3(st.f1)} at τ=${state.threshold.toFixed(2)}`],
       ['Net Clinical Benefit', nbStr, nbSub],
     ];
@@ -892,7 +969,7 @@
   };
 
   get('download').onclick = () => {
-    const lines = [['row', 'malignant', 'outer_fold', ...benchmark.models.map(m => m.key)], ...rows];
+    const lines = [['row', 'malignant', 'outer_fold', ...activeBenchmark.models.map(m => m.key)], ...rows];
     downloadFile('wdbc-out-of-fold-predictions.csv', lines.map(r => r.join(',')).join('\n') + '\n', 'text/csv');
   };
 
@@ -902,16 +979,16 @@
     const md = [
       `# Cytology Calibration & Ranking Benchmark Audit (${mm.name})`,
       ``,
-      `- **Dataset:** UCI Wisconsin Diagnostic Breast Cancer (${N} specimens: ${totalPos} malignant / ${totalNeg} benign, prevalence ${(prevalence * 100).toFixed(2)}%)`,
-      `- **Protocol:** 5×4 nested cross-validation, ${benchmark.bootstrap_replicates} paired class-stratified bootstrap draws (seed ${benchmark.seed}, scikit-learn ${benchmark.sklearn})`,
+      `- **Dataset:** UCI Wisconsin Diagnostic Breast Cancer / Benchmark (${N} specimens: ${totalPos} malignant / ${totalNeg} benign, prevalence ${(prevalence * 100).toFixed(2)}%)`,
+      `- **Protocol:** ${nFolds}×4 nested cross-validation, ${activeBenchmark.bootstrap_replicates} paired class-stratified bootstrap draws (seed ${activeBenchmark.seed}, ${activeBenchmark.sklearn})`,
       `- **Active Model & Threshold:** ${mm.name} at τ = ${state.threshold.toFixed(2)}`,
       ``,
-      `## 5-Model Quantitative Comparison`,
+      `## ${metricsByModel.length}-Model Quantitative Comparison`,
       ``,
-      `| Model | Mean Fold AUROC | Pooled Brier | Δ Brier vs Logistic (95% CI) | Log Loss (BCE) | ECE (10-bin) | Murphy Unc / Res / Rel |`,
+      `| Model | Mean Fold AUROC | Pooled Brier | Δ Brier vs Reference (95% CI) | Log Loss (BCE) | ECE (10-bin) | Murphy Unc / Res / Rel |`,
       `|---|---:|---:|---:|---:|---:|---|`,
       ...metricsByModel.map(m => {
-        const dStr = m.key === 'logistic' ? 'Reference' : `${m.deltaBrier >= 0 ? '+' : ''}${fmt4(m.deltaBrier)} [${m.interval.map(fmt4).join(', ')}]`;
+        const dStr = m.idx === logIdx ? 'Reference' : `${m.deltaBrier >= 0 ? '+' : ''}${fmt4(m.deltaBrier)} [${m.interval.map(fmt4).join(', ')}]`;
         return `| ${m.name} | ${fmt4(m.meanAuc)} | ${fmt4(m.brier)} | ${dStr} | ${fmt4(m.logLoss)} | ${fmt4(m.ece)} | ${fmt4(m.murphy.uncertainty)} / ${fmt4(m.murphy.resolution)} / ${fmt4(m.murphy.reliability)} |`;
       }),
       ``,
@@ -926,16 +1003,62 @@
     downloadFile(`wdbc-${mm.key}-calibration-audit.md`, md + '\n', 'text/markdown;charset=utf-8');
   };
 
+  get('share-link').onclick = () => {
+    const params = {
+      preset: state.preset,
+      model: state.modelKey,
+      t: state.threshold.toFixed(2),
+      left: state.leftTab,
+      right: state.rightTab,
+      ref: state.overlayRef ? '1' : '0',
+    };
+    const shared = typeof StudioPrefs !== 'undefined' && typeof StudioPrefs.copyPermalink === 'function'
+      ? StudioPrefs.copyPermalink(params)
+      : '';
+    if (shared) get('save-status').textContent = 'Copied stateful permalink snapshot to clipboard.';
+  };
+
+  get('res-import-colab').onchange = async e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      if (file.size > 5_000_000) throw Error('Colab benchmark JSON exceeds 5 MB limit.');
+      const parsed = JSON.parse(await file.text());
+      loadBenchmarkData(parsed);
+      state.preset = '';
+      state.challengeAnswers.q1 = null;
+      state.challengeAnswers.q2 = null;
+      syncModelSelect(state.modelKey);
+      syncPresetButtons();
+      syncTabButtons();
+      render();
+      get('save-status').textContent = `Loaded Colab JSON benchmark (${activeBenchmark.models.length} models × ${N} specimens, ${nFolds} outer folds).`;
+    } catch (err) {
+      get('save-status').textContent = 'Colab import failed: ' + err.message;
+    } finally {
+      e.target.value = '';
+    }
+  };
+
   get('save-evidence').onclick = () => {
     const mm = activeMetric();
     const threshold = Number(get('threshold').value);
     const st = computeThresholdStats(mm.idx, threshold);
+    const qs = getChallengeSpec(mm, st);
+    let score = 0;
+    let answered = 0;
+    for (const q of qs) {
+      if (state.challengeAnswers[q.key] !== null) {
+        answered++;
+        if (state.challengeAnswers[q.key] === q.answer) score++;
+      }
+    }
     try {
       evidenceRecords.capture({
         kind: 'measured',
         title: mm.name + ' · WDBC nested CV',
-        dataset: 'UCI Wisconsin Diagnostic Breast Cancer (569 specimens)',
-        method: '5×4 nested cross-validation',
+        dataset: `UCI Wisconsin Diagnostic Breast Cancer (${N} specimens)`,
+        method: `${nFolds}×4 nested cross-validation`,
         metric: 'Pooled Brier score',
         unit: 'squared probability error',
         value: Number(mm.brier.toFixed(4)),
@@ -944,7 +1067,7 @@
           comparisonKey: 'wdbc-569-nested-cv',
           model: mm.name,
           meanFoldAuroc: Number(mm.meanAuc.toFixed(4)),
-          deltaBrierVsLogistic: mm.key === 'logistic' ? 0 : Number(mm.deltaBrier.toFixed(4)),
+          deltaBrierVsLogistic: mm.idx === logIdx ? 0 : Number(mm.deltaBrier.toFixed(4)),
           ece10Bin: Number(mm.ece.toFixed(4)),
           logLoss: Number(mm.logLoss.toFixed(4)),
           threshold: Number(threshold.toFixed(2)),
@@ -952,13 +1075,41 @@
           specificity: Number(st.spec.toFixed(4)),
           netBenefit: st.guarded ? null : Number(st.nb.toFixed(4)),
           confusion: { tn: st.tn, fp: st.fp, fn: st.fn, tp: st.tp },
+          selfCheckScore: score,
+          selfCheckTotal: qs.length,
+          selfCheck: `${score}/${qs.length} correct (${answered}/${qs.length} answered)`,
         },
       });
-      get('save-status').textContent = `Saved ${mm.name} (Brier ${fmt4(mm.brier)}, ECE ${fmt4(mm.ece)}, AUROC ${fmt4(mm.meanAuc)}) to the evidence workspace.`;
+      get('save-status').textContent = `Saved ${mm.name} (Brier ${fmt4(mm.brier)}, ECE ${fmt4(mm.ece)}, AUROC ${fmt4(mm.meanAuc)}, self-check ${score}/${qs.length}) to the evidence workspace.`;
     } catch (error) {
       get('save-status').textContent = 'Could not save the benchmark run. ' + error.message;
     }
   };
+
+  // Hydrate URL query snapshot if present
+  if (typeof location !== 'undefined' && location.search) {
+    const q = new URLSearchParams(location.search);
+    const pKey = q.get('preset');
+    if (pKey && PRESETS[pKey]) {
+      const p = PRESETS[pKey];
+      state.preset = pKey;
+      state.modelKey = p.modelKey;
+      state.threshold = p.threshold;
+      state.leftTab = p.leftTab;
+      state.rightTab = p.rightTab;
+      state.overlayRef = p.overlayRef;
+    }
+    if (q.get('model') && activeBenchmark.models.some(m => m.key === q.get('model'))) {
+      state.modelKey = q.get('model');
+    }
+    const tNum = Number(q.get('t'));
+    if (q.has('t') && Number.isFinite(tNum) && tNum >= 0 && tNum <= 1) state.threshold = tNum;
+    if (['reliability', 'roc', 'decision'].includes(q.get('left'))) state.leftTab = q.get('left');
+    if (['auc', 'brier'].includes(q.get('right'))) state.rightTab = q.get('right');
+    if (q.has('ref')) state.overlayRef = q.get('ref') === '1';
+    select.value = state.modelKey;
+    get('threshold').value = String(state.threshold);
+  }
 
   syncPresetButtons();
   syncTabButtons();
