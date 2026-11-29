@@ -793,7 +793,7 @@ const StudioPrefs = (() => {
     },
     'workspace.html': {
       h1Vi: 'Kho bằng chứng & Đối chiếu',
-      leadVi: 'Tổng hợp kết quả đo đạc, khoảng cách cấu trúc, kiểm chuẩn mô hình và mô phỏng từ cả 10 phòng lab. Đối chiếu các lượt chạy tương thích và xuất gói dữ liệu độc lập.',
+      leadVi: 'Tổng hợp kết quả đo đạc, khoảng cách cấu trúc, kiểm chuẩn hiệu chuẩn, kiểm định an toàn ngôn ngữ và mô phỏng từ cả 11 phòng lab. Đối chiếu các lượt chạy tương thích và xuất gói dữ liệu ký SHA-256 độc lập.',
       colab: false,
       audienceNotes: {
         explorer: {

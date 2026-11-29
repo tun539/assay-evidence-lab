@@ -146,16 +146,16 @@
     {
       id: 'language',
       cat: 'structural',
-      meta: 'EN / VI · Token→3D',
+      meta: 'EN / ES · Symbolic Gate',
       name: 'Language and physics lab',
       nameVi: 'Phòng thí nghiệm Ngôn ngữ & Vật lý 3D',
       short: 'Language → 3D',
-      task: 'Trace how bilingual English and Vietnamese spatial instructions map through learned token attention weights directly into a 3D scene transformation.',
-      taskVi: 'Theo dõi cách câu lệnh song ngữ Anh–Việt ánh xạ qua trọng số chú ý vào biến đổi vật thể 3D.',
-      question: 'What demonstrates cross-lingual grounding in this benchmark?',
-      options: ['Consistent 3D target transformations produced by matched English and Vietnamese commands', 'Using identical English spelling inside Vietnamese sentences'],
+      task: 'Trace bilingual English and Spanish commands from bag-of-words logits, a symbolic 3-slot grammar safety gate, and gradient-guided filler compression to a 3D ball/cube motion.',
+      taskVi: 'Theo dõi câu lệnh song ngữ Anh–Tây Ban Nha qua trọng số từ, cổng an toàn văn phạm ký hiệu và nén theo gradient tới chuyển động vật thể 3D.',
+      question: 'Why does the symbolic grammar gate withhold 3D execution even if the linear classifier outputs a high top-1 probability?',
+      options: ['When an out-of-vocabulary word or conflicting slot fails exact grammar rules', 'Whenever English and Spanish share identical target objects in 3D space'],
       correct: 0,
-      reason: 'Equivalent transformations under both languages reflect aligned semantic-spatial weights.',
+      reason: 'An independent 1-action, 1-object, 1-color parser blocks execution on OOV or ambiguous inputs so overconfident linear weights never trigger unsafe motion.',
     },
   ];
 

@@ -906,6 +906,10 @@ for (const page of htmlFiles) {
   assert.ok(res.doc.getElementById('share-link'), 'research.html: missing #share-link');
   res.doc.getElementById('save-evidence').click();
   assert.ok(res.doc.getElementById('save-status').textContent.includes('self-check'), 'research.html: save status missing self-check summary');
+  const resNavSrc = fs.readFileSync(path.join(studioDir, 'studio-nav.js'), 'utf8');
+  for (const href of ['research.html', 'practical.html', 'expression.html', 'language.html']) {
+    assert.ok(resNavSrc.includes(href), `studio-nav.js: Resources menu missing ${href}`);
+  }
 }
 
 {
