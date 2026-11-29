@@ -902,6 +902,10 @@ for (const page of htmlFiles) {
   assert.ok(res.doc.querySelectorAll('tbody').filter(tb => tb.children.length > 0).length >= 2, 'research.html: summary tables empty');
   assert.equal(res.doc.getElementById('res-kpi-strip').children.length, 6, 'research.html: expected 6 rendered KPI cards');
   assert.ok(res.doc.getElementById('res-challenge'), 'research.html: missing #res-challenge');
+  assert.ok(res.doc.getElementById('res-import-colab'), 'research.html: missing #res-import-colab');
+  assert.ok(res.doc.getElementById('share-link'), 'research.html: missing #share-link');
+  res.doc.getElementById('save-evidence').click();
+  assert.ok(res.doc.getElementById('save-status').textContent.includes('self-check'), 'research.html: save status missing self-check summary');
 }
 
 {
@@ -910,7 +914,14 @@ for (const page of htmlFiles) {
   assert.equal(lang.doc.getElementById('lang-kpi-strip').children.length, 6, 'language.html: expected 6 rendered KPI cards');
   assert.ok(lang.doc.getElementById('lang-probs-svg').innerHTML.length > 40, 'language.html: #lang-probs-svg empty');
   assert.ok(lang.doc.getElementById('save-evidence'), 'language.html: missing workspace #save-evidence button');
+  assert.ok(lang.doc.getElementById('lang-colab-import'), 'language.html: missing #lang-colab-import');
+  assert.ok(lang.doc.getElementById('share-link'), 'language.html: missing #share-link');
   assert.ok(lang.doc.getElementById('lang-challenge'), 'language.html: missing #lang-challenge');
+  const langOpts = lang.doc.querySelectorAll('#lang-challenge button');
+  assert.ok(langOpts.length >= 2, 'language.html: expected challenge option buttons');
+  langOpts[0].click();
+  lang.doc.getElementById('save-evidence').click();
+  assert.ok(lang.doc.getElementById('save-status').textContent.includes('self-check'), 'language.html: save status missing self-check score');
 }
 
 {
@@ -935,6 +946,7 @@ for (const page of htmlFiles) {
 
   const ws = bootPage('workspace.html');
   assert.ok(ws.doc.getElementById('print-pdf'), 'workspace.html: missing #print-pdf button');
+  assert.ok(ws.doc.getElementById('stat-rubric'), 'workspace.html: missing #stat-rubric tile');
   ws.doc.getElementById('load-sample').click();
   assert.equal(ws.doc.getElementById('print-pdf').disabled, false, 'workspace.html: #print-pdf should enable after loading sample');
 
@@ -948,6 +960,8 @@ for (const page of htmlFiles) {
   const pr = bootPage('practical.html');
   assert.equal(pr.doc.getElementById('prac-kpi-strip').children.length, 4, 'practical.html: initial 4 KPI cards not hydrated');
   assert.ok(!pr.doc.getElementById('prac-kpi-strip').textContent.includes('[object Object]'), 'practical.html: #prac-kpi-strip must not render [object Object]');
+  assert.ok(pr.doc.getElementById('prac-colab-import'), 'practical.html: missing #prac-colab-import');
+  assert.ok(pr.doc.getElementById('share-link'), 'practical.html: missing #share-link');
   assert.ok(/<(?:path|circle|rect)\b/.test(pr.doc.getElementById('prac-curve-svg').innerHTML), 'practical.html: #prac-curve-svg empty on load');
   assert.ok(/<rect\b/.test(pr.doc.getElementById('prac-fold-svg').innerHTML), 'practical.html: #prac-fold-svg empty on load');
   pr.doc.getElementById('example').click();
@@ -955,6 +969,9 @@ for (const page of htmlFiles) {
   assert.ok(pr.doc.getElementById('prac-challenge'), 'practical.html: #prac-challenge not injected after fitting');
   const prBtns = pr.doc.querySelectorAll('#prac-challenge button');
   assert.ok(prBtns.length >= 4, 'practical.html: expected 2-question challenge buttons');
+  prBtns[0].click();
+  pr.doc.getElementById('save-evidence').click();
+  assert.ok(pr.doc.getElementById('save-status').textContent.includes('self-check'), 'practical.html: save status missing self-check score');
 
   // Verify Mol3DWebGL rotationMatrix4 matches Mol3D rotateVec exactly across pitch/yaw/roll (prevents 3D vs label separation)
   const wglSrc = fs.readFileSync(path.join(studioDir, 'mol3d-webgl.js'), 'utf8');

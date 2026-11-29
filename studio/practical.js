@@ -56,6 +56,7 @@ const PRESETS = {
 };
 
 let record;
+let colabRef = null;
 let pracAnswers = { q1: null, q2: null };
 let activePreset = 'puromycin';
 let cbMode = typeof document !== 'undefined' && document.body.classList.contains('cb-mode');
@@ -206,10 +207,14 @@ function renderCurveSvg(rows, fits, unitX, unitY) {
     .map((s, idx) => `${idx === 0 ? 'M' : 'L'}${sx(s).toFixed(1)} ${sy(mm(p, s)).toFixed(1)}`)
     .join(' ');
 
-  // Curves: dashed Shared + solid Separate (untreated & treated)
+  // Curves: dashed Shared + solid Separate (untreated & treated) + optional Colab reference overlay
   parts.push(`<path d="${curvePath(pS)}" fill="none" stroke="${pal.shared}" stroke-width="2.3" stroke-dasharray="6 4"><title>${esc(`Shared curve: Vmax=${pS.vmax.toFixed(2)} ${unitY}, Km=${pS.km.toFixed(4)} ${unitX}`)}</title></path>`);
   parts.push(`<path d="${curvePath(pU)}" fill="none" stroke="${pal.untreated}" stroke-width="2.8"><title>${esc(`Untreated separate: Vmax=${pU.vmax.toFixed(2)} ${unitY}, Km=${pU.km.toFixed(4)} ${unitX}`)}</title></path>`);
   parts.push(`<path d="${curvePath(pT)}" fill="none" stroke="${pal.treated}" stroke-width="2.8"><title>${esc(`Treated separate: Vmax=${pT.vmax.toFixed(2)} ${unitY}, Km=${pT.km.toFixed(4)} ${unitX}`)}</title></path>`);
+  if (colabRef) {
+    parts.push(`<path d="${curvePath(colabRef.untreated)}" fill="none" stroke="${pal.ood}" stroke-width="2" stroke-dasharray="2 4"><title>${esc(`Colab Untreated: Vmax=${colabRef.untreated.vmax.toFixed(2)}, Km=${colabRef.untreated.km.toFixed(4)}`)}</title></path>`);
+    parts.push(`<path d="${curvePath(colabRef.treated)}" fill="none" stroke="${pal.ood}" stroke-width="2" stroke-dasharray="2 4"><title>${esc(`Colab Treated: Vmax=${colabRef.treated.vmax.toFixed(2)}, Km=${colabRef.treated.km.toFixed(4)}`)}</title></path>`);
+  }
 
   // Km pins along each separate curve (when within plot domain)
   for (const [label, p, col] of [['Treated', pT, pal.treated], ['Untreated', pU, pal.untreated]]) {
@@ -242,9 +247,12 @@ function renderCurveSvg(rows, fits, unitX, unitY) {
     `<span><i class="prac-swatch" style="background:${pal.treated}"></i>Treated (● solid)</span>` +
     `<span><i class="prac-swatch" style="background:${pal.untreated}"></i>Untreated (◆ solid)</span>` +
     `<span><i class="prac-swatch" style="border-top:2px dashed ${pal.shared};height:2px;background:transparent"></i>Shared null (dashed)</span>` +
+    (colabRef ? `<span><i class="prac-swatch" style="border-top:2px dotted ${pal.ood};height:2px;background:transparent"></i>${esc(colabRef.label)}</span>` : '') +
     `<span><i class="prac-swatch" style="background:${pal.oodFill};border:1px solid ${pal.ood}"></i>OOD Extrapolation</span>`;
   byId('prac-curve-note').textContent =
-    `Separate fits estimate Treated Vmax = ${pT.vmax.toPrecision(4)} (Km = ${pT.km.toPrecision(3)} ${unitX}) vs. Untreated Vmax = ${pU.vmax.toPrecision(4)} (Km = ${pU.km.toPrecision(3)} ${unitX}); Shared forces Vmax = ${pS.vmax.toPrecision(4)}, Km = ${pS.km.toPrecision(3)}. Predictions beyond ${maxS} ${unitX} enter the unobserved OOD extrapolation zone.`;
+    `Separate fits estimate Treated Vmax = ${pT.vmax.toPrecision(4)} (Km = ${pT.km.toPrecision(3)} ${unitX}) vs. Untreated Vmax = ${pU.vmax.toPrecision(4)} (Km = ${pU.km.toPrecision(3)} ${unitX}); Shared forces Vmax = ${pS.vmax.toPrecision(4)}, Km = ${pS.km.toPrecision(3)}.` +
+    (colabRef ? ` Colab reference (${colabRef.label}): Treated Vmax=${colabRef.treated.vmax.toPrecision(4)} / Untreated Vmax=${colabRef.untreated.vmax.toPrecision(4)}.` : '') +
+    ` Predictions beyond ${maxS} ${unitX} enter the unobserved OOD extrapolation zone.`;
 }
 
 function renderFoldSvg(fits, unitX, unitY) {
@@ -316,22 +324,13 @@ function renderFoldSvg(fits, unitX, unitY) {
     `Endpoint folds at ${endLow.conc} ${unitX} (Shared ${endLow.shared.toFixed(2)} vs Separate ${endLow.separate.toFixed(2)}) and ${endHigh.conc} ${unitX} (Shared ${endHigh.shared.toFixed(2)} vs Separate ${endHigh.separate.toFixed(2)}) force boundary extrapolation outside the remaining training [S] range.`;
 }
 
-function renderPracticalChallenge(fits, unitX, unitY) {
-  let box = byId('prac-challenge');
-  if (!box) {
-    box = document.createElement('div');
-    box.id = 'prac-challenge';
-    box.className = 'prac-challenge';
-    const details = byId('rubric').closest('details');
-    if (details && details.parentNode) details.insertAdjacentElement('afterend', box);
-    else byId('result').appendChild(box);
-  }
+function buildPracticalChallengeSpec(fits, unitX, unitY) {
   const sharedRmse = fits.shared.pooled, sepRmse = fits.separate.pooled;
   const sepBetter = sepRmse < sharedRmse;
   const levels = fits.shared.folds.map(f => f.conc);
   const minS = levels[0], maxS = levels[levels.length - 1];
   const endRmse = Math.max(Math.sqrt(fits.separate.folds[0].mse), Math.sqrt(fits.separate.folds[levels.length - 1].mse));
-  const qs = [
+  return [
     {
       key: 'q1',
       prompt: 'Q1. Based on leave-one-concentration-out holdout RMSE (' + sharedRmse.toFixed(3) + ' vs ' + sepRmse.toFixed(3) + ' ' + unitY + '), which model predicts unseen concentrations better?',
@@ -361,6 +360,19 @@ function renderPracticalChallenge(fits, unitX, unitY) {
         : 'Q2: Not quite — predicting outside [' + minS + ', ' + maxS + '] ' + unitX + ' is OOD extrapolation (max endpoint fold RMSE = ' + endRmse.toFixed(3) + ' ' + unitY + ') and risks plateau/inhibition bias.',
     },
   ];
+}
+
+function renderPracticalChallenge(fits, unitX, unitY) {
+  let box = byId('prac-challenge');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'prac-challenge';
+    box.className = 'prac-challenge';
+    const details = byId('rubric').closest('details');
+    if (details && details.parentNode) details.insertAdjacentElement('afterend', box);
+    else byId('result').appendChild(box);
+  }
+  const qs = buildPracticalChallengeSpec(fits, unitX, unitY);
   const draw = () => {
     box.replaceChildren();
     const head = document.createElement('div');
@@ -686,10 +698,69 @@ byId('export-md').onclick = () => {
   download('assay-practical-report.md', buildMarkdownReport() + '\n', 'text/markdown;charset=utf-8');
 };
 
+byId('share-link').onclick = () => {
+  const params = {
+    preset: activePreset,
+    track: value('track'),
+    ux: value('unit-x'),
+    uy: value('unit-y'),
+  };
+  const shared = typeof StudioPrefs !== 'undefined' && typeof StudioPrefs.copyPermalink === 'function'
+    ? StudioPrefs.copyPermalink(params)
+    : '';
+  if (shared) byId('feedback').textContent = 'Copied stateful practical permalink to clipboard.';
+};
+
+byId('prac-colab-import').onchange = async e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    if (file.size > 2_000_000) throw Error('Colab fit JSON exceeds 2 MB limit.');
+    const parsed = JSON.parse(await file.text());
+    if (Array.isArray(parsed.observations) && parsed.observations.length >= 6) {
+      const csvRows = ['conc,rate,state', ...parsed.observations.map(r => `${r.conc},${r.rate},${r.state}`)];
+      byId('csv').value = csvRows.join('\n');
+      if (parsed.dataset || parsed.label) byId('source').value = String(parsed.dataset || parsed.label);
+      if (parsed.unitX || parsed.xu) byId('unit-x').value = String(parsed.unitX || parsed.xu);
+      if (parsed.unitY || parsed.yu) byId('unit-y').value = String(parsed.unitY || parsed.yu);
+      colabRef = null;
+      setPresetActive('');
+      runFit();
+      byId('feedback').textContent = `Loaded ${parsed.observations.length} Colab observations and refitted locally.`;
+    } else {
+      const tP = parsed.treated || (Number.isFinite(parsed.vmax_treated) && Number.isFinite(parsed.km_treated) ? { vmax: parsed.vmax_treated, km: parsed.km_treated } : null);
+      const uP = parsed.untreated || (Number.isFinite(parsed.vmax_untreated) && Number.isFinite(parsed.km_untreated) ? { vmax: parsed.vmax_untreated, km: parsed.km_untreated } : null);
+      if (!tP || !uP || !(tP.vmax > 0 && tP.km > 0 && uP.vmax > 0 && uP.km > 0)) {
+        throw Error('Expected { treated: { vmax, km }, untreated: { vmax, km } } or { observations: [...] }.');
+      }
+      colabRef = {
+        treated: { vmax: Number(tP.vmax), km: Number(tP.km) },
+        untreated: { vmax: Number(uP.vmax), km: Number(uP.km) },
+        label: String(parsed.label || 'Colab fit ref').slice(0, 48),
+      };
+      if (record) renderCurveSvg(record.rows, record.fits, record.concentrationUnit, record.rateUnit);
+      byId('feedback').textContent = `Overlaid ${colabRef.label} against browser nonlinear fit.`;
+    }
+  } catch (err) {
+    byId('feedback').textContent = 'Colab import failed: ' + err.message;
+  } finally {
+    e.target.value = '';
+  }
+};
+
 byId('save-evidence').onclick = () => {
   if (!record) return;
   try {
     const shared = record.fits.shared, separate = record.fits.separate;
+    const qs = buildPracticalChallengeSpec(record.fits, record.concentrationUnit, record.rateUnit);
+    let score = 0;
+    let answered = 0;
+    for (const q of qs) {
+      if (pracAnswers[q.key] !== null) {
+        answered++;
+        if (pracAnswers[q.key] === q.answer) score++;
+      }
+    }
     evidenceRecords.capture({
       kind: 'measured',
       title: 'Practical fit · ' + record.source.slice(0, 80),
@@ -711,14 +782,25 @@ byId('save-evidence').onclick = () => {
         separateBalancedRmse: Number(separate.balanced.toFixed(3)),
         hypothesis: record.hypothesis || undefined,
         interpretation: value('answer') || undefined,
+        selfCheckScore: score,
+        selfCheckTotal: qs.length,
+        selfCheck: `${score}/${qs.length} correct (${answered}/${qs.length} answered)`,
       },
     });
-    byId('save-status').textContent = 'Saved fitted practical results to the evidence workspace.';
+    byId('save-status').textContent = `Saved fitted practical results (self-check ${score}/${qs.length}) to the evidence workspace.`;
   } catch (error) {
     byId('save-status').textContent = 'Could not save the practical run. ' + error.message;
   }
 };
 
 example();
+if (typeof location !== 'undefined' && location.search) {
+  const q = new URLSearchParams(location.search);
+  const p = q.get('preset');
+  if (p && PRESETS[p]) loadPresetFields(p);
+  if (['ug', 'grad'].includes(q.get('track'))) byId('track').value = q.get('track');
+  if (q.get('ux')) byId('unit-x').value = q.get('ux').slice(0, 24);
+  if (q.get('uy')) byId('unit-y').value = q.get('uy').slice(0, 24);
+}
 showTask();
 runFit();

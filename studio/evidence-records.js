@@ -143,6 +143,36 @@ const evidenceRecords = (() => {
     return [header, ...rows].map(row => row.map(csvCell).join(',')).join('\n') + '\n';
   }
 
+  function summarizeCheckpoints(runs) {
+    let checkedRuns = 0;
+    let earned = 0;
+    let possible = 0;
+    const entries = [];
+    for (const r of Array.isArray(runs) ? runs : []) {
+      const s = r?.details?.selfCheckScore;
+      const t = r?.details?.selfCheckTotal;
+      if (Number.isFinite(s) && Number.isFinite(t) && t > 0) {
+        checkedRuns++;
+        earned += Math.max(0, s);
+        possible += t;
+        entries.push({
+          title: r.title,
+          score: s,
+          total: t,
+          summary: typeof r.details.selfCheck === 'string' ? r.details.selfCheck : `${s}/${t}`,
+        });
+      }
+    }
+    return {
+      totalRuns: Array.isArray(runs) ? runs.length : 0,
+      checkedRuns,
+      earned,
+      possible,
+      pct: possible > 0 ? Math.round((earned / possible) * 1000) / 10 : 0,
+      entries,
+    };
+  }
+
   function toMarkdown(runs, note = '') {
     const clean = text => String(text ?? '').replaceAll('|', '\\|').replaceAll('\n', ' ');
     const lines = [
@@ -160,6 +190,14 @@ const evidenceRecords = (() => {
     lines.push('| --- | --- | --- | --- | --- | ---: | --- | --- |');
     for (const r of runs) {
       lines.push(`| ${clean(r.kind)} | ${clean(r.title)} | ${clean(r.dataset)} | ${clean(r.method)} | ${clean(r.metric)} | ${r.value} | ${clean(r.unit)} | ${clean(r.savedAt)} |`);
+    }
+    const rubric = summarizeCheckpoints(runs);
+    if (rubric.checkedRuns > 0) {
+      lines.push('', '## Self-check rubric summary', '');
+      lines.push(`Verified checkpoints across ${rubric.checkedRuns} saved run(s): **${rubric.earned} / ${rubric.possible}** (${rubric.pct}%).`, '');
+      for (const entry of rubric.entries) {
+        lines.push(`- **${clean(entry.title)}**: ${clean(entry.summary)}`);
+      }
     }
     lines.push('');
     return lines.join('\n');
@@ -336,6 +374,7 @@ const evidenceRecords = (() => {
     bindBadge,
     toCsv,
     toMarkdown,
+    summarizeCheckpoints,
     signPacket,
     verifyPacket,
     samplePacket,

@@ -60,6 +60,13 @@ function updateSummary() {
   get('stat-measured').textContent = String(measured);
   get('stat-simulated').textContent = String(simulated);
   get('stat-datasets').textContent = String(datasets.length);
+  const rubricEl = get('stat-rubric');
+  if (rubricEl) {
+    const rubric = typeof evidenceRecords.summarizeCheckpoints === 'function'
+      ? evidenceRecords.summarizeCheckpoints(runs)
+      : { checkedRuns: 0, earned: 0, possible: 0 };
+    rubricEl.textContent = rubric.checkedRuns ? `${rubric.earned} / ${rubric.possible}` : '0 / 0';
+  }
 
   const select = get('dataset-filter');
   const previous = select.value;
@@ -225,6 +232,12 @@ function render() {
     add(card, 'div', format(run.value) + ' ' + run.unit).className = 'metric';
     add(card, 'p', run.metric + ' · ' + run.method).className = 'meta';
     add(card, 'p', run.dataset + ' · ' + new Date(run.savedAt).toLocaleString()).className = 'meta';
+    if (Number.isFinite(run.details?.selfCheckScore) && Number.isFinite(run.details?.selfCheckTotal)) {
+      const checkTxt = typeof run.details.selfCheck === 'string'
+        ? `Self-check ${run.details.selfCheckScore}/${run.details.selfCheckTotal} · ${run.details.selfCheck}`
+        : `Self-check ${run.details.selfCheckScore}/${run.details.selfCheckTotal}`;
+      add(card, 'p', checkTxt).className = 'meta';
+    }
 
     const detail = add(card, 'details');
     add(detail, 'summary', 'Inspect settings and observations');
