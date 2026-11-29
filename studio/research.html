@@ -3,10 +3,544 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Cytology classification benchmark across 569 UCI Wisconsin specimens and 5×4 nested CV: compare AUROC ranking, Brier score, Murphy decomposition, ECE, Log Loss, ROC, and Decision Curve Net Benefit.">
 <title>Research benchmark · Assay Evidence Studio</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="research.css">
 <link rel="stylesheet" href="studio-nav.css">
+<style>
+:root {
+  --studio-max-width: 1320px;
+  --kw-bg: #f5f7f3;
+  --kw-surface: #ffffff;
+  --kw-surface-soft: #f2f6f3;
+  --kw-border: #d0ddd3;
+  --kw-border-strong: #94afa0;
+  --kw-ink: #13312a;
+  --kw-muted: #496359;
+  --kw-accent: #17493d;
+  --kw-accent-hover: #216453;
+  --kw-treated: #0b7a5c;
+  --kw-untreated: #b85627;
+  --kw-ood: #7c3aed;
+  --kw-info-bg: #eef5f9;
+  --kw-info-border: #c4dbea;
+}
+body.cb-mode {
+  --kw-treated: #0072b2;
+  --kw-untreated: #d55e00;
+  --kw-ood: #cc79a7;
+  --kw-accent: #005a8d;
+  --kw-accent-hover: #0072b2;
+}
+body {
+  background: var(--kw-bg);
+  color: var(--kw-ink);
+  font: 15px/1.55 "Inter", system-ui, -apple-system, Arial, sans-serif;
+}
+main.kw-main {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 14px clamp(14px, 3vw, 36px) 56px;
+}
+[hidden] { display: none !important; }
+#save-status:empty { display: none; }
+.kw-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px 20px;
+  margin: 4px 0 12px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.kw-title-wrap { min-width: 0; flex: 1 1 400px; }
+.kw-eyebrow {
+  margin: 0 0 3px;
+  font: 700 11.5px/1.3 "Inter", monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #266650;
+}
+.kw-title-wrap h1 {
+  margin: 0 0 5px;
+  font: normal clamp(26px, 3.4vw, 40px)/1.08 Georgia, serif;
+  letter-spacing: -0.02em;
+  max-width: 820px;
+}
+.kw-subtitle {
+  margin: 0;
+  color: var(--kw-muted);
+  font-size: 14.5px;
+  max-width: 800px;
+}
+.kw-top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.kw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--kw-border-strong);
+  background: var(--kw-surface);
+  color: var(--kw-ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.kw-btn:hover { background: #eaf2ec; border-color: #628c77; }
+.kw-btn.primary {
+  background: var(--kw-accent);
+  border-color: var(--kw-accent);
+  color: #fff;
+}
+.kw-btn.primary:hover { background: var(--kw-accent-hover); }
+.kw-btn[aria-pressed="true"] {
+  background: var(--kw-accent);
+  border-color: var(--kw-accent);
+  color: #fff;
+}
+.res-status {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: #eaf4ee;
+  border: 1px solid #bcd4c6;
+  font-size: 13px;
+  font-weight: 600;
+  color: #15533e;
+}
+.res-preset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 12px;
+  padding: 9px 13px;
+  background: var(--kw-surface);
+  border: 1px solid var(--kw-border);
+  border-radius: 12px;
+}
+.res-preset-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #2f5b4c;
+  margin-right: 4px;
+}
+.kw-chip {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--kw-border-strong);
+  background: var(--kw-surface-soft);
+  color: var(--kw-ink);
+  font-size: 12.4px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.kw-chip:hover { background: #e3efe8; border-color: var(--kw-accent); }
+.kw-chip[aria-pressed="true"] {
+  background: var(--kw-accent);
+  border-color: var(--kw-accent);
+  color: #fff;
+}
+.kw-control-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.4fr) auto auto;
+  gap: 10px 16px;
+  align-items: end;
+  padding: 12px 15px;
+  background: var(--kw-surface);
+  border: 1px solid var(--kw-border);
+  border-radius: 13px;
+  margin: 0 0 12px;
+}
+.kw-field { display: grid; gap: 4px; min-width: 0; }
+.kw-field label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--kw-muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.kw-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--kw-border-strong);
+  background: var(--kw-surface-soft);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.res-range-box {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--kw-border);
+  background: var(--kw-surface-soft);
+}
+.res-cutoff-pill {
+  font: 700 12.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #e3efe8;
+  color: #144436;
+}
+.res-facts-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: #edf5ef;
+  border: 1px solid var(--kw-border);
+  font-size: 12.2px;
+  font-weight: 600;
+  color: #1c4a3c;
+  white-space: nowrap;
+}
+.kw-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.kw-kpi {
+  background: var(--kw-surface);
+  border: 1px solid var(--kw-border);
+  border-radius: 12px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  box-shadow: 0 1px 4px rgba(14, 42, 34, 0.03);
+}
+.kw-kpi-label {
+  font-size: 11.2px;
+  font-weight: 700;
+  color: var(--kw-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.kw-kpi-val {
+  font: 700 19px/1.15 "Inter", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--kw-ink);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.kw-kpi-sub {
+  font-size: 11.8px;
+  color: var(--kw-muted);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+.kw-dual-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+  margin-bottom: 16px;
+}
+.kw-card {
+  background: var(--kw-surface);
+  border: 1px solid var(--kw-border);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  box-shadow: 0 2px 10px rgba(18, 45, 38, 0.03);
+}
+.kw-card-head {
+  padding: 12px 15px 10px;
+  border-bottom: 1px solid #e1ebe4;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 10px;
+}
+.kw-card-head h2 {
+  margin: 0;
+  font: normal 19px/1.2 Georgia, serif;
+  color: var(--kw-ink);
+}
+.kw-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.kw-tabs button {
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--kw-border);
+  background: var(--kw-surface-soft);
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--kw-muted);
+  cursor: pointer;
+}
+.kw-tabs button:hover { background: #e5f0e8; color: var(--kw-ink); }
+.kw-tabs button[aria-pressed="true"] {
+  background: var(--kw-accent);
+  border-color: var(--kw-accent);
+  color: #fff;
+}
+.kw-plot-stage {
+  padding: 10px 12px 4px;
+  background: #fbfdfb;
+}
+.res-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #fbfdfb;
+  border-radius: 8px;
+  user-select: none;
+}
+.res-svg text { font-family: "Inter", system-ui, sans-serif; }
+.kw-legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 6px 15px 8px;
+  font-size: 12px;
+  color: var(--kw-muted);
+  border-bottom: 1px solid #e4ede6;
+}
+.kw-legend-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+}
+.kw-legend-items span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+.kw-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.kw-mini-btn {
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--kw-border-strong);
+  background: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.kw-mini-btn:hover { background: #eaf2ec; }
+.kw-explain {
+  padding: 12px 15px 14px;
+  background: linear-gradient(180deg, #f6faf8 0%, #f1f7f4 100%);
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.kw-explain-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.kw-explain-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #123c31;
+}
+.kw-eq-pill {
+  font: 600 11.4px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #e3efe8;
+  color: #144436;
+}
+.kw-explain p {
+  margin: 0;
+  font-size: 13.2px;
+  color: #26443b;
+  line-height: 1.5;
+}
+.res-details {
+  padding: 10px 15px 12px;
+  border-top: 1px solid #e4ede6;
+  background: #ffffff;
+  font-size: 13.2px;
+}
+.res-details summary { font-weight: 650; color: #19473a; }
+.kw-section-card {
+  background: var(--kw-surface);
+  border: 1px solid var(--kw-border);
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin: 0 0 16px;
+  box-shadow: 0 2px 8px rgba(14, 42, 34, 0.03);
+}
+.kw-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+}
+.kw-section-head h2 {
+  margin: 0;
+  font: normal 22px/1.2 Georgia, serif;
+}
+.kw-section-head p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--kw-muted);
+}
+.res-sandbox-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 16px;
+  align-items: start;
+}
+.res-cm-table th, .res-cm-table td {
+  padding: 9px 10px;
+  border: 1px solid #dbe5dc;
+}
+.res-cm-table th { background: #f6faf7; font-size: 12.5px; color: var(--kw-muted); }
+.res-cm-table td { font-size: 15px; font-weight: 700; text-align: center; }
+.res-cm-table td.ok-cell { background: #eef8f2; color: #124837; }
+.res-cm-table td.error { background: #fdf0ea; color: #8c2d0b; }
+.res-metric-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.res-metric-tile {
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--kw-border);
+  background: var(--kw-surface-soft);
+}
+.res-metric-tile span { display: block; font-size: 11.4px; font-weight: 700; color: var(--kw-muted); }
+.res-metric-tile strong { display: block; font-size: 16px; font-variant-numeric: tabular-nums; color: var(--kw-ink); margin-top: 2px; }
+.kw-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.2px;
+  font-variant-numeric: tabular-nums;
+}
+.kw-table th, .kw-table td {
+  padding: 8px 9px;
+  text-align: left;
+  border-bottom: 1px solid #dfe8e1;
+}
+.kw-table th {
+  font-size: 11.6px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--kw-muted);
+  background: #f6faf7;
+}
+.kw-table tr.clickable-row { cursor: pointer; }
+.kw-table tr.clickable-row:hover { background: #eff6f1; }
+.kw-table tr.active-row { background: #e6f3ec; font-weight: 600; }
+.kw-verdict {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11.2px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.kw-verdict.best { background: #dcfce7; color: #14532d; }
+.kw-verdict.good { background: #e0f2fe; color: #0c4a6e; }
+.kw-verdict.warn { background: #fef3c7; color: #92400e; }
+.kw-verdict.neutral { background: #edf2ef; color: #334e44; }
+.kw-synthesis-callout {
+  margin-top: 10px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: var(--kw-info-bg);
+  border: 1px solid var(--kw-info-border);
+  font-size: 13.3px;
+  color: #163a4f;
+}
+.res-score-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #edf5ef;
+  border: 1px solid #c1d7c6;
+  font-size: 12.8px;
+  font-weight: 700;
+  color: #0f4636;
+}
+.res-challenge-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.res-challenge-q {
+  padding: 12px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--kw-border);
+  background: var(--kw-surface-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.res-challenge-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+@media (max-width: 1120px) {
+  .kw-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kw-control-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 960px) {
+  .kw-dual-grid, .res-sandbox-grid, .res-challenge-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .kw-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kw-control-bar { grid-template-columns: 1fr; }
+  .res-metric-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
 <script defer src="research-data.js"></script>
 <script defer src="evidence-records.js"></script>
 <script defer src="studio-nav.js"></script>
@@ -17,50 +551,177 @@
 <header class="studio-header" data-page="research.html" data-mission="research" data-methods="cytology">
   <a class="studio-brand" href="index.html"><span class="studio-brand-mark" aria-hidden="true">∿</span><span>Assay Evidence Studio</span></a>
 </header>
-<main id="main">
-<h1>When do better rankings give better probabilities?</h1>
-<p class="intro">Compare four trained model families on the same 569 cytology specimens. Examine ranking, probability error and the effect of changing a decision threshold.</p>
-<div class="facts"><div><strong>569</strong> specimens</div><div><strong>5 × 4</strong> nested CV folds</div><div><strong>1,000</strong> paired bootstrap draws</div></div>
-<section aria-labelledby="comparison">
-<h2 id="comparison">Model comparison</h2>
-<p>Higher mean fold AUROC indicates better ranking. Lower Brier score indicates lower squared probability error. Negative differences favor the selected model over logistic regression.</p>
-<div class="table-wrap"><table><thead><tr><th scope="col">Model</th><th scope="col">Mean fold AUROC</th><th scope="col">Pooled Brier</th><th scope="col">Δ Brier vs. logistic (95% interval)</th></tr></thead><tbody id="models"></tbody></table></div>
-</section>
-<div class="controls">
-<label>Model <select id="model"></select></label>
-<button id="download">Export predictions CSV</button>
-<button id="save-evidence" type="button">Save to evidence workspace</button>
-<a href="workspace.html">Open workspace</a>
-</div>
-<p id="save-status" role="status"></p>
-<div class="charts">
-<section>
-<h2>Probability reliability</h2>
-<p>Each point compares mean predicted probability with the observed positive proportion in one of ten fixed bins. Labels show bin counts.</p>
-<svg id="reliability" viewBox="0 0 360 250" role="img" aria-label="Reliability plot"></svg>
-<details><summary>View reliability values</summary><div class="table-wrap"><table><thead><tr><th>Mean predicted</th><th>Observed</th><th>Count</th></tr></thead><tbody id="bins"></tbody></table></div></details>
-</section>
-<section>
-<h2>Threshold sandbox</h2>
-<p>The positive label is malignant in this benchmark. Move the threshold to see which prediction errors change.</p>
-<label for="threshold">Threshold <output id="cutoff" for="threshold">0.50</output></label>
-<input id="threshold" type="range" min="0" max="1" step="0.01" value="0.5">
-<table><caption>Cross-validated predictions</caption><thead><tr><th scope="col">Actual label</th><th scope="col">Predicted negative</th><th scope="col">Predicted positive</th></tr></thead><tbody><tr><th scope="row">Negative</th><td id="tn"></td><td id="fp" class="error"></td></tr><tr><th scope="row">Positive</th><td id="fn" class="error"></td><td id="tp"></td></tr></tbody></table>
-<p id="rates" role="status"></p>
-</section>
-<section>
-<h2>Ranking within each split</h2>
-<p>Each bar shows AUROC from one outer test fold. All model families use the same specimen splits.</p>
-<svg id="folds" viewBox="0 0 360 250" role="img" aria-label="AUROC by outer fold"></svg>
-<details><summary>Hyperparameters selected in each fold</summary><ol id="settings"></ol></details>
-</section>
-</div>
-<section>
-<h2>Protocol and limits</h2>
-<p>Five stratified outer folds provide one held-out prediction per specimen. Within each outer training set, four inner folds select hyperparameters using AUROC. Feature scaling runs inside the training pipelines. The probability error interval uses paired, class-stratified resampling of the fixed predictions and describes conditional variation on this dataset. It excludes retraining variability.</p>
-<p>These results describe an internal benchmark. The previous 114-specimen experiment used the same dataset. Independent validation would require a separate cohort. Exploring thresholds here is descriptive and provides no prospective operating point.</p>
-<p><a href="https://doi.org/10.24432/C5DW2B">UCI source dataset</a> · <a href="https://github.com/tun539/assay-evidence-lab/blob/main/research/README.md">Reproduction guide and defense questions</a></p>
-</section>
+<main class="kw-main" id="main">
+  <section class="kw-topbar" aria-label="Benchmark overview">
+    <div class="kw-title-wrap">
+      <p class="kw-eyebrow">Nested Cross-Validation &amp; Probability Calibration · WDBC 569 Specimens</p>
+      <h1>When do better rankings give better probabilities?</h1>
+      <p class="kw-subtitle">Compare the class-prior baseline and four ML families on the same 569 cytology specimens across 5×4 nested CV folds. Inspect ranking (AUROC), squared error (Brier &amp; Murphy decomposition), Log Loss, ECE, and Decision Curve Net Benefit.</p>
+    </div>
+    <div class="kw-top-actions">
+      <button class="kw-btn" id="res-cb" type="button" aria-pressed="false">Okabe–Ito Palette</button>
+      <button class="kw-btn" id="export-md" type="button">Export Audit (.md)</button>
+      <button class="kw-btn" id="download" type="button">Export predictions CSV</button>
+      <button class="kw-btn primary" id="save-evidence" type="button">Save to evidence workspace</button>
+      <a class="kw-btn" href="workspace.html">Open workspace →</a>
+    </div>
+  </section>
+
+  <p id="save-status" class="res-status" role="status"></p>
+
+  <section class="res-preset-bar" id="res-presets" aria-label="Curated calibration presets">
+    <span class="res-preset-label">Presets:</span>
+    <button type="button" class="kw-chip" data-preset="overview" aria-pressed="true">All 5 Models Overview (Default)</button>
+    <button type="button" class="kw-chip" data-preset="screening" aria-pressed="false">High-Sensitivity Screening (τ=0.25)</button>
+    <button type="button" class="kw-chip" data-preset="confirm" aria-pressed="false">High-Specificity Confirm (τ=0.80)</button>
+    <button type="button" class="kw-chip" data-preset="rf-vs-lr" aria-pressed="false">Random Forest vs Logistic</button>
+    <button type="button" class="kw-chip" data-preset="prior-floor" aria-pressed="false">Prior Calibration Floor</button>
+  </section>
+
+  <section class="kw-control-bar" aria-label="Active model and decision threshold controls">
+    <div class="kw-field">
+      <label for="model">Active model (5×4 nested CV)</label>
+      <select id="model"></select>
+    </div>
+    <div class="kw-field">
+      <label for="threshold"><span>Decision threshold τ (malignant ≥ τ)</span><output id="cutoff" class="res-cutoff-pill" for="threshold">0.50</output></label>
+      <div class="res-range-box">
+        <input id="threshold" type="range" min="0" max="1" step="0.01" value="0.5">
+      </div>
+    </div>
+    <button type="button" class="kw-chip" id="res-overlay-ref" aria-pressed="false">Overlay Logistic reference</button>
+    <div class="res-facts-pill"><strong>569</strong>&nbsp;specimens ·&nbsp;<strong>5×4</strong>&nbsp;CV ·&nbsp;<strong>1,000</strong>&nbsp;bootstrap draws</div>
+  </section>
+
+  <section class="kw-kpi-grid" id="res-kpi-strip" aria-label="Quantitative calibration and clinical utility telemetry"></section>
+
+  <div class="kw-dual-grid">
+    <section class="kw-card" aria-labelledby="left-stage-title">
+      <div class="kw-card-head">
+        <h2 id="left-stage-title">Calibration, Ranking &amp; Net Benefit</h2>
+        <div class="kw-tabs" id="res-left-tabs" role="tablist" aria-label="Left calibration and utility view">
+          <button type="button" role="tab" data-left-tab="reliability" aria-pressed="true">Reliability Diagram</button>
+          <button type="button" role="tab" data-left-tab="roc" aria-pressed="false">ROC Curve</button>
+          <button type="button" role="tab" data-left-tab="decision" aria-pressed="false">Decision Curve (Net Benefit)</button>
+        </div>
+      </div>
+      <div class="kw-plot-stage">
+        <svg id="reliability" class="res-svg" viewBox="0 0 560 320" role="img" aria-label="Reliability, ROC, and Decision Curve plot"></svg>
+      </div>
+      <div class="kw-legend-row">
+        <div class="kw-legend-items" id="left-legend"></div>
+        <button type="button" class="kw-mini-btn" id="export-left-svg">Export SVG</button>
+      </div>
+      <div class="kw-explain" id="left-explain" aria-live="polite"></div>
+      <details class="res-details">
+        <summary>View reliability values &amp; 10-bin Murphy (1973) table</summary>
+        <div class="table-wrap" style="margin-top:8px">
+          <table class="kw-table">
+            <thead><tr><th scope="col">Bin</th><th scope="col">Mean predicted</th><th scope="col">Observed</th><th scope="col">Count</th><th scope="col">|Gap|</th></tr></thead>
+            <tbody id="bins"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section class="kw-card" aria-labelledby="right-stage-title">
+      <div class="kw-card-head">
+        <h2 id="right-stage-title">Outer-Fold Stability &amp; Split Error</h2>
+        <div class="kw-tabs" id="res-right-tabs" role="tablist" aria-label="Right fold stability view">
+          <button type="button" role="tab" data-right-tab="auc" aria-pressed="true">Outer-Fold AUROC</button>
+          <button type="button" role="tab" data-right-tab="brier" aria-pressed="false">Fold Brier Error</button>
+        </div>
+      </div>
+      <div class="kw-plot-stage">
+        <svg id="folds" class="res-svg" viewBox="0 0 560 320" role="img" aria-label="AUROC and Brier score by outer fold"></svg>
+      </div>
+      <div class="kw-legend-row">
+        <div class="kw-legend-items" id="right-legend"></div>
+        <button type="button" class="kw-mini-btn" id="export-right-svg">Export SVG</button>
+      </div>
+      <div class="kw-explain" id="right-explain" aria-live="polite"></div>
+      <details class="res-details">
+        <summary>Hyperparameters selected in each outer fold</summary>
+        <ol id="settings"></ol>
+      </details>
+    </section>
+  </div>
+
+  <section class="kw-section-card" aria-labelledby="sandbox-title">
+    <div class="kw-section-head">
+      <h2 id="sandbox-title">Threshold sandbox &amp; clinical operating point</h2>
+      <p>The positive label is malignant (212/569 = 37.3%). Move τ above or click quick cutoffs to inspect confusion counts and Net Clinical Benefit.</p>
+    </div>
+    <div class="res-sandbox-grid">
+      <div>
+        <table class="res-cm-table">
+          <caption>Cross-validated predictions at active τ</caption>
+          <thead>
+            <tr><th scope="col">Actual label</th><th scope="col">Predicted negative</th><th scope="col">Predicted positive</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Negative (357 benign)</th><td id="tn" class="ok-cell"></td><td id="fp" class="error"></td></tr>
+            <tr><th scope="row">Positive (212 malignant)</th><td id="fn" class="error"></td><td id="tp" class="ok-cell"></td></tr>
+          </tbody>
+        </table>
+        <p id="rates" role="status" style="margin:10px 0 0;font-weight:600;font-size:13.5px;color:var(--kw-ink)"></p>
+      </div>
+      <div>
+        <div class="res-metric-tiles" id="res-op-tiles"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center">
+          <span style="font-size:12px;font-weight:700;color:var(--kw-muted)">Quick τ:</span>
+          <button type="button" class="kw-mini-btn" data-quick-tau="0.25">0.25 (Screen)</button>
+          <button type="button" class="kw-mini-btn" data-quick-tau="0.50">0.50 (Balanced)</button>
+          <button type="button" class="kw-mini-btn" data-quick-tau="0.80">0.80 (Confirm)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kw-section-card" aria-labelledby="comparison">
+    <div class="kw-section-head">
+      <h2 id="comparison">Model comparison leaderboard</h2>
+      <p>Higher AUROC indicates better ranking; lower Brier, Log Loss, and ECE indicate better probabilities. Click any row to inspect that model above.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="kw-table">
+        <thead>
+          <tr>
+            <th scope="col">Model</th>
+            <th scope="col">Mean fold AUROC</th>
+            <th scope="col">Pooled Brier</th>
+            <th scope="col">Δ Brier vs. logistic (95% CI)</th>
+            <th scope="col">Log Loss (BCE)</th>
+            <th scope="col">ECE (10-bin)</th>
+            <th scope="col">Murphy (Res / Rel)</th>
+          </tr>
+        </thead>
+        <tbody id="models"></tbody>
+      </table>
+    </div>
+    <div class="kw-synthesis-callout" id="models-synthesis"></div>
+  </section>
+
+  <section class="kw-section-card" id="res-challenge" aria-labelledby="res-challenge-title">
+    <div class="kw-section-head">
+      <div>
+        <h2 id="res-challenge-title">Calibration &amp; utility self-check checkpoint</h2>
+        <p>Test your interpretation against the exact computed metrics for the active model and threshold τ.</p>
+      </div>
+      <span id="res-challenge-score" class="res-score-pill">Score: 0 / 2</span>
+    </div>
+    <div id="res-challenge-questions" class="res-challenge-grid"></div>
+    <p id="res-challenge-feedback" role="status" aria-live="polite" style="margin:0;font-size:13.5px;font-weight:600;color:var(--kw-ink)">Select answers above to verify your reading of ranking vs. probability calibration.</p>
+  </section>
+
+  <section class="kw-section-card" aria-labelledby="protocol-title">
+    <div class="kw-section-head">
+      <h2 id="protocol-title">Protocol and limits</h2>
+    </div>
+    <p style="margin-top:0">Five stratified outer folds provide one held-out prediction per specimen. Within each outer training set, four inner folds select hyperparameters using AUROC. Feature scaling runs inside the training pipelines. The probability error interval uses paired, class-stratified resampling of the fixed predictions and describes conditional variation on this dataset. It excludes retraining variability.</p>
+    <p>These results describe an internal benchmark. The previous 114-specimen experiment used the same dataset. Independent validation would require a separate cohort. Exploring thresholds here is descriptive and provides no prospective operating point.</p>
+    <p style="margin-bottom:0"><a href="https://doi.org/10.24432/C5DW2B">UCI source dataset</a> · <a href="https://github.com/tun539/assay-evidence-lab/blob/main/research/README.md">Reproduction guide and defense questions</a></p>
+  </section>
 </main>
 </body>
 </html>
