@@ -711,12 +711,12 @@
 
     renderConfidenceBar();
     computeContacts();
-    viewer.setModel(model, { a: initA, b: initB });
-    updateStageBadge();
     renderEntitiesPanel();
     buildMatrix();
     updateSelection();
     updateAudienceCopy();
+    viewer.setModel(model, { a: initA, b: initB });
+    updateStageBadge();
     renderGallery();
   }
 
@@ -800,7 +800,7 @@
         const img = document.createElement('img');
         img.src = thumbSrc;
         img.alt = '';
-        img.loading = 'lazy';
+        img.decoding = 'async';
         thumbWrap.append(img);
       }
 

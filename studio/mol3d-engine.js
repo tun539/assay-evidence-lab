@@ -680,7 +680,14 @@ const Mol3D = (() => {
         .map((p, i) => ({ i, x: p.x, y: p.y, z: p.z, r: Math.max(7, 2.2 * p.scale), visible: !state.hiddenChains.has(m.residues[i].chainId) }))
         .filter(t => t.visible);
 
-      const usedWebGL = typeof Mol3DWebGL !== 'undefined' && Mol3DWebGL.renderToTarget(ctx, w, h, dpr, m, state, helpers);
+      let usedWebGL = false;
+      if (typeof Mol3DWebGL !== 'undefined') {
+        try {
+          usedWebGL = Boolean(Mol3DWebGL.renderToTarget(ctx, w, h, dpr, m, state, helpers));
+        } catch (_webglErr) {
+          usedWebGL = false;
+        }
+      }
       state.backend = usedWebGL ? 'webgl2' : 'canvas2d';
       if (!usedWebGL) {
         drawCanvas2DFallback(m, w, h, projectWorld, bgRGB);
@@ -1071,7 +1078,14 @@ const Mol3D = (() => {
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
     const helpers = makeHelpers(st);
-    const ok = typeof Mol3DWebGL !== 'undefined' && Mol3DWebGL.renderToTarget(ctx, w, h, 1, model, st, helpers);
+    let ok = false;
+    if (typeof Mol3DWebGL !== 'undefined') {
+      try {
+        ok = Boolean(Mol3DWebGL.renderToTarget(ctx, w, h, 1, model, st, helpers));
+      } catch (_webglErr) {
+        ok = false;
+      }
+    }
     if (!ok) return '';
     return cvs.toDataURL('image/png');
   }
