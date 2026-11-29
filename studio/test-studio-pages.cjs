@@ -7,7 +7,7 @@ const vm = require('node:vm');
 
 const studioDir = __dirname;
 const htmlFiles = fs.readdirSync(studioDir).filter(f => f.endsWith('.html')).sort();
-assert.equal(htmlFiles.length, 18, `Expected 18 Studio HTML pages, found ${htmlFiles.length}`);
+assert.equal(htmlFiles.length, 19, `Expected 19 Studio HTML pages, found ${htmlFiles.length}`);
 
 for (const file of htmlFiles) {
   const html = fs.readFileSync(path.join(studioDir, file), 'utf8');
@@ -127,6 +127,20 @@ for (const page of ['structure.html', 'molecular.html', 'linked.html', 'simulati
 }
 assert.ok(fs.readFileSync(path.join(studioDir, 'molecular.html'), 'utf8').includes('folds/P00359.js'), 'molecular.html must bundle GAPDH P00359 fold');
 assert.ok(fs.readFileSync(path.join(studioDir, 'expression.html'), 'utf8').includes('expression-engine.js'), 'expression.html must include expression-engine.js');
+assert.ok(fs.readFileSync(path.join(studioDir, 'training.html'), 'utf8').includes('ai-training-data.js'), 'training.html must include ai-training-data.js');
+
+// Verify all 12 trains in ai-training-data.js reference real notebooks in ml/
+const aiCode = fs.readFileSync(path.join(studioDir, 'ai-training-data.js'), 'utf8').replace('const aiTrainingSuite', 'var aiTrainingSuite');
+const aiCtx = vm.createContext({});
+vm.runInContext(aiCode, aiCtx);
+assert.equal(aiCtx.aiTrainingSuite.trains.length, 12, 'ai-training-data.js must define 12 heavyweight ML/DL/RL trains');
+const mlDir = path.join(studioDir, '..', 'ml');
+const nbCount = fs.readdirSync(mlDir).filter(f => f.endsWith('.ipynb')).length;
+assert.ok(nbCount >= 6, `Expected at least 6 Jupyter notebooks in ml/, found ${nbCount}`);
+for (const tr of aiCtx.aiTrainingSuite.trains) {
+  assert.ok(fs.existsSync(path.join(mlDir, tr.notebook)), `${tr.id}: missing referenced notebook ml/${tr.notebook}`);
+  assert.ok(fs.existsSync(path.join(studioDir, tr.targetLab)), `${tr.id}: missing target lab studio/${tr.targetLab}`);
+}
 
 console.log(
   `Verified ${htmlFiles.length} Studio HTML pages, ${jsFiles.length} JS scripts, ` +

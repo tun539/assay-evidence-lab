@@ -25,9 +25,10 @@ globalThis.STUDIO_CONFIG = {
   },
   workspaceBanner: {
     enabled: true,
-    emptyText: 'Capture runs and self-checks from any of the 11 quantitative labs, compare compatible results with SVG charts, and export SHA-256 signed JSON, Markdown, or CSV packets.',
+    emptyText: 'Capture runs and self-checks from any of the 12 quantitative labs, compare compatible results with SVG charts, and export SHA-256 signed JSON, Markdown, or CSV packets.',
   },
   labs: [
+    { id: 'training', title: 'BioAI Training & RL Foundry (12 trains)', href: 'training.html', description: 'Compare 12 PyTorch DL, Deep RL (Dueling DQN, Dyna-Q, SAC, Shielded A2C) & calibrated ML training runs with trajectories and Colab JSON bridges.', savesToWorkspace: true },
     { id: 'structure', title: '3D Molecular & Gene Structure Studio', href: 'structure.html', description: 'AlphaFold-style 3D cartoon workbench with PDB 8AW3, 10 KEGG gene folds, real PAE maps, audience modes, and local .PDB upload.', savesToWorkspace: true },
     { id: 'dna', title: '3D Gene & DNA Lab (10 genes)', href: 'dna.html', description: 'Explore 10 KEGG genes in shaded 3D duplexes, jump from any codon straight into its AlphaFold residue, export FASTA, and assemble reads.', savesToWorkspace: false },
     { id: 'kinetics', title: 'Kinetics & OOD benchmark workbench', href: 'kinetics.html', description: 'Audit 6 rate laws (Michaelis–Menten, Hill cooperativity & Haldane substrate inhibition) across 9 diagnostic graphs and OOD holdouts.', savesToWorkspace: true },

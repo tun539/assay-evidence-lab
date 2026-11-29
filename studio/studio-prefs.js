@@ -791,9 +791,55 @@ const StudioPrefs = (() => {
         },
       ],
     },
+    'training.html': {
+      h1Vi: 'Xưởng Huấn luyện BioAI & RL (12 Mô hình)',
+      leadVi: 'Khảo sát 12 quy trình huấn luyện chuyên sâu (Deep Learning, Học tăng cường Sâu và Học máy Cổ điển có hiệu chuẩn) liên thông trực tiếp giữa sổ tay Jupyter/Colab và các phòng lab trong Studio.',
+      colab: true,
+      audienceNotes: {
+        explorer: {
+          en: 'Compare 12 AI training runs across 3D proteins, DNA sequences, Cryo-ET microscopes, enzyme kinetics, and language control.',
+          vi: 'So sánh 12 mô hình AI huấn luyện trên cấu trúc protein 3D, trình tự DNA, kính hiển vi Cryo-ET, động học enzyme và ngôn ngữ.',
+        },
+        student: {
+          en: 'Filter DL, RL, and ML runs, scrub checkpoints on the learning curve, compare baseline ablations, and pass the 2-question check.',
+          vi: 'Lọc 3 nhóm DL, RL, ML, kéo thanh lịch sử huấn luyện để xem độ hội tụ, đối chiếu baseline và trả lời câu hỏi kiểm tra.',
+        },
+        biologist: {
+          en: 'Inspect target biological labs, provenance honesty tags (Repo Empirical vs Colab PyTorch Ref), and Colab-to-Studio JSON exports.',
+          vi: 'Kiểm tra phòng lab sinh học tương ứng, nhãn nguồn gốc minh bạch và tải gói JSON kết nối trực tiếp vào phòng lab phân tích.',
+        },
+        researcher: {
+          en: 'Audit OOD holdouts, conservative Verlet ΔH drift, PER/SAC/A2C objectives, nested CV calibration, and zero-leakage feature panels.',
+          vi: 'Kiểm chứng tách tập OOD theo protein, bảo toàn năng lượng Verlet ΔH, thuật toán PER/SAC/A2C, hiệu chuẩn CV lồng và tránh rò rỉ dữ liệu.',
+        },
+      },
+      tour: [
+        {
+          selector: '#tr-cat-filters',
+          titleEn: '1. Filter DL, RL & ML Pipelines',
+          titleVi: '1. Lọc 3 Nhóm Deep Learning, RL & ML',
+          bodyEn: 'Switch between all 12 training pipelines or focus specifically on PyTorch DL, Reinforcement Learning, or Classical ML.',
+          bodyVi: 'Chuyển nhanh giữa 12 quy trình hoặc lọc riêng nhóm Học sâu, Học tăng cường Sâu hay Học máy Hiệu chuẩn.',
+        },
+        {
+          selector: '#tr-curve-svg',
+          titleEn: '2. Trajectories & Baseline Ablations',
+          titleVi: '2. Đường cong Hội tụ & Đối chiếu Baseline',
+          bodyEn: 'Scrub training checkpoints live and toggle between generalization curves and multi-method ablation bars.',
+          bodyVi: 'Kéo thanh bước huấn luyện và chuyển đổi giữa đường cong hội tụ với biểu đồ so sánh các phương pháp chuẩn.',
+        },
+        {
+          selector: '#tr-table-body',
+          titleEn: '3. 12-Run Leaderboard & Colab Bridges',
+          titleVi: '3. Bảng 12 Mô hình & Liên kết Colab',
+          bodyEn: 'Click any row to open its Colab Jupyter notebook, download compatible Studio JSON packets, or save into Workspace.',
+          bodyVi: 'Chọn từng mô hình để mở sổ tay Colab tương ứng, tải tệp JSON đồng bộ vào Studio hoặc lưu vào Kho bằng chứng.',
+        },
+      ],
+    },
     'workspace.html': {
       h1Vi: 'Kho bằng chứng & Đối chiếu',
-      leadVi: 'Tổng hợp kết quả đo đạc, khoảng cách cấu trúc, kiểm chuẩn hiệu chuẩn, kiểm định an toàn ngôn ngữ và mô phỏng từ cả 11 phòng lab. Đối chiếu các lượt chạy tương thích và xuất gói dữ liệu ký SHA-256 độc lập.',
+      leadVi: 'Tổng hợp kết quả đo đạc, khoảng cách cấu trúc, kiểm chuẩn hiệu chuẩn, kiểm định an toàn ngôn ngữ và mô phỏng từ cả 12 phòng lab. Đối chiếu các lượt chạy tương thích và xuất gói dữ liệu ký SHA-256 độc lập.',
       colab: false,
       audienceNotes: {
         explorer: {

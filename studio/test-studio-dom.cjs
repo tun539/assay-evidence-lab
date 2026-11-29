@@ -756,7 +756,7 @@ function bootPage(pageFile) {
 }
 
 const htmlFiles = fs.readdirSync(studioDir).filter(f => f.endsWith('.html')).sort();
-assert.equal(htmlFiles.length, 18, `Expected 18 Studio HTML files, found ${htmlFiles.length}`);
+assert.equal(htmlFiles.length, 19, `Expected 19 Studio HTML files, found ${htmlFiles.length}`);
 
 // 1. Boot every single HTML page in exact script order and assert 0 uncaught errors + nav mounted + no stale "—"
 for (const page of htmlFiles) {
@@ -907,9 +907,31 @@ for (const page of htmlFiles) {
   res.doc.getElementById('save-evidence').click();
   assert.ok(res.doc.getElementById('save-status').textContent.includes('self-check'), 'research.html: save status missing self-check summary');
   const resNavSrc = fs.readFileSync(path.join(studioDir, 'studio-nav.js'), 'utf8');
-  for (const href of ['research.html', 'practical.html', 'expression.html', 'language.html']) {
+  for (const href of ['research.html', 'practical.html', 'expression.html', 'language.html', 'training.html']) {
     assert.ok(resNavSrc.includes(href), `studio-nav.js: Resources menu missing ${href}`);
   }
+}
+
+{
+  const tr = bootPage('training.html');
+  assert.equal(tr.doc.getElementById('tr-kpi-strip').children.length, 6, 'training.html: expected 6 rendered KPI cards');
+  assert.equal(tr.doc.getElementById('tr-table-body').children.length, 12, 'training.html: expected all 12 training rows in leaderboard');
+  assert.ok(/<(?:path|circle)\b/.test(tr.doc.getElementById('tr-curve-svg').innerHTML), 'training.html: #tr-curve-svg trajectory empty');
+  const abBtn = tr.doc.querySelector('.tr-tab[data-plot="ablation"]');
+  assert.ok(abBtn, 'training.html: missing ablation tab button');
+  abBtn.click();
+  assert.ok(/<rect\b/.test(tr.doc.getElementById('tr-curve-svg').innerHTML), 'training.html: ablation bar SVG empty');
+  const rlChip = tr.doc.querySelector('#tr-cat-filters [data-cat="RL"]');
+  assert.ok(rlChip, 'training.html: missing RL category chip');
+  rlChip.click();
+  assert.equal(tr.doc.getElementById('tr-table-body').children.length, 4, 'training.html: RL filter should show 4 RL trains');
+  tr.doc.getElementById('share-link').click();
+  assert.ok(tr.doc.getElementById('save-status').textContent.includes('permalink'), 'training.html: share link status missing');
+  const trOpts = tr.doc.querySelectorAll('#tr-challenge button');
+  assert.ok(trOpts.length >= 2, 'training.html: expected challenge option buttons');
+  trOpts[0].click();
+  tr.doc.getElementById('save-evidence').click();
+  assert.ok(tr.doc.getElementById('save-status').textContent.includes('self-check'), 'training.html: save status missing self-check summary');
 }
 
 {
