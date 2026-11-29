@@ -813,10 +813,28 @@ for (const page of htmlFiles) {
 
 {
   const st = bootPage('structure.html');
-  const sel = st.doc.getElementById('model-select') || st.doc.querySelector('select');
+  const sel = st.doc.getElementById('protein') || st.doc.getElementById('model-select') || st.doc.querySelector('select');
   assert.ok(sel && sel.options.length >= 10, 'structure.html: model selector not hydrated');
   const drawn = st.doc.querySelectorAll('canvas').filter(c => (c._draws || 0) > 0);
   assert.ok(drawn.length >= 2, 'structure.html: expected 3D stage & matrix canvases to render (incl. 8AW3 tRNA WebGL2 slabs)');
+
+  // Verify switching from 8AW3 -> single-chain TDH3 (P00359) clears stale PAE hover text & updates #reading
+  const hoverEl = st.doc.getElementById('matrix-hover');
+  if (hoverEl) hoverEl.textContent = 'Aligned 2:ASP 123 × Scored 2:GLN 62 · 3D Dist 29.13 Å';
+  sel.value = 'P00359';
+  sel.dispatchEvent({ type: 'change' });
+  assert.ok(!st.doc.getElementById('matrix-hover').textContent.includes('2:ASP'), 'structure.html: #matrix-hover leaked stale chain label after model switch');
+  assert.ok(st.doc.getElementById('reading').textContent.includes('Å'), 'structure.html: #reading missing after switching to P00359');
+
+  // Verify WebGL2 exception falls back gracefully to Canvas 2D without throwing
+  const viewCvs = st.doc.getElementById('view');
+  const drawsBefore = viewCvs._draws || 0;
+  vm.runInContext("Mol3DWebGL.renderToTarget = () => { throw new Error('Simulated GPU context loss'); };", st.ctx);
+  assert.doesNotThrow(() => {
+    sel.value = '1BNA';
+    sel.dispatchEvent({ type: 'change' });
+  }, 'structure.html: Mol3D must fall back to Canvas2D cleanly when WebGL2 throws');
+  assert.ok((viewCvs._draws || 0) > drawsBefore, 'structure.html: Canvas2D fallback did not draw after WebGL2 error');
 }
 
 {

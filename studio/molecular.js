@@ -126,8 +126,10 @@
       // Only show anchor measurement before revealing 2nd dose
       const s = doses[anchor], r = example.rates[anchor];
       out += `<circle cx="${X(s)}" cy="${Y(r)}" r="7" fill="${p.truth}" stroke="#fff" stroke-width="2"><title>Anchor ${s} ppm: ${r.toFixed(1)} cpm</title></circle>`;
-      out += `<line x1="${X(doses[chosenIdx])}" x2="${X(doses[chosenIdx])}" y1="${padT}" y2="${padT + ph}" stroke="${p.fix}" stroke-width="2" stroke-dasharray="5 4"/>`;
-      out += `<text x="${X(doses[chosenIdx]) - 6}" y="${padT + 16}" text-anchor="end" font-size="11.5" font-weight="700" fill="${p.fix}">Chosen [S₂] = ${doses[chosenIdx]} ppm</text>`;
+      const lx = X(doses[chosenIdx]);
+      const alignRight = lx > padL + pw * 0.42;
+      out += `<line x1="${lx}" x2="${lx}" y1="${padT}" y2="${padT + ph}" stroke="${p.fix}" stroke-width="2" stroke-dasharray="5 4"/>`;
+      out += `<text x="${alignRight ? lx - 6 : lx + 6}" y="${padT + 16}" text-anchor="${alignRight ? 'end' : 'start'}" font-size="11.5" font-weight="700" fill="${p.fix}">Chosen [S₂] = ${doses[chosenIdx]} ppm</text>`;
     }
 
     // Legend strip

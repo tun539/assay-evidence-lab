@@ -657,10 +657,10 @@ const Mol3D = (() => {
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, w, h);
 
-      const baseScale = (Math.min(w, h) * 0.40 / m.radius) * state.zoom;
+      const baseScale = (Math.min(w, h) * 0.345 / m.radius) * state.zoom;
       const camDist = m.radius * 4.4;
       const cx = w / 2 + state.panX;
-      const cy = h / 2 + state.panY;
+      const cy = (h >= 300 ? h * 0.53 : h / 2) + state.panY;
 
       function projectWorld(worldPos) {
         const rv = rotateVec(worldPos);
@@ -740,14 +740,17 @@ const Mol3D = (() => {
 
         const dxAB = pB.x - pA.x, dyAB = pB.y - pA.y;
         const segLen = Math.hypot(dxAB, dyAB) || 1;
+        const ux = dxAB / segLen, uy = dyAB / segLen;
+        let badgeRect = null;
         if (aIdx !== bIdx && state.showLabels) {
-          const nx = -dyAB / segLen, ny = dxAB / segLen;
+          const nx = -uy, ny = ux;
           const nudge = segLen < 110 ? 22 : 14;
           const mx = Math.max(46, Math.min(w - 46, (pA.x + pB.x) * 0.5 + nx * nudge));
-          const my = Math.max(44, Math.min(h - 24, (pA.y + pB.y) * 0.5 + ny * nudge));
+          const my = Math.max(54, Math.min(h - 24, (pA.y + pB.y) * 0.5 + ny * nudge));
           const badge = distVal.toFixed(2) + ' Å';
           ctx.font = '700 12px "Inter",system-ui,sans-serif';
           const tw = ctx.measureText(badge).width;
+          badgeRect = [mx - tw / 2 - 8, my - 12, mx + tw / 2 + 8, my + 12];
           ctx.fillStyle = isDark ? 'rgba(13,25,31,0.92)' : 'rgba(255,255,255,0.95)';
           ctx.strokeStyle = isDark ? '#ffe08a' : '#c04416';
           ctx.lineWidth = 1.4;
@@ -762,9 +765,10 @@ const Mol3D = (() => {
           ctx.fillText(badge, mx, my);
         }
 
-        for (const [idx, p, other, ringColor, tag] of [
-          [aIdx, pA, pB, '#e59a1a', 'A'],
-          [bIdx, pB, pA, '#7c3aed', 'B'],
+        const usedBoxes = badgeRect ? [badgeRect] : [];
+        for (const [idx, p, dirSign, ringColor, tag] of [
+          [aIdx, pA, -1, '#e59a1a', 'A'],
+          [bIdx, pB, 1, '#7c3aed', 'B'],
         ]) {
           const r = m.residues[idx];
           ctx.beginPath();
@@ -780,11 +784,18 @@ const Mol3D = (() => {
             const lbl = `${tag}: ${r.resName} ${r.resSeq}`;
             ctx.font = '600 12px "Inter",system-ui,sans-serif';
             const lw = ctx.measureText(lbl).width;
-            const rawLx = p.x < other.x ? (p.x - lw - 16) : (p.x + 14);
+            // Push label radially away from the partner ring (+ avoid top toolbar y < 50 and prior pills)
+            const outX = ux * dirSign, outY = uy * dirSign;
+            const rawLx = p.x + outX * 24 - (outX < -0.25 ? lw : (Math.abs(outX) <= 0.25 ? lw * 0.5 : 0));
             const lx = Math.min(w - lw - 12, Math.max(10, rawLx));
-            const rawLy = p.y < other.y ? (p.y - 14) : (p.y + 14);
-            const ly = Math.max(44, Math.min(h - 16, rawLy));
-            ctx.fillStyle = isDark ? 'rgba(10,20,26,0.9)' : 'rgba(255,255,255,0.94)';
+            let ly = Math.max(54, Math.min(h - 18, p.y + outY * 22 + (Math.abs(outY) < 0.25 ? dirSign * 16 : 0)));
+            for (const box of usedBoxes) {
+              if (lx - 6 < box[2] && lx + lw + 6 > box[0] && ly - 11 < box[3] && ly + 11 > box[1]) {
+                ly = Math.max(54, Math.min(h - 18, box[3] + 15));
+              }
+            }
+            usedBoxes.push([lx - 6, ly - 11, lx + lw + 6, ly + 11]);
+            ctx.fillStyle = isDark ? 'rgba(10,20,26,0.92)' : 'rgba(255,255,255,0.95)';
             ctx.strokeStyle = ringColor;
             ctx.lineWidth = 1.2;
             ctx.beginPath();

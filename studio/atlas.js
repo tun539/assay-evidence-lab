@@ -261,6 +261,8 @@
     ctx.fillText('STUDIO', core.x, core.y + 4);
 
     hits = [];
+    const placedLabels = [[core.x - 32, core.y - 30, core.x + 32, core.y + 30]];
+    const drawQueue = [];
     for (const n of nodes) {
       const r = (n.i === active ? 20 : 16) * n.scale;
       const col = CAT_COLORS[n.st.cat] || '#91dbcb';
@@ -283,17 +285,51 @@
       ctx.beginPath();
       ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
       ctx.fill();
-
-      ctx.font = `${n.i === active ? '700' : '600'} 13.5px Inter,system-ui,sans-serif`;
-      const lbl = n.st.short + (completed.has(n.st.id) ? ' ✓' : '');
-      const tw = ctx.measureText(lbl).width;
-      ctx.fillStyle = n.i === active ? 'rgba(18,58,64,0.94)' : 'rgba(8,24,32,0.88)';
-      ctx.fillRect(n.x - tw / 2 - 6, n.y + r + 4, tw + 12, 20);
-      ctx.fillStyle = n.i === active ? '#a5f5d4' : '#edf8f3';
-      ctx.fillText(lbl, n.x, n.y + r + 18);
       ctx.restore();
 
+      placedLabels.push([n.x - r - 3, n.y - r - 3, n.x + r + 3, n.y + r + 3]);
+      drawQueue.push({ n, r });
       hits.push({ ...n, r: Math.max(r, 22) });
+    }
+
+    const overlaps = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+    for (const { n, r } of drawQueue) {
+      ctx.save();
+      ctx.globalAlpha = n.matchesFilter ? 1 : 0.28;
+      ctx.font = `${n.i === active ? '700' : '600'} 13px Inter,system-ui,sans-serif`;
+      const lbl = n.st.short + (completed.has(n.st.id) ? ' ✓' : '');
+      const tw = ctx.measureText(lbl).width;
+      const boxW = tw + 14, boxH = 20;
+      const clampX = x => Math.max(8, Math.min(W - boxW - 8, x));
+      const clampY = y => Math.max(8, Math.min(H - boxH - 8, y));
+      const cands = [
+        [clampX(n.x - boxW / 2), clampY(n.y + r + 6)],
+        [clampX(n.x - boxW / 2), clampY(n.y - r - boxH - 6)],
+        [clampX(n.x + r + 8), clampY(n.y - boxH / 2)],
+        [clampX(n.x - r - boxW - 8), clampY(n.y - boxH / 2)],
+        [clampX(n.x - boxW / 2), clampY(n.y + r + 28)],
+        [clampX(n.x - boxW / 2), clampY(n.y - r - boxH - 28)],
+      ];
+      let chosen = cands[0];
+      for (const [cx, cy] of cands) {
+        const rect = [cx, cy, cx + boxW, cy + boxH];
+        if (!placedLabels.some(p => overlaps(rect, p))) { chosen = [cx, cy]; break; }
+      }
+      const [bx, by] = chosen;
+      placedLabels.push([bx, by, bx + boxW, by + boxH]);
+
+      ctx.fillStyle = n.i === active ? 'rgba(18,58,64,0.95)' : 'rgba(8,24,32,0.90)';
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(bx, by, boxW, boxH, 6);
+      else ctx.rect(bx, by, boxW, boxH);
+      ctx.fill();
+      ctx.strokeStyle = n.i === active ? '#6de3b5' : 'rgba(145,219,203,0.32)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = n.i === active ? '#a5f5d4' : '#edf8f3';
+      ctx.textAlign = 'center';
+      ctx.fillText(lbl, bx + boxW / 2, by + 14);
+      ctx.restore();
     }
   }
 
