@@ -962,6 +962,7 @@ for (const page of htmlFiles) {
   assert.ok(!pr.doc.getElementById('prac-kpi-strip').textContent.includes('[object Object]'), 'practical.html: #prac-kpi-strip must not render [object Object]');
   assert.ok(pr.doc.getElementById('prac-colab-import'), 'practical.html: missing #prac-colab-import');
   assert.ok(pr.doc.getElementById('share-link'), 'practical.html: missing #share-link');
+  pr.doc.getElementById('share-link').click();
   assert.ok(/<(?:path|circle|rect)\b/.test(pr.doc.getElementById('prac-curve-svg').innerHTML), 'practical.html: #prac-curve-svg empty on load');
   assert.ok(/<rect\b/.test(pr.doc.getElementById('prac-fold-svg').innerHTML), 'practical.html: #prac-fold-svg empty on load');
   pr.doc.getElementById('example').click();
