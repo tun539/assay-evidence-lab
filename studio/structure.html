@@ -9,6 +9,15 @@
 <link rel="stylesheet" href="studio-nav.css">
 <link rel="stylesheet" href="studio-prefs.css">
 <link rel="stylesheet" href="structure.css">
+<style>
+.af-stage-wrap.is-dragover { outline: 3px dashed var(--af-accent); outline-offset: -5px; background: #eaf4ee; }
+.af-privacy-note { font-size: 12px; font-weight: 600; color: #195643; padding: 4px 10px; border-radius: 999px; background: #edf5ef; border: 1px solid #c1d7c6; }
+.af-challenge { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--af-border); border-radius: 10px; background: var(--af-surface-soft); display: grid; gap: 10px; }
+.af-challenge-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.af-challenge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 10px; }
+.af-challenge-q { background: var(--af-surface); border: 1px solid var(--af-border); border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px; align-content: start; }
+.af-challenge-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -59,7 +68,8 @@
       <button id="toggle-cb" type="button" class="af-chip-btn" aria-pressed="false">Colorblind</button>
       <button id="toggle-hc" type="button" class="af-chip-btn" aria-pressed="false">High contrast</button>
       <button id="toggle-motion" type="button" class="af-chip-btn" aria-pressed="false">Reduced motion</button>
-      <label class="af-chip-btn" style="cursor:pointer" title="Load local AlphaFold .cif or .pdb coordinates">Load .CIF / .PDB <input id="load-pdb" type="file" accept=".pdb,.ent,.cif,.mmcif,.txt" hidden></label>
+      <label class="af-chip-btn" style="cursor:pointer" title="Load local AlphaFold .cif or .pdb coordinates — parsed 100% locally in your browser with zero server upload">Load .CIF / .PDB <input id="load-pdb" type="file" accept=".pdb,.ent,.cif,.mmcif" hidden></label>
+      <span class="af-privacy-note" title="Local files stay 100% in your browser — zero server upload">100% local · drop .PDB/.CIF on 3D</span>
       <button id="fetch-live" type="button" class="af-chip-btn" title="Optional online fetch of full-atom coordinates from RCSB PDB / AlphaFold DB">Fetch full-atom</button>
     </div>
   </section>
@@ -103,7 +113,7 @@
             </div>
           </details>
         </div>
-        <canvas id="view" width="760" height="540" tabindex="0" role="img" aria-label="Interactive 3D molecular model. Drag to orbit, scroll to zoom, Shift-drag to pan, click residue to inspect, or use arrow keys."></canvas>
+        <canvas id="view" width="760" height="540" tabindex="0" role="img" aria-label="Interactive 3D molecular model. Drag to orbit, scroll to zoom, Shift-drag to pan, drop a .pdb, .cif, or .mmcif file to load locally, click residue to inspect, or use arrow keys."></canvas>
         <div id="hover-tip" class="af-hover-tip" hidden></div>
       </div>
 
@@ -215,6 +225,14 @@
       </div>
     </div>
     <div id="entities-list" class="af-info-entities"></div>
+    <div id="struct-challenge" class="af-challenge" aria-label="Model-aware structural verification checkpoint">
+      <div class="af-challenge-head">
+        <strong>Structural Verification Checkpoint</strong>
+        <span id="struct-challenge-score" class="af-score-pill">Score: 0 / 2</span>
+      </div>
+      <div id="struct-challenge-questions" class="af-challenge-grid"></div>
+      <p id="struct-challenge-feedback" role="status" aria-live="polite" style="margin:0;font-size:13.5px;font-weight:600;color:var(--af-ink)">Select answers above to verify your structural reading.</p>
+    </div>
   </section>
 
   <!-- Audience-Tailored Guidance & Quantitative Exports -->

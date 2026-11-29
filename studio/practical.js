@@ -2,10 +2,110 @@
 const byId = id => document.getElementById(id);
 const value = id => byId(id).value.trim();
 let record;
+let pracAnswers = { q1: null, q2: null };
 function resetResult(){
   record = null;
+  pracAnswers = { q1: null, q2: null };
   byId('result').hidden = true;
   byId('feedback').textContent = '';
+  const ch = byId('prac-challenge');
+  if (ch) ch.replaceChildren();
+}
+function renderPracticalChallenge(fits, unitX, unitY){
+  let box = byId('prac-challenge');
+  if(!box){
+    box = document.createElement('div');
+    box.id = 'prac-challenge';
+    box.style.cssText = 'margin:14px 0;padding:12px 14px;border:1px solid #c4d2c7;border-radius:10px;background:#f5f7f2;display:grid;gap:10px';
+    const details = byId('rubric').closest('details');
+    if(details && details.parentNode) details.insertAdjacentElement('afterend', box);
+    else byId('result').appendChild(box);
+  }
+  const sharedRmse = fits.shared.pooled, sepRmse = fits.separate.pooled;
+  const sepBetter = sepRmse < sharedRmse;
+  const levels = fits.shared.folds.map(f => f.conc);
+  const minS = levels[0], maxS = levels[levels.length - 1];
+  const endRmse = Math.max(Math.sqrt(fits.separate.folds[0].mse), Math.sqrt(fits.separate.folds[levels.length - 1].mse));
+  const qs = [
+    {
+      key: 'q1',
+      prompt: 'Q1. Based on leave-one-concentration-out holdout RMSE (' + sharedRmse.toFixed(3) + ' vs ' + sepRmse.toFixed(3) + ' ' + unitY + '), which model predicts unseen concentrations better?',
+      options: [
+        { value: 'separate', label: 'Separate Vmax / curves (' + sepRmse.toFixed(3) + ' ' + unitY + ')' },
+        { value: 'shared', label: 'Shared Vmax & Km (' + sharedRmse.toFixed(3) + ' ' + unitY + ')' },
+      ],
+      answer: sepBetter ? 'separate' : 'shared',
+      explain: ok => ok
+        ? (sepBetter
+          ? 'Q1: Correct! Separate Vmax / curves lower pooled holdout RMSE (' + sepRmse.toFixed(3) + ' vs ' + sharedRmse.toFixed(3) + ' ' + unitY + '), showing preparation-dependent kinetics.'
+          : 'Q1: Correct! Shared curve (' + sharedRmse.toFixed(3) + ' ' + unitY + ') matches or beats separate curves (' + sepRmse.toFixed(3) + ' ' + unitY + '), favoring a single curve.')
+        : (sepBetter
+          ? 'Q1: Not quite — separate Vmax / curves achieved lower holdout RMSE (' + sepRmse.toFixed(3) + ' vs ' + sharedRmse.toFixed(3) + ' ' + unitY + ').'
+          : 'Q1: Not quite — the shared model (' + sharedRmse.toFixed(3) + ' ' + unitY + ') has RMSE <= separate (' + sepRmse.toFixed(3) + ' ' + unitY + ').'),
+    },
+    {
+      key: 'q2',
+      prompt: 'Q2. Does extrapolating beyond [' + minS + ', ' + maxS + '] ' + unitX + ' risk out-of-distribution (OOD) plateau or Km bias?',
+      options: [
+        { value: 'yes', label: 'Yes, extrapolation beyond [' + minS + ', ' + maxS + '] ' + unitX + ' risks OOD plateau bias' },
+        { value: 'no', label: 'No, Michaelis–Menten fits eliminate OOD plateau bias outside [' + minS + ', ' + maxS + '] ' + unitX },
+      ],
+      answer: 'yes',
+      explain: ok => ok
+        ? 'Q2: Correct! Outside [' + minS + ', ' + maxS + '] ' + unitX + ' is OOD (max endpoint fold RMSE = ' + endRmse.toFixed(3) + ' ' + unitY + '); Vmax plateau or substrate inhibition is unobserved beyond max [S].'
+        : 'Q2: Not quite — predicting outside [' + minS + ', ' + maxS + '] ' + unitX + ' is OOD extrapolation (max endpoint fold RMSE = ' + endRmse.toFixed(3) + ' ' + unitY + ') and risks plateau/inhibition bias.',
+    },
+  ];
+  const draw = () => {
+    box.replaceChildren();
+    const head = document.createElement('div');
+    head.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px';
+    const title = document.createElement('strong');
+    title.textContent = 'Practical Checkpoint · Self-Check';
+    const scoreEl = document.createElement('span');
+    scoreEl.id = 'prac-challenge-score';
+    scoreEl.style.fontWeight = '600';
+    head.append(title, scoreEl);
+    box.append(head);
+
+    let score = 0;
+    const notes = [];
+    for(const q of qs){
+      const card = document.createElement('div');
+      card.style.cssText = 'background:#ffffff;border:1px solid #d4dfd5;border-radius:8px;padding:10px';
+      const p = document.createElement('p');
+      p.style.cssText = 'margin:0 0 8px;font-weight:600';
+      p.textContent = q.prompt;
+      card.append(p);
+      const picked = pracAnswers[q.key];
+      if(picked !== null){
+        const ok = picked === q.answer;
+        if(ok) score++;
+        notes.push(q.explain(ok));
+      }
+      for(const opt of q.options){
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const active = picked === opt.value;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.textContent = opt.label;
+        btn.style.cssText = active
+          ? 'background:#20543f;color:#ffffff;border-color:#20543f;text-align:left'
+          : 'background:#ffffff;color:#173c34;border-color:#a5b9ac;text-align:left';
+        btn.onclick = () => { pracAnswers[q.key] = opt.value; draw(); };
+        card.append(btn);
+      }
+      box.append(card);
+    }
+    scoreEl.textContent = 'Score: ' + score + ' / 2';
+    const fb = document.createElement('p');
+    fb.id = 'prac-challenge-feedback';
+    fb.setAttribute('role', 'status');
+    fb.style.cssText = 'margin:0;font-weight:600';
+    fb.textContent = notes.length ? notes.join(' ') : 'Answer both questions to check your interpretation.';
+    box.append(fb);
+  };
+  draw();
 }
 function example(){
   resetResult();
@@ -62,6 +162,7 @@ byId('run').onclick=()=>{
     byId('info').textContent=rows.length+' observations · '+fits.shared.folds.length+' concentration folds. Smaller RMSE indicates closer predictions. Both columns use '+value('yu')+'.';
     byId('warn').textContent=Object.values(fits).some(f=>f.boundary)?'A fit reached the Km search boundary. Interpret its parameters as weakly constrained.':'Apparent Km is the concentration at half the fitted plateau. The assay alone cannot establish equilibrium binding affinity.';
     byId('rubric').textContent=value('track')==='ug'?'Give both model scores and their units. Explain why all repeats at a concentration were held out together. Identify the experimental unit.':'Average squared residuals within each held concentration, then take the square root of their equally weighted mean. Compare rankings. Discuss endpoint extrapolation, preparation effects and the independent data needed for validation.';
+    renderPracticalChallenge(fits, value('xu'), value('yu'));
     byId('result').hidden=false;
     byId('feedback').textContent='Fit complete. Review the fold errors and record your interpretation below.';
   }catch(error){byId('feedback').textContent=error.message}

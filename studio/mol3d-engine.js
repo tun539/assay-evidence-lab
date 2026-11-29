@@ -657,10 +657,10 @@ const Mol3D = (() => {
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, w, h);
 
-      const baseScale = (Math.min(w, h) * 0.345 / m.radius) * state.zoom;
+      const baseScale = (Math.min(w, h) * 0.37 / m.radius) * state.zoom;
       const camDist = m.radius * 4.4;
       const cx = w / 2 + state.panX;
-      const cy = (h >= 300 ? h * 0.53 : h / 2) + state.panY;
+      const cy = h / 2 + state.panY;
 
       function projectWorld(worldPos) {
         const rv = rotateVec(worldPos);
