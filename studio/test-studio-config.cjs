@@ -17,9 +17,10 @@ const studioRuntime = require('./studio-runtime.js');
 
 // 1. Default configuration loads cleanly
 assert.equal(defaultConfig.brandName, 'Assay Evidence Studio');
-assert.equal(defaultConfig.labs.length, 12);
-assert.equal(defaultConfig.labs.filter(l => l.savesToWorkspace).length, 11);
+assert.equal(defaultConfig.labs.length, 13);
+assert.equal(defaultConfig.labs.filter(l => l.savesToWorkspace).length, 12);
 assert.equal(defaultConfig.labs.find(l => l.id === 'language').savesToWorkspace, true);
+assert.equal(defaultConfig.labs.find(l => l.id === 'training').savesToWorkspace, true);
 assert.equal(studioRuntime.hasPreview(), false);
 assert.equal(studioRuntime.get().brandName, 'Assay Evidence Studio');
 
@@ -63,7 +64,7 @@ sandbox.globalThis = sandbox;
 vm.runInNewContext(code, sandbox);
 assert.equal(sandbox.STUDIO_CONFIG.brandName, 'Roundtrip Lab');
 assert.equal(sandbox.STUDIO_CONFIG.heroTitleAccent, 'Science Hub');
-assert.equal(sandbox.STUDIO_CONFIG.labs.length, 12);
+assert.equal(sandbox.STUDIO_CONFIG.labs.length, 13);
 
 // 5. GitHub edit URL helper
 assert.equal(

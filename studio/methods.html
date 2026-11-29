@@ -40,6 +40,7 @@ footer{padding:16px clamp(18px,4vw,44px) 32px;border-top:1px solid #d4dfd5}
 <p>Trace each result in Assay Evidence Studio to its input dataset, mathematical formulation, upstream code reference, and known scope limitations.</p>
 <nav class="toc" aria-label="Sections">
   <a href="#workspace">Evidence workspace</a>
+  <a href="#training">BioAI Training Foundry (12 runs)</a>
   <a href="#kinetics">Enzyme kinetics</a>
   <a href="#molecular">Molecular learning</a>
   <a href="#audit">Prediction audit</a>
@@ -55,9 +56,20 @@ footer{padding:16px clamp(18px,4vw,44px) 32px;border-top:1px solid #d4dfd5}
 
 <section id="workspace">
   <h2>Evidence workspace</h2>
-  <p>The portable Evidence Workspace stores structured records from all 11 quantitative labs under schema <code>assay-evidence/1</code> in browser <code>localStorage</code>. Each record carries an evidence kind (<code>measured</code> or <code>simulated</code>), dataset name, method, metric, finite numeric value, unit, provenance URL, timestamp, optional self-check rubric scores (<code>selfCheckScore</code> / <code>selfCheckTotal</code>), and a JSON details object.</p>
+  <p>The portable Evidence Workspace stores structured records from all 12 quantitative labs under schema <code>assay-evidence/1</code> in browser <code>localStorage</code>. Each record carries an evidence kind (<code>measured</code> or <code>simulated</code>), dataset name, method, metric, finite numeric value, unit, provenance URL, timestamp, optional self-check rubric scores (<code>selfCheckScore</code> / <code>selfCheckTotal</code>), and a JSON details object.</p>
   <p>Direct metric subtraction is enabled only when two records share the same evidence type, dataset, metric, unit, and <code>comparisonKey</code>. Records export with FIPS 180-4 <strong>SHA-256 tamper verification</strong> (canonical sorted JSON signatures), CSV tables, Print/PDF views, and Markdown audit reports including aggregated self-check rubric summaries.</p>
   <p><a href="workspace.html">Open the Evidence Workspace</a></p>
+</section>
+
+<section id="training">
+  <h2>BioAI Training &amp; RL Foundry (12 ML/DL/RL runs across 3 notebooks)</h2>
+  <p>To bridge educational browser exploration with heavy trainable pipelines, the Foundry tracks <strong>12 specialized training runs</strong> across three dedicated <code>nbformat-4</code> Jupyter notebooks validated cleanly for Python syntax in CI and runnable end-to-end on Google Colab GPU runtimes:</p>
+  <ul>
+    <li><strong>Deep Learning Suite</strong> (<a href="https://colab.research.google.com/github/tun539/assay-evidence-lab/blob/main/ml/DeepLearning_BioStructures_Physics_Suite.ipynb">Colab</a> · <a href="https://github.com/tun539/assay-evidence-lab/blob/main/ml/DeepLearning_BioStructures_Physics_Suite.ipynb">notebook</a>): <code>DL-1 FoldingEGNN</code> (Radial-Bessel GNN on 10 AlphaFold DB v6 structures), <code>DL-2 CodonFoldTransformer</code> (Dilated Conv1D + 6-Head Transformer on KEGG CDS), <code>DL-3 HNN_MullerMorseNet</code> (<em>C</em><sup>∞</sup> Softplus Hamiltonian Force Field over 1,000 Verlet steps), and <code>DL-4 TomoLPD + SPT-TCN</code> (4-stage Unrolled Radon reconstructor + anomalous diffusion 1D-TCN).</li>
+    <li><strong>Reinforcement Learning Suite</strong> (<a href="https://colab.research.google.com/github/tun539/assay-evidence-lab/blob/main/ml/ReinforcementLearning_ActiveBioAI_Suite.ipynb">Colab</a> · <a href="https://github.com/tun539/assay-evidence-lab/blob/main/ml/ReinforcementLearning_ActiveBioAI_Suite.ipynb">notebook</a>): <code>RL-1 AdaptiveCryoTilt</code> (Dueling Double DQN + PER for electron-dose tilts), <code>RL-2 DynaBioKinetics</code> (5-head world ensemble + epistemic UCB dose planner), <code>RL-3 SAC_CrypticPocket</code> (Continuous Soft Actor-Critic enhanced MD barrier crossing), and <code>RL-4 ShieldedGrammarA2C</code> (symbolically guarded bilingual EN/ES Actor-Critic).</li>
+    <li><strong>Classical &amp; Calibrated ML Suite</strong> (<a href="https://colab.research.google.com/github/tun539/assay-evidence-lab/blob/main/ml/ClassicalML_Calibration_Omics_Suite.ipynb">Colab</a> · <a href="https://github.com/tun539/assay-evidence-lab/blob/main/ml/ClassicalML_Calibration_Omics_Suite.ipynb">notebook</a>): <code>ML-1 WDBC Stacking + Platt Calibration</code> (569 specimens, nested OOF AUROC 0.9958 / Brier 0.0199), <code>ML-2 Golub 7,129-Probe ElasticNet Stability Selection</code>, <code>ML-3 Cellpose Mask-Failure HistGB</code>, and <code>ML-4 Kinetics Laplace-Evidence Selector</code> on Treloar Puromycin (exporting directly to <a href="practical.html">practical.html</a> and <a href="research.html">research.html</a>).</li>
+  </ul>
+  <p><a href="training.html">Open BioAI Training &amp; RL Foundry</a></p>
 </section>
 
 <section id="kinetics">

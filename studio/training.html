@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Interactive BioAI Training & RL Foundry for Assay Evidence Studio: compare 12 heavyweight Deep Learning, Reinforcement Learning, and Classical ML training pipelines with training trajectories, ablations, self-checks, and direct Colab/Studio JSON bridges.">
+<title>BioAI Training &amp; RL Foundry · Assay Evidence Studio</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="research.css">
+<link rel="stylesheet" href="studio-nav.css">
+<style>
+:root {
+  --studio-max-width: 1320px;
+  --kw-bg: #f5f7f3;
+  --kw-surface: #ffffff;
+  --kw-surface-soft: #f2f6f3;
+  --kw-border: #d0ddd3;
+  --kw-border-strong: #94afa0;
+  --kw-ink: #13312a;
+  --kw-muted: #496359;
+  --kw-accent: #17493d;
+  --kw-accent-hover: #216453;
+  --kw-dl: #0b7a5c;
+  --kw-rl: #7c3aed;
+  --kw-ml: #b85627;
+}
+body.cb-mode {
+  --kw-dl: #0072b2;
+  --kw-rl: #cc79a7;
+  --kw-ml: #d55e00;
+  --kw-accent: #005a8d;
+  --kw-accent-hover: #0072b2;
+}
+body {
+  background: var(--kw-bg);
+  color: var(--kw-ink);
+  font: 15px/1.55 "Inter", system-ui, -apple-system, Arial, sans-serif;
+}
+main.kw-main {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 14px clamp(14px, 3vw, 36px) 56px;
+}
+[hidden] { display: none !important; }
+#save-status:empty { display: none; }
+.kw-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px 20px;
+  margin: 4px 0 12px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.kw-title-wrap { min-width: 0; flex: 1 1 360px; }
+.kw-eyebrow {
+  margin: 0 0 3px;
+  font: 700 11.5px/1.3 "Inter", monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #266650;
+}
+.kw-title-wrap h1 {
+  margin: 0 0 5px;
+  font: normal clamp(26px, 3.4vw, 40px)/1.08 Georgia, serif;
+  letter-spacing: -0.02em;
+  max-width: 860px;
+}
+.kw-subtitle {
+  margin: 0;
+  color: var(--kw-muted);
+  font-size: 14.5px;
+  max-width: 820px;
+}
+.kw-top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.kw-btn, .kw-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--kw-border-strong);
+  background: var(--kw-surface);
+  color: var(--kw-ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.kw-btn:hover, .kw-chip:hover { background: #eaf3ec; border-color: var(--kw-accent); }
+.kw-btn.primary {
+  background: var(--kw-accent);
+  color: #fff;
+  border-color: var(--kw-accent);
+}
+.kw-btn.primary:hover { background: var(--kw-accent-hover); }
+.kw-chip[aria-pressed="true"] {
+  background: var(--kw-accent);
+  color: #fff;
+  border-color: var(--kw-accent);
+}
+.tr-status {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #e5f3eb;
+  border: 1px solid #96c5af;
+  color: #124834;
+  font-size: 13.5px;
+  font-weight: 650;
+}
+.tr-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 14px;
+  background: var(--kw-surface);
+  border: 1px solid var(--kw-border);
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+.tr-filter-group, .tr-segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.tr-segmented button {
+  padding: 5px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--kw-border-strong);
+  background: var(--kw-surface-soft);
+  color: var(--kw-ink);
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.tr-segmented button[aria-pressed="true"] {
+  background: var(--kw-accent);
+  color: #fff;
+  border-color: var(--kw-accent);
+}
+.tr-select-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: flex-end;
+  padding: 12px 14px;
+  background: var(--kw-surface);
+  border: 1px solid var(--kw-border);
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+.tr-field { display: grid; gap: 4px; flex: 1 1 280px; min-width: 0; }
+.tr-field label { font-size: 12px; font-weight: 700; color: var(--kw-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.tr-field select {
+  width: 100%;
+  max-width: 100%;
+  min-height: 38px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--kw-border-strong);
+  background: #fff;
+  color: var(--kw-ink);
+  font: 600 13.5px/1.3 "Inter", system-ui, sans-serif;
+}
+.tr-slider-wrap { display: grid; gap: 4px; flex: 0 1 260px; min-width: 0; }
+.tr-slider-wrap label { font-size: 12px; font-weight: 700; color: var(--kw-muted); display: flex; justify-content: space-between; }
+.tr-slider-wrap input[type="range"] { width: 100%; accent-color: var(--kw-accent); }
+.tr-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.kw-kpi {
+  background: var(--kw-surface);
+  border: 1px solid var(--kw-border);
+  border-radius: 11px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+.kw-kpi-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--kw-muted);
+  margin-bottom: 4px;
+}
+.kw-kpi-val {
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--kw-ink);
+  overflow-wrap: anywhere;
+}
+.kw-kpi-sub {
+  font-size: 12px;
+  color: var(--kw-muted);
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+.tr-stage-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.kw-section-card {
+  background: var(--kw-surface);
+  border: 1px solid var(--kw-border);
+  border-radius: 13px;
+  padding: 14px 16px;
+  min-width: 0;
+}
+.kw-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+.kw-section-head h2 {
+  margin: 0;
+  font: normal 20px/1.15 Georgia, serif;
+}
+.kw-section-head p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--kw-muted);
+}
+.tr-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tr-tab {
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--kw-border-strong);
+  background: var(--kw-surface-soft);
+  color: var(--kw-ink);
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.tr-tab[aria-pressed="true"] {
+  background: var(--kw-accent);
+  color: #fff;
+  border-color: var(--kw-accent);
+}
+.tr-svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  background: #fbfdfb;
+  border: 1px solid #dbe6dd;
+  border-radius: 10px;
+}
+.tr-spec-list {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+.tr-spec-item {
+  background: var(--kw-surface-soft);
+  border: 1px solid #d8e4db;
+  border-radius: 9px;
+  padding: 8px 10px;
+}
+.tr-spec-item dt {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--kw-muted);
+}
+.tr-spec-item dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--kw-ink);
+  overflow-wrap: anywhere;
+}
+.tr-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.tr-badge.dl { background: #dcf3eb; color: #0a5841; }
+.tr-badge.rl { background: #ede9fe; color: #5b21b6; }
+.tr-badge.ml { background: #fbeae2; color: #8c3d19; }
+.tr-badge.prov-real { background: #dff4e7; color: #124c34; border: 1px solid #96cbab; }
+.tr-badge.prov-colab { background: #edf3f9; color: #294c6e; border: 1px solid #b6cde2; }
+.tr-aud-note {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #eff6f2;
+  border-left: 3px solid var(--kw-accent);
+  font-size: 13.5px;
+}
+.tr-prov-note {
+  margin: 8px 0 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f8faf9;
+  border: 1px dashed var(--kw-border-strong);
+  font-size: 12.5px;
+  color: var(--kw-muted);
+}
+.tr-bridge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.table-wrap { overflow-x: auto; max-width: 100%; }
+.kw-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.kw-table th, .kw-table td {
+  padding: 9px 10px;
+  text-align: left;
+  border-bottom: 1px solid #dde7df;
+}
+.kw-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--kw-muted);
+  white-space: nowrap;
+}
+.kw-table tbody tr {
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.kw-table tbody tr:hover { background: #f2f7f3; }
+.kw-table tbody tr.tr-active { background: #e3f1e8; font-weight: 600; }
+.tr-challenge-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.tr-q-card {
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: var(--kw-surface-soft);
+  border: 1px solid #d5e2d8;
+}
+.tr-q-card p { margin: 0 0 8px; font-weight: 650; font-size: 13.5px; }
+.tr-q-opts { display: grid; gap: 6px; }
+.tr-q-opts button {
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--kw-border-strong);
+  background: #fff;
+  color: var(--kw-ink);
+  font: 550 13px/1.35 "Inter", system-ui, sans-serif;
+  cursor: pointer;
+}
+.tr-q-opts button[aria-pressed="true"].is-right { background: #dff4e7; border-color: #15803d; color: #114225; }
+.tr-q-opts button[aria-pressed="true"].is-wrong { background: #feeceb; border-color: #b91c1c; color: #7f1d1d; }
+.tr-score-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: #e5f1ea;
+  color: var(--kw-accent);
+  border: 1px solid #9dc3b0;
+}
+@media (max-width: 1080px) {
+  .tr-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .tr-stage-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .tr-challenge-grid { grid-template-columns: minmax(0, 1fr); }
+  .tr-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+<script defer src="ai-training-data.js"></script>
+<script defer src="research-data.js"></script>
+<script defer src="language-model.js"></script>
+<script defer src="evidence-records.js"></script>
+<script defer src="training.js"></script>
+<script defer src="studio-nav.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="studio-header" data-page="training.html" data-methods="training" data-related-href="workspace.html" data-related-label="Evidence workspace →">
+  <a class="studio-brand" href="index.html"><span class="studio-brand-mark" aria-hidden="true">∿</span><span>Assay Evidence Studio</span></a>
+</header>
+
+<main class="kw-main" id="main">
+  <section class="kw-topbar" aria-label="BioAI Training and RL Foundry overview">
+    <div class="kw-title-wrap">
+      <p class="kw-eyebrow">PyTorch Deep Learning · Reinforcement Learning · Calibrated ML</p>
+      <h1 id="training-heading">BioAI Training &amp; RL Foundry</h1>
+      <p class="kw-subtitle">Inspect all 12 substantial ML, DL, and RL training runs across structures, coding DNA, conservative force fields, Cryo-ET tilt control, assay active learning, and clinical calibration—with reproducible Jupyter notebooks and direct Studio JSON bridges.</p>
+    </div>
+    <div class="kw-top-actions">
+      <button class="kw-chip" id="tr-cb" type="button" aria-pressed="false">Okabe–Ito</button>
+      <button class="kw-btn" id="share-link" type="button">Share Link</button>
+      <button class="kw-btn" id="export-md" type="button">Export Audit (.md)</button>
+      <button class="kw-btn" id="tr-export-json" type="button">Download Colab JSON</button>
+      <button class="kw-btn primary" id="save-evidence" type="button">Save to workspace</button>
+      <a class="kw-btn" href="workspace.html">Open workspace →</a>
+    </div>
+  </section>
+
+  <p id="save-status" class="tr-status" role="status"></p>
+
+  <section class="tr-toolbar" aria-label="Category filter and explanation depth">
+    <div class="tr-filter-group" id="tr-cat-filters" role="group" aria-label="Filter training pipelines by family">
+      <button type="button" class="kw-chip" data-cat="ALL" aria-pressed="true">All 12 Trains</button>
+      <button type="button" class="kw-chip" data-cat="DL" aria-pressed="false">Deep Learning (4)</button>
+      <button type="button" class="kw-chip" data-cat="RL" aria-pressed="false">Reinforcement Learning (4)</button>
+      <button type="button" class="kw-chip" data-cat="ML" aria-pressed="false">Classical ML (4)</button>
+    </div>
+    <div class="tr-segmented" role="group" aria-label="Explanation audience level">
+      <button type="button" data-audience="explorer" aria-pressed="false">Explorer</button>
+      <button type="button" data-audience="student" aria-pressed="true">Student</button>
+      <button type="button" data-audience="researcher" aria-pressed="false">Researcher</button>
+    </div>
+  </section>
+
+  <section class="tr-select-row" aria-label="Active training selector and checkpoint scrubber">
+    <div class="tr-field">
+      <label for="tr-select">Active training pipeline</label>
+      <select id="tr-select"></select>
+    </div>
+    <div class="tr-slider-wrap">
+      <label for="tr-checkpoint"><span>Inspect trajectory step</span><strong id="tr-checkpoint-label">Final checkpoint</strong></label>
+      <input id="tr-checkpoint" type="range" min="0" max="4" step="1" value="4">
+    </div>
+  </section>
+
+  <section class="tr-kpi-grid" id="tr-kpi-strip" aria-label="Training benchmark KPIs"></section>
+
+  <section class="tr-stage-grid" aria-label="Training curve and architecture specifications">
+    <article class="kw-section-card">
+      <div class="kw-section-head">
+        <div>
+          <h2 id="tr-chart-title">Training &amp; Evaluation Dynamics</h2>
+          <p id="tr-chart-sub">Compare train vs held-out generalization against canonical baseline performance.</p>
+        </div>
+        <div class="tr-tabs" role="group" aria-label="Plot mode">
+          <button type="button" class="tr-tab" data-plot="curve" aria-pressed="true">Trajectory</button>
+          <button type="button" class="tr-tab" data-plot="ablation" aria-pressed="false">Baseline Ablation</button>
+        </div>
+      </div>
+      <svg id="tr-curve-svg" class="tr-svg" viewBox="0 0 600 320" role="img" aria-label="Training performance trajectory and ablation plot"></svg>
+      <p id="tr-checkpoint-readout" style="margin:8px 0 0;font-size:13px;font-weight:600;color:var(--kw-muted)"></p>
+    </article>
+
+    <article class="kw-section-card" id="tr-arch-card">
+      <div class="kw-section-head">
+        <h2 id="tr-arch-name">Architecture &amp; Notebook Bridge</h2>
+        <span id="tr-prov-badge" class="tr-badge prov-real">Repo Empirical</span>
+      </div>
+      <p id="tr-train-subtitle" style="margin:0 0 8px;font-size:13.5px;color:var(--kw-muted)"></p>
+      <div class="tr-aud-note" id="tr-audience-note"></div>
+      <dl class="tr-spec-list" id="tr-spec-list"></dl>
+      <div class="tr-prov-note" id="tr-prov-note"></div>
+      <div class="tr-bridge-actions">
+        <a class="kw-btn primary" id="tr-colab-link" href="https://colab.research.google.com/github/tun539/assay-evidence-lab/blob/main/ml/DeepLearning_BioStructures_Physics_Suite.ipynb" target="_blank" rel="noopener noreferrer">Open Notebook in Colab ↗</a>
+        <a class="kw-btn" id="tr-target-link" href="structure.html">Open Target Lab →</a>
+      </div>
+    </article>
+  </section>
+
+  <section class="kw-section-card" style="margin-bottom:14px" aria-labelledby="tr-leaderboard-title">
+    <div class="kw-section-head">
+      <div>
+        <h2 id="tr-leaderboard-title">All 12 BioAI Training Runs &amp; Baselines</h2>
+        <p>Click any row to inspect its trajectory, safety guardrails, self-check checkpoint, and Colab artifact export.</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="kw-table">
+        <thead>
+          <tr>
+            <th scope="col">ID</th>
+            <th scope="col">Pipeline</th>
+            <th scope="col">Family</th>
+            <th scope="col">Target Lab</th>
+            <th scope="col">Primary Metric</th>
+            <th scope="col">Baseline</th>
+            <th scope="col">Provenance</th>
+          </tr>
+        </thead>
+        <tbody id="tr-table-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="kw-section-card" id="tr-challenge" aria-labelledby="tr-challenge-title">
+    <div class="kw-section-head">
+      <div>
+        <h2 id="tr-challenge-title">Model &amp; Leakage Defense Checkpoint</h2>
+        <p>Verify architectural choices and anti-leakage safeguards; score saves into your Evidence Workspace packet.</p>
+      </div>
+      <span id="tr-challenge-score" class="tr-score-pill">Score: 0 / 2</span>
+    </div>
+    <div class="tr-challenge-grid" id="tr-challenge-questions"></div>
+    <p id="tr-challenge-feedback" role="status" aria-live="polite" style="margin:0;font-size:13.5px;font-weight:600;color:var(--kw-ink)">Select answers above to test your understanding of the active training run.</p>
+  </section>
+</main>
+</body>
+</html>
