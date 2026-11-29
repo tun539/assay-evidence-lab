@@ -16,6 +16,7 @@
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const http = require('node:http');
+const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
 
@@ -62,7 +63,6 @@ async function run() {
   let baseUrl = parseArg('--base-url');
   let server = null;
   if (!baseUrl) {
-    const httpPort = 18951;
     server = http.createServer((req, res) => {
       const rel = decodeURIComponent((req.url || '/').split('?')[0].replace(/^\/+/, '') || 'index.html');
       const full = path.resolve(STUDIO_DIR, rel);
@@ -73,14 +73,22 @@ async function run() {
       res.writeHead(200, { 'Content-Type': MIME[path.extname(full)] || 'application/octet-stream' });
       fs.createReadStream(full).pipe(res);
     });
-    await new Promise(resolve => server.listen(httpPort, '127.0.0.1', resolve));
-    baseUrl = `http://127.0.0.1:${httpPort}/`;
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    baseUrl = `http://127.0.0.1:${server.address().port}/`;
   } else if (!baseUrl.endsWith('/')) {
     baseUrl += '/';
   }
 
-  const cdpPort = 9361;
+  const cdpPort = await new Promise((resolve, reject) => {
+    const probe = net.createServer();
+    probe.once('error', reject);
+    probe.listen(0, '127.0.0.1', () => {
+      const p = probe.address().port;
+      probe.close(() => resolve(p));
+    });
+  });
   const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aes-chrome-qa-'));
+  let stderrBuf = '';
   const proc = spawn(browser, [
     '--headless=new',
     `--remote-debugging-port=${cdpPort}`,
@@ -94,19 +102,25 @@ async function run() {
     '--use-angle=swiftshader',
     ...(process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
     'about:blank',
-  ], { stdio: 'ignore' });
+  ], { stdio: ['ignore', 'ignore', 'pipe'] });
+  proc.stderr?.on('data', chunk => {
+    if (stderrBuf.length < 4000) stderrBuf += String(chunk);
+  });
 
   try {
     let wsUrl = null;
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 100; i++) {
+      if (proc.exitCode !== null) {
+        throw new Error(`Chrome exited early (${proc.exitCode}): ${stderrBuf.trim()}`);
+      }
       try {
         const list = await (await fetch(`http://127.0.0.1:${cdpPort}/json/list`)).json();
         wsUrl = list.find(t => t.type === 'page')?.webSocketDebuggerUrl;
         if (wsUrl) break;
       } catch {}
-      await sleep(200);
+      await sleep(250);
     }
-    if (!wsUrl) throw new Error('Chrome DevTools WebSocket failed to connect');
+    if (!wsUrl) throw new Error(`Chrome DevTools WebSocket failed to connect: ${stderrBuf.trim()}`);
 
     const ws = new WebSocket(wsUrl);
     await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
