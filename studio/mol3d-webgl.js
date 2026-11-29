@@ -69,13 +69,12 @@ const Mol3DWebGL = (() => {
 
       float ndotl1 = max(0.0, dot(N, L1));
       float ndotl2 = max(0.0, dot(N, L2));
-      float wrap1 = max(0.0, (dot(N, L1) + 0.35) / 1.35);
       float spec = pow(max(0.0, dot(N, H1)), uSpecPow);
       float rim = pow(1.0 - max(0.0, dot(N, V)), 2.2);
 
-      float silhouette = mix(1.0, mix(0.76, 1.0, smoothstep(0.02, 0.28, max(0.0, N.z))), uOutline);
-      float light = (0.38 + 0.54 * wrap1 + 0.14 * ndotl1 + 0.16 * ndotl2 + 0.12 * rim) * mix(0.82, 1.0, vAo);
-      vec3 lit = min(vec3(1.0), vCol * light + vec3(0.30 * spec)) * silhouette;
+      float silhouette = mix(1.0, smoothstep(0.02, 0.38, abs(N.z)) * 0.24 + 0.76, uOutline);
+      float light = (0.36 + 0.56 * ndotl1 + 0.16 * ndotl2 + 0.12 * rim) * vAo;
+      vec3 lit = min(vec3(1.0), vCol * light + vec3(0.32 * spec)) * silhouette;
 
       float fog = clamp((uRadius - vDepth) / (2.9 * max(8.0, uRadius)) * 0.24, 0.0, 0.28);
       vec3 finalRgb = mix(lit, uBg, fog);
@@ -456,23 +455,12 @@ const Mol3DWebGL = (() => {
           const segLen = segEnd - segStart;
 
           if (segLen >= 2) {
-            // Smooth Cα zig-zag on β-strands & helices for AlphaFold/Mol* studio-grade ribbon flow
-            const smoothPts = pts.map((p, idx) => {
-              if (rep !== 'cartoon' || idx <= segStart || idx >= segEnd - 1) return p;
-              const ss = meta[idx].ss;
-              if (ss === 'E') {
-                const pa = pts[idx - 1], pb = pts[idx + 1];
-                return [pa[0] * 0.24 + p[0] * 0.52 + pb[0] * 0.24, pa[1] * 0.24 + p[1] * 0.52 + pb[1] * 0.24, pa[2] * 0.24 + p[2] * 0.52 + pb[2] * 0.24];
-              }
-              return p;
-            });
-
             const spline = [];
             for (let i = segStart; i < segEnd - 1; i++) {
-              const p0 = smoothPts[Math.max(segStart, i - 1)];
-              const p1 = smoothPts[i];
-              const p2 = smoothPts[i + 1];
-              const p3 = smoothPts[Math.min(segEnd - 1, i + 2)];
+              const p0 = pts[Math.max(segStart, i - 1)];
+              const p1 = pts[i];
+              const p2 = pts[i + 1];
+              const p3 = pts[Math.min(segEnd - 1, i + 2)];
               const r1 = meta[i], r2 = meta[i + 1];
               const isLastSheet = r1.ss === 'E' && (i + 1 === segEnd - 1 || meta[i + 1].ss !== 'E');
               for (let s = 0; s < sub; s++) {
@@ -482,39 +470,21 @@ const Mol3DWebGL = (() => {
                 spline.push({ pos, owner, ss: r1.ss, isArrow: isLastSheet, arrowT: t });
               }
             }
-            spline.push({ pos: smoothPts[segEnd - 1], owner: meta[segEnd - 1], ss: meta[segEnd - 1].ss, isArrow: false, arrowT: 1 });
+            spline.push({ pos: pts[segEnd - 1], owner: meta[segEnd - 1], ss: meta[segEnd - 1].ss, isArrow: false, arrowT: 1 });
 
-            // Parallel-transport (Bishop) framing with gentle curvature bias for α-helices (zero ribbon flips!)
-            let prevTang = vNorm(vSub(spline[Math.min(spline.length - 1, 1)].pos, spline[0].pos));
-            let prevBinorm = vNorm(vCross(prevTang, Math.abs(prevTang[1]) < 0.85 ? [0, 1, 0] : [1, 0, 0]));
+            let prevBinorm = [0, 1, 0];
             const frames = spline.map((node, idx) => {
               const prev = spline[Math.max(0, idx - 1)].pos;
               const next = spline[Math.min(spline.length - 1, idx + 1)].pos;
               const tang = vNorm(vSub(next, prev));
-              const rotAxis = vCross(prevTang, tang);
-              const axisLen = vLen(rotAxis);
-              let binorm = prevBinorm;
-              if (axisLen > 1e-4) {
-                const ax = vScale(rotAxis, 1 / axisLen);
-                const dotT = Math.max(-1, Math.min(1, vDot(prevTang, tang)));
-                const ang = Math.acos(dotT);
-                const c = Math.cos(ang), s = Math.sin(ang);
-                const ux = vCross(ax, binorm);
-                const da = vDot(ax, binorm);
-                binorm = vAdd(vScale(binorm, c), vAdd(vScale(ux, s), vScale(ax, da * (1 - c))));
-              }
-              if (node.ss === 'H' && idx > 0 && idx < spline.length - 1) {
-                const acc = vSub(vAdd(prev, next), vScale(node.pos, 2));
-                let targetB = vLen(acc) > 1e-4 ? vNorm(acc) : binorm;
-                targetB = vSub(targetB, vScale(tang, vDot(targetB, tang)));
-                if (vLen(targetB) > 1e-4) {
-                  targetB = vNorm(targetB);
-                  if (vDot(targetB, binorm) < 0) targetB = vScale(targetB, -1);
-                  binorm = vNorm(vAdd(vScale(targetB, 0.24), vScale(binorm, 0.76)));
-                }
-              }
-              binorm = vNorm(vSub(binorm, vScale(tang, vDot(binorm, tang))));
-              prevTang = tang;
+              const acc = (idx > 0 && idx < spline.length - 1)
+                ? vSub(vAdd(prev, next), vScale(node.pos, 2))
+                : prevBinorm;
+              let binorm = vLen(acc) > 1e-4 ? vNorm(acc) : prevBinorm;
+              binorm = vSub(binorm, vScale(tang, vDot(binorm, tang)));
+              binorm = vLen(binorm) > 1e-4 ? vNorm(binorm) : vNorm(vCross(tang, [0, 0, 1]));
+              if (vDot(binorm, prevBinorm) < 0) binorm = vScale(binorm, -1);
+              binorm = vNorm(vAdd(vScale(binorm, 0.36), vScale(prevBinorm, 0.64)));
               prevBinorm = binorm;
               const normal = vNorm(vCross(tang, binorm));
               return { ...node, tang, binorm, normal, innerDark: node.ss === 'H' };
@@ -530,23 +500,20 @@ const Mol3DWebGL = (() => {
                 rEnd++;
               }
               const slice = frames.slice(Math.max(0, rStart - 1), Math.min(frames.length, rEnd + 1));
-              const slLen = slice.length;
               mb.pushExtrudedSection(
                 slice,
-                (fr, fi) => {
-                  if (rep === 'tube') return { hw: 0.54, ht: 0.54, square: false };
+                fr => {
+                  if (rep === 'tube') return { hw: 0.56, ht: 0.56, square: false };
                   if (isNuc) return { hw: 0.72, ht: 0.34, square: true };
-                  const edgeEase = isRib0 && slLen > 4 ? Math.min(1, Math.min(fi, slLen - 1 - fi) / 2.2) : 1;
-                  const taper = 0.35 + 0.65 * Math.sin(edgeEase * Math.PI * 0.5);
-                  if (fr.ss === 'H') return { hw: 1.18 * taper, ht: 0.25, square: false };
+                  if (fr.ss === 'H') return { hw: 1.24, ht: 0.24, square: false };
                   if (fr.ss === 'E') {
                     if (fr.isArrow) {
-                      const hw = fr.arrowT < 0.25 ? 1.82 : 1.82 * Math.max(0.10, 1 - (fr.arrowT - 0.25) / 0.75);
+                      const hw = fr.arrowT < 0.25 ? 1.85 : 1.85 * Math.max(0.08, 1 - (fr.arrowT - 0.25) / 0.75);
                       return { hw, ht: 0.28, square: true };
                     }
-                    return { hw: 1.24 * taper, ht: 0.26, square: true };
+                    return { hw: 1.28, ht: 0.26, square: true };
                   }
-                  return { hw: 0.33, ht: 0.33, square: false };
+                  return { hw: 0.34, ht: 0.34, square: false };
                 },
                 fr => colorFor(fr.owner),
                 fr => aoValues[fr.owner.index]
@@ -738,14 +705,13 @@ const Mol3DWebGL = (() => {
 
     const isDark = state.theme === 'dark';
     const bg = isDark ? [13 / 255, 25 / 255, 31 / 255] : [249 / 255, 251 / 255, 250 / 255];
-    const baseScale = (Math.min(w, h) * 0.345 / model.radius) * state.zoom;
+    const baseScale = (Math.min(w, h) * 0.37 / model.radius) * state.zoom;
     const camDist = model.radius * 4.4;
-    const yCenter = h >= 300 ? h * 0.53 : h * 0.5;
 
     gl.uniformMatrix4fv(locs.uRot, false, rotationMatrix4(state.yaw, state.pitch, state.roll));
     gl.uniform1f(locs.uScale, baseScale);
     gl.uniform1f(locs.uCamDist, camDist);
-    gl.uniform2f(locs.uOffset, w * 0.5 + (state.panX || 0), yCenter + (state.panY || 0));
+    gl.uniform2f(locs.uOffset, w * 0.5 + (state.panX || 0), h * 0.5 + (state.panY || 0));
     gl.uniform2f(locs.uViewport, w, h);
     gl.uniform1f(locs.uRadius, model.radius);
     gl.uniform3fv(locs.uBg, bg);
