@@ -143,13 +143,13 @@
   }
 
   function paeGreenRGB(errAngstrom, maxVal = 30) {
-    const t = Math.max(0, Math.min(1, errAngstrom / maxVal));
-    if (t < 0.35) {
-      const f = t / 0.35;
-      return [Math.round(0 + 42 * f), Math.round(77 + 72 * f), Math.round(40 + 50 * f)];
+    const t = Math.pow(Math.max(0, Math.min(1, errAngstrom / maxVal)), 0.72);
+    if (t < 0.38) {
+      const f = t / 0.38;
+      return [Math.round(0 + 46 * f), Math.round(77 + 78 * f), Math.round(40 + 54 * f)];
     }
-    const f = (t - 0.35) / 0.65;
-    return [Math.round(42 + 213 * f), Math.round(149 + 106 * f), Math.round(90 + 165 * f)];
+    const f = (t - 0.38) / 0.62;
+    return [Math.round(46 + 209 * f), Math.round(155 + 100 * f), Math.round(94 + 161 * f)];
   }
 
   function getPaeValue(i, j) {
@@ -699,8 +699,10 @@
       sel.replaceChildren();
       model.residues.forEach((r, idx) => sel.add(new Option(resLabel(r), String(idx))));
     }
-    const initA = Number.isInteger(initialRes) && initialRes >= 0 && initialRes < model.residues.length ? initialRes : 0;
-    const initB = Math.min(model.residues.length - 1, initA === 0 ? Math.min(16, model.residues.length - 1) : Math.max(0, initA - 12));
+    const defaultA = model.id === 'P00359' && model.residues.length > 177 ? 149 : (model.residues.length > 48 ? Math.min(24, Math.floor(model.residues.length * 0.08)) : 0);
+    const initA = Number.isInteger(initialRes) && initialRes >= 0 && initialRes < model.residues.length ? initialRes : defaultA;
+    const defaultB = model.id === 'P00359' && model.residues.length > 177 ? 176 : Math.min(model.residues.length - 1, initA + 16);
+    const initB = Number.isInteger(initialRes) ? Math.min(model.residues.length - 1, Math.max(0, initA + (initA > 16 ? -12 : 16))) : defaultB;
     el('a').value = String(initA);
     el('b').value = String(initB);
 
@@ -708,6 +710,14 @@
     el('matrix-title').textContent = matrixMode === 'pae'
       ? (isRealPae ? 'Expected Position Error (PAE)' : 'Pairwise Distance Matrix (0–30 Å)')
       : (matrixMode === 'contact' ? 'Cα / Backbone Contact Map' : (matrixMode === 'table' ? 'Entity Confidence Summary' : (model.hasPlddt ? 'Per-Residue pLDDT Profile' : 'Residue Contact Degree')));
+    const hoverEl = el('matrix-hover');
+    if (hoverEl) {
+      hoverEl.textContent = matrixMode === 'contact'
+        ? 'Cα Contact Map · Hover to highlight 3D · Click to measure'
+        : (isRealPae
+          ? 'Expected Position Error (Ångströms) · Hover to highlight 3D · Click to measure'
+          : 'Pairwise Cα Distance (0–30 Å) · Hover to highlight 3D · Click to measure');
+    }
 
     renderConfidenceBar();
     computeContacts();

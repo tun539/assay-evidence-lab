@@ -1344,8 +1344,11 @@
         const hIn = bph - (sy(m.inDomainRmse) - bp.t);
         const hOod = bph - (sy(m.oodRmse) - bp.t);
         const isSel = m.id === state.surrogateId;
-        bParts.push(`<rect x="${(cx - bw - 2).toFixed(1)}" y="${sy(m.inDomainRmse).toFixed(1)}" width="${bw}" height="${hIn.toFixed(1)}" rx="3" fill="#0d9488" opacity="${isSel ? '1' : '0.68'}" data-tip="${esc(`${m.short} · In-Domain Force RMSE: ${m.inDomainRmse.toFixed(4)}`)}"/>`);
-        bParts.push(`<rect x="${(cx + 2).toFixed(1)}" y="${sy(m.oodRmse).toFixed(1)}" width="${bw}" height="${hOod.toFixed(1)}" rx="3" fill="#7c3aed" opacity="${isSel ? '1' : '0.68'}" data-tip="${esc(`${m.short} · OOD Extrapolation Force RMSE: ${m.oodRmse.toFixed(4)}`)}"/>`);
+        bParts.push(`<rect x="${(cx - bw - 2).toFixed(1)}" y="${sy(m.inDomainRmse).toFixed(1)}" width="${bw}" height="${Math.max(2, hIn).toFixed(1)}" rx="3" fill="#0d9488" opacity="${isSel ? '1' : '0.68'}" data-tip="${esc(`${m.short} · In-Domain Force RMSE: ${m.inDomainRmse.toFixed(4)}`)}"/>`);
+        bParts.push(`<rect x="${(cx + 2).toFixed(1)}" y="${(hOod < 2 ? bp.t + bph - 2 : sy(m.oodRmse)).toFixed(1)}" width="${bw}" height="${Math.max(2, hOod).toFixed(1)}" rx="3" fill="#7c3aed" opacity="${isSel ? '1' : '0.68'}" data-tip="${esc(`${m.short} · OOD Extrapolation Force RMSE: ${m.oodRmse.toFixed(4)}`)}"/>`);
+        if (m.oodRmse < 0.01) {
+          bParts.push(`<text x="${(cx + 2 + bw / 2).toFixed(1)}" y="${(bp.t + bph - 6).toFixed(1)}" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#0d9488">≈0</text>`);
+        }
         bParts.push(`<text x="${cx.toFixed(1)}" y="${BH - 11}" text-anchor="middle" style="font-size:11px;font-weight:${isSel ? '700' : '500'}">${shortLbls[m.id]}</text>`);
       });
       bParts.push(`<rect x="${bp.l + 8}" y="4" width="10" height="10" rx="2" fill="#0d9488"/><text x="${bp.l + 22}" y="13" style="font-size:11.5px;font-weight:600">In-Domain Force RMSE</text>`);

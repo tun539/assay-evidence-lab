@@ -45,7 +45,7 @@ jobs:
           node studio/test-studio-config.cjs
           node studio/test-studio-pages.cjs
           node studio/test-studio-dom.cjs
-          for f in studio/*.js; do
+          for f in studio/*.js scripts/*.cjs; do
             node --check "$f"
           done
 
@@ -60,7 +60,7 @@ jobs:
           python research/verify.py
           python ml/verify_notebooks.py
 
-      - name: Verify site build and offline ZIP packaging
+      - name: Verify site build, offline ZIP, and headless Chrome pixel/WebGL2 audit
         run: |
           python scripts/build_site.py --out /tmp/verify-site
           test -f /tmp/verify-site/index.html
@@ -68,6 +68,12 @@ jobs:
           test -f /tmp/verify-site/favicon.svg
           test -f /tmp/verify-site/build-info.json
           test -f /tmp/verify-site/assay-evidence-studio.zip
+          CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
+          if [ -n "$CHROME_BIN" ]; then
+            CHROME_PATH="$CHROME_BIN" node scripts/verify_live_chrome.cjs --studio-dir /tmp/verify-site
+          else
+            echo "::warning::No Chrome/Chromium binary available on runner; skipping headless browser visual audit"
+          fi
           rm -rf /tmp/verify-site
 
   deploy:

@@ -36,12 +36,21 @@
     return a;
   }
 
+  function assetQuerySuffix() {
+    if (typeof document === 'undefined') return '';
+    const navTag = document.querySelector('script[src*="studio-nav.js"]');
+    const src = navTag ? (navTag.getAttribute('src') || '') : '';
+    const q = src.indexOf('?');
+    return q >= 0 ? src.slice(q) : '';
+  }
+
   function ensureStudioPrefs(onReady) {
     if (typeof document === 'undefined') return;
+    const qs = assetQuerySuffix();
     if (!document.querySelector('link[href*="studio-prefs.css"]')) {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = 'studio-prefs.css';
+      link.href = 'studio-prefs.css' + qs;
       document.head.append(link);
     }
     if (typeof StudioPrefs !== 'undefined') {
@@ -54,7 +63,7 @@
       return;
     }
     const script = document.createElement('script');
-    script.src = 'studio-prefs.js';
+    script.src = 'studio-prefs.js' + qs;
     script.onload = onReady;
     document.head.append(script);
   }
