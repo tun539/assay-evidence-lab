@@ -2,12 +2,14 @@
 
 (() => {
   const byId = id => document.getElementById(id);
+  const on = (id, ev, fn) => { const el = byId(id); if (el) el.addEventListener(ev, fn); };
+  const setText = (id, txt) => { const el = byId(id); if (el) el.textContent = txt; };
   const tooltip = byId('sw-tooltip');
 
   // Interactive Workbench State
   const state = {
     mode: 'force',                 // 'force' | 'ensemble'
-    audience: 'student',           // 'explorer' | 'student' | 'researcher'
+    audience: 'student',           // 'explorer' | 'student' | 'biologist' | 'researcher'
     showUnc: true,
     colorblind: false,
     playing: false,
@@ -41,6 +43,13 @@
     rightTabEns: 'qtraj',          // 'qtraj' | 'autocorr' | 'hist' | 'seeds'
   };
 
+  // Sync initial global preferences if StudioPrefs is loaded
+  if (typeof StudioPrefs !== 'undefined') {
+    const sp = StudioPrefs.get();
+    if (sp.audience) state.audience = sp.audience;
+    state.colorblind = Boolean(sp.colorblind);
+  }
+
   // Parse optional URL deep-link params
   const params = new URLSearchParams(location.search);
   if (params.get('mode') === 'ensemble' || params.get('mode') === 'force') state.mode = params.get('mode');
@@ -59,7 +68,7 @@
   if (params.get('sampler') && SimAnalytics.SAMPLER_CATALOG.some(s => s.id === params.get('sampler'))) {
     state.samplerId = params.get('sampler');
   }
-  if (params.get('audience') && ['explorer', 'student', 'researcher'].includes(params.get('audience'))) {
+  if (params.get('audience') && ['explorer', 'student', 'biologist', 'researcher'].includes(params.get('audience'))) {
     state.audience = params.get('audience');
   }
 
@@ -1513,13 +1522,19 @@
 
     const built = buildMorphedProteinSpec(state.protein3d, coordQ);
     const norm = Mol3D.normalize(built.spec);
+    if (typeof StudioPrefs !== 'undefined' && typeof viewer3d.setReducedMotion === 'function') {
+      viewer3d.setReducedMotion(Boolean(StudioPrefs.get().reducedMotion));
+    }
     viewer3d.setColorMode(state.colorblind ? 'colorblind' : built.colorMode);
     viewer3d.setRepresentation(state.rep3d);
     viewer3d.setModel(norm, { a: built.selA, b: built.selB, keepCamera: Boolean(viewer3d.state.model) });
 
     const dist = Mol3D.vDist(norm.residues[built.selA].xyz, norm.residues[built.selB].xyz);
-    byId('hud-protein').textContent = built.label;
-    byId('hud-conformer').textContent = `${built.gateLabel}: ${dist.toFixed(2)} Å (${coordQ >= 0 ? 'Open B' : 'Closed A'})`;
+    setText('hud-protein', built.label);
+    setText('hud-conformer', `${built.gateLabel}: ${dist.toFixed(2)} Å (${coordQ >= 0 ? 'Open B' : 'Closed A'})`);
+    if (typeof viewer3d.getBackend === 'function') {
+      setText('hud-backend', viewer3d.getBackend() === 'webgl2' ? 'WebGL2 GPU' : 'Canvas 2D');
+    }
 
     byId('stage3d-analysis').innerHTML = `
       <div class="sw-explain-top">
@@ -1708,31 +1723,34 @@
   // ---------------------------------------------------------------------------
   // 10. WIRE EVENTS, ACTIVE LEARNING, EXPORTS & EVIDENCE WORKSPACE
   // ---------------------------------------------------------------------------
-  byId('track-force').onclick = () => { stopPlayback(); state.mode = 'force'; buildControls(); computeAndRender(); };
-  byId('track-ensemble').onclick = () => { stopPlayback(); state.mode = 'ensemble'; buildControls(); computeAndRender(); };
-  byId('mode').onchange = e => { stopPlayback(); state.mode = e.target.value; buildControls(); computeAndRender(); };
-  byId('run').onclick = () => computeAndRender();
+  on('track-force', 'click', () => { stopPlayback(); state.mode = 'force'; buildControls(); computeAndRender(); });
+  on('track-ensemble', 'click', () => { stopPlayback(); state.mode = 'ensemble'; buildControls(); computeAndRender(); });
+  on('mode', 'change', e => { stopPlayback(); state.mode = e.target.value; buildControls(); computeAndRender(); });
+  on('run', 'click', () => computeAndRender());
 
   document.querySelectorAll('[data-audience]').forEach(btn => {
     btn.setAttribute('aria-pressed', String(btn.dataset.audience === state.audience));
     btn.onclick = () => {
       state.audience = btn.dataset.audience;
       document.querySelectorAll('[data-audience]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      if (typeof StudioPrefs !== 'undefined') StudioPrefs.save({ audience: state.audience });
+      updateAudienceNote();
       computeAndRender();
     };
   });
 
-  byId('toggle-unc').onclick = e => {
+  on('toggle-unc', 'click', e => {
     state.showUnc = !state.showUnc;
     e.currentTarget.setAttribute('aria-pressed', String(state.showUnc));
     renderLeftStage();
-  };
-  byId('toggle-cb').onclick = e => {
+  });
+  on('toggle-cb', 'click', e => {
     state.colorblind = !state.colorblind;
     document.body.classList.toggle('cb-mode', state.colorblind);
     e.currentTarget.setAttribute('aria-pressed', String(state.colorblind));
+    if (typeof StudioPrefs !== 'undefined') StudioPrefs.save({ colorblind: state.colorblind });
     computeAndRender();
-  };
+  });
 
   // Active-Learning "+ Add DFT Query x*" Live Loop!
   byId('add-active-anchor').onclick = () => {
@@ -1974,6 +1992,164 @@
     }
   };
 
+  // Curated Benchmark Presets, Guided Tour, Share Permalink & StudioPrefs Sync
+  const SIM_PRESETS = {
+    'mace-parity': {
+      mode: 'force', potentialId: 'quartic', surrogateId: 'harmonic', integratorId: 'verlet',
+      width: 0.5, amplitude: 1.5, dt: 0.025, leftTabForce: 'force', rightTabForce: 'traj',
+      note: 'Canonical MACE checker parity baseline (<1e-13 vs evidence/check_simulation.py).',
+    },
+    'morse-blowup': {
+      mode: 'force', potentialId: 'morse', surrogateId: 'quartic_poly', integratorId: 'verlet',
+      width: 0.45, amplitude: 1.85, dt: 0.025, leftTabForce: 'pes', rightTabForce: 'energy',
+      note: 'Demonstrates Taylor p=4 OOD potential hole (Û → −∞) while in-domain MAE looks deceptively tiny.',
+    },
+    'al-heal': {
+      mode: 'force', potentialId: 'three_bpa', surrogateId: 'mace_bessel', integratorId: 'baoab',
+      width: 0.6, amplitude: 1.65, dt: 0.02, leftTabForce: 'active', rightTabForce: 'spectrum',
+      note: 'Conservative MACE Radial–Bessel potential + BAOAB Langevin thermostat; click "+ Add DFT Query x*" to heal OOD peaks.',
+    },
+    'bioemu-rama': {
+      mode: 'ensemble', landscapeId: 'ramachandran', samplerId: 'bioemu_iid',
+      gap: 0.4, barrier: 2.8, kBTEns: 0.75, stepsEns: 600, leftTabEns: 'landscape', rightTabEns: 'seeds',
+      note: '2D (φ, ψ) Alanine Dipeptide free-energy surface comparing i.i.d. BioEmu draws against barrier-trapped Langevin MD.',
+    },
+    'muller-meta': {
+      mode: 'ensemble', landscapeId: 'muller_brown', samplerId: 'metadynamics',
+      gap: 0.5, barrier: 3.4, kBTEns: 0.75, stepsEns: 600, leftTabEns: 'landscape', rightTabEns: 'hist',
+      note: 'Well-Tempered Metadynamics flooding curved valleys on the classic Müller–Brown 2D PES.',
+    },
+  };
+
+  function updateAudienceNote() {
+    const noteEl = byId('sw-audience-note');
+    if (!noteEl) return;
+    const vi = typeof StudioPrefs !== 'undefined' && StudioPrefs.get().lang === 'vi';
+    const copy = {
+      explorer: vi
+        ? 'Chế độ Explorer: Hãy tưởng tượng quả bóng lăn trong thung lũng năng lượng — AI học sai độ dốc bên ngoài vùng dữ liệu sẽ khiến mô phỏng bật văng hoặc kẹt ở một bên rào cản.'
+        : 'Explorer mode: Think of molecules rolling across valleys and hills — if an ML force field guesses the slope wrong outside its training data, simulations fly apart or stay trapped.',
+      student: vi
+        ? 'Chế độ Student: So sánh sai số nội suy (xanh lá) và ngoại suy OOD (tím), độ lệch năng lượng Verlet/Euler và cách BioEmu lấy mẫu trực tiếp qua rào cản ΔG‡.'
+        : 'Student mode: Contrast In-Domain vs. Out-of-Distribution (OOD) force error, symplectic Verlet vs. Euler energy drift, and how BioEmu overcomes Kramers barrier trapping.',
+      biologist: vi
+        ? 'Chế độ Biologist: Quan sát sự đóng/mở khe gắn heme ở PDB 1MBO (His64–Phe43) và kẹp L1/L3 ở TP53 theo tọa độ p(t) khi vượt qua trạng thái ẩn (cryptic pocket).'
+        : 'Biologist mode: Track how collective coordinate q(t) drives real cryptic-pocket opening in Myoglobin (1MBO His64–Phe43) and TP53 loops in the coupled WebGL2 3D viewer.',
+      researcher: vi
+        ? 'Chế độ Researcher: Kiểm chứng bảo toàn Hamiltonian bảo giác, mật độ phổ vận tốc C_vv(τ), thời gian tương quan τ_int, N_eff và sai lệch chuẩn <1e-13 so với MACE checker.'
+        : 'Researcher mode: Inspect conservative forces F̂=−∇Û, symplectic drift, VACF ω* shifts, integrated autocorrelation τ_int, N_eff, and <1e-13 parity with check_simulation.py.',
+    };
+    noteEl.textContent = copy[state.audience] || copy.student;
+  }
+
+  document.querySelectorAll('#sim-presets [data-preset]').forEach(btn => {
+    btn.onclick = () => {
+      const key = btn.dataset.preset;
+      const p = SIM_PRESETS[key];
+      if (!p) return;
+      stopPlayback();
+      state.mode = p.mode;
+      if (p.potentialId) state.potentialId = p.potentialId;
+      if (p.surrogateId) state.surrogateId = p.surrogateId;
+      if (p.integratorId) state.integratorId = p.integratorId;
+      if (p.width != null) state.width = p.width;
+      if (p.amplitude != null) state.amplitude = p.amplitude;
+      if (p.dt != null) state.dt = p.dt;
+      if (p.leftTabForce) state.leftTabForce = p.leftTabForce;
+      if (p.rightTabForce) state.rightTabForce = p.rightTabForce;
+      if (p.landscapeId) state.landscapeId = p.landscapeId;
+      if (p.samplerId) state.samplerId = p.samplerId;
+      if (p.gap != null) state.gap = p.gap;
+      if (p.barrier != null) state.barrier = p.barrier;
+      if (p.kBTEns != null) state.kBTEns = p.kBTEns;
+      if (p.stepsEns != null) state.stepsEns = p.stepsEns;
+      if (p.leftTabEns) state.leftTabEns = p.leftTabEns;
+      if (p.rightTabEns) state.rightTabEns = p.rightTabEns;
+      state.extraAnchors = [];
+      document.querySelectorAll('#sim-presets [data-preset]').forEach(b => b.classList.toggle('active', b === btn));
+      buildControls();
+      computeAndRender();
+      setText('status', p.note);
+    };
+  });
+
+  on('sim-share', 'click', () => {
+    if (typeof StudioPrefs !== 'undefined') {
+      StudioPrefs.copyPermalink({
+        mode: state.mode,
+        potential: state.potentialId,
+        surrogate: state.surrogateId,
+        integrator: state.integratorId,
+        landscape: state.landscapeId,
+        sampler: state.samplerId,
+        audience: state.audience,
+      });
+    }
+  });
+
+  on('sim-tour', 'click', () => {
+    if (typeof StudioPrefs === 'undefined') return;
+    const vi = StudioPrefs.get().lang === 'vi';
+    StudioPrefs.startTour([
+      {
+        selector: '.sw-track-bar',
+        title: vi ? '1. Hai chế độ MACE MDsim & BioEmu' : '1. Switch Track A (MACE/MDsim) & Track B (BioEmu)',
+        body: vi
+          ? 'Chuyển giữa bài toán trường lực lượng tử OOD + tích phân bảo giác (Track A) và mô phỏng quần thể tự do trên bản đồ 2D Ramachandran (Track B).'
+          : 'Switch between OOD ML force-field stability & symplectic integrators (Track A) and 2D Ramachandran / cryptic-pocket sampling (Track B).',
+      },
+      {
+        selector: '#sim-kpi-strip',
+        title: vi ? '2. 6 chỉ số vật lý thời gian thực' : '2. Live 6-Card Physics & Sampling Telemetry',
+        body: vi
+          ? 'Theo dõi Force RMSE, chênh lệch OOD, trôi Hamiltonian %, dịch đỉnh phổ VACF ω* và số mẫu độc lập hiệu dụng N_eff.'
+          : 'Inspect Force RMSE, OOD vs In-Domain gap, Hamiltonian energy drift %, spectral ω* shift, or BioEmu effective sample count N_eff.',
+      },
+      {
+        selector: '.sw-dual-grid',
+        title: vi ? '3. Đồ thị tương tác & Active Learning' : '3. Interactive PES, Trajectories & Active Learning',
+        body: vi
+          ? 'Nhấn "+ Add DFT Query x*" để thêm điểm chuẩn DFT vào vùng bất định cực đại ±2σ_F(x) và quan sát đường ngoại suy hồi phục ngay lập tức.'
+          : 'Press "+ Add DFT Query x*" to query a new reference DFT anchor at peak uncertainty ±2σ_F(x) and watch OOD trajectories stabilize live.',
+      },
+      {
+        selector: '.sw-deep-grid',
+        title: vi ? '4. Mô hình 3D WebGL2 & Ma trận quét' : '4. Coupled WebGL2 3D Breathing & Sweep Matrix',
+        body: vi
+          ? 'Bấm ▶ Play để xem khe His64–Phe43 trên PDB 1MBO hoặc vòng TP53 co giãn đồng bộ cùng quỹ đạo mô phỏng.'
+          : 'Press ▶ Play to watch conformational gating in Myoglobin (1MBO) or TP53 (P04637) animate live in hardware WebGL2 with the trajectory.',
+      },
+    ]);
+  });
+
+  function syncGlobalPrefs(p, skipRender = false) {
+    if (!p) return;
+    const vi = p.lang === 'vi';
+    if (p.audience && ['explorer', 'student', 'biologist', 'researcher'].includes(p.audience)) {
+      state.audience = p.audience;
+    }
+    state.colorblind = Boolean(p.colorblind);
+    document.body.classList.toggle('cb-mode', state.colorblind);
+    const cbBtn = byId('toggle-cb');
+    if (cbBtn) cbBtn.setAttribute('aria-pressed', String(state.colorblind));
+    document.querySelectorAll('[data-audience]').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.audience === state.audience));
+    });
+    if (p.reducedMotion && state.playing) stopPlayback();
+
+    setText('sw-title', vi ? 'Xưởng mô phỏng trường lực & quần thể cấu hình 3D' : 'Simulation & Conformational Ensemble Workbench');
+    setText('question', vi
+      ? 'Kiểm chứng vì sao độ chính xác lực tĩnh là chưa đủ: phát hiện lỗ hổng thế năng OOD, trôi năng lượng bảo giác, phổ dao động VACF và bẫy động học so với BioEmu.'
+      : 'Test why static force accuracy is not enough: audit OOD potential holes, symplectic Hamiltonian conservation, vibrational spectra, and barrier-trapped MD vs. BioEmu equilibrium ensembles.');
+    setText('save-evidence', vi ? 'Lưu vào workspace' : 'Save to workspace');
+    updateAudienceNote();
+    if (!skipRender && currentResult) computeAndRender();
+  }
+
+  window.addEventListener('studio-prefs-change', e => syncGlobalPrefs(e.detail, false));
+
+  if (typeof StudioPrefs !== 'undefined') syncGlobalPrefs(StudioPrefs.get(), true);
   buildControls();
   computeAndRender();
+  updateAudienceNote();
 })();

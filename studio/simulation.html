@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Molecular Force-Field, Symplectic Integrator & Biomolecular Ensemble Simulation Workbench: MACE MLIPs, MDsim Hamiltonian stability, Vibrational Power Spectra, BioEmu conformational ensembles, 2D Ramachandran & Müller–Brown free-energy landscapes, and 3D protein breathing.">
+<meta name="description" content="Molecular Force-Field, Symplectic Integrator &amp; Biomolecular Ensemble Simulation Workbench: MACE MLIPs, MDsim Hamiltonian stability, Vibrational Power Spectra, BioEmu conformational ensembles, 2D Ramachandran &amp; Müller–Brown free-energy landscapes, and WebGL2 3D protein breathing.">
 <title>Simulation &amp; ML Force-Field Workbench · Assay Evidence Studio</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="studio-nav.css">
@@ -28,26 +28,35 @@
 </header>
 
 <main class="sw-main" id="main">
+  <!-- Executive Topbar -->
   <section class="sw-topbar" aria-label="Simulation workbench overview">
     <div class="sw-title-wrap">
-      <p class="sw-eyebrow">Molecular Force Fields, Symplectic MD &amp; Equilibrium Ensembles · MACE · MDsim · BioEmu · molML</p>
-      <h1>Simulation &amp; Conformational Ensemble Workbench</h1>
+      <p class="sw-eyebrow" id="sw-eyebrow">Molecular Force Fields, Symplectic MD &amp; Equilibrium Ensembles · MACE · MDsim · BioEmu · molML</p>
+      <h1 id="sw-title">Simulation &amp; Conformational Ensemble Workbench</h1>
       <p class="sw-subtitle" id="question">Test why static force accuracy is not enough: audit OOD potential holes, symplectic Hamiltonian conservation, vibrational spectra, and barrier-trapped MD vs. BioEmu equilibrium ensembles.</p>
     </div>
     <div class="sw-top-actions">
+      <button class="sw-btn" id="sim-tour" type="button">Guided Tour</button>
+      <button class="sw-btn" id="sim-share" type="button">Share Link</button>
       <button class="sw-btn" id="export" type="button">Export JSON (MACE Checker)</button>
       <button class="sw-btn" id="export-md" type="button">Export Audit (.md)</button>
       <button class="sw-btn" id="csv" type="button">Plotted CSV</button>
+      <a class="sw-btn" id="sim-colab" href="https://colab.research.google.com/github/tun539/assay-evidence-lab/blob/main/ml/BioAI_PyTorch_ML_RL_Suite.ipynb" target="_blank" rel="noopener noreferrer">PyTorch/MLIP Colab ↗</a>
       <button class="sw-btn primary" id="save-evidence" type="button">Save to workspace</button>
     </div>
   </section>
 
-  <p id="save-status" role="status" style="margin:0 0 10px;font-weight:650;color:#15533e"></p>
+  <div class="sw-status-row">
+    <span id="status" class="sw-status-pill" role="status">Initializing simulation engine…</span>
+    <p id="save-status" role="status" class="sw-save-msg"></p>
+  </div>
+
   <select id="mode" hidden aria-hidden="true">
     <option value="force">Learning a force law</option>
     <option value="ensemble">Sampling two conformations</option>
   </select>
 
+  <!-- Track A / Track B Dual Mode Banner -->
   <div class="sw-track-bar" role="group" aria-label="Simulation track">
     <button type="button" class="sw-track-card" id="track-force" aria-pressed="true">
       <span class="sw-track-tag">Track A · MACE &amp; MDsim ("Forces Are Not Enough")</span>
@@ -61,54 +70,66 @@
     </button>
   </div>
 
+  <!-- Curated Benchmarks & OOD Failure Presets -->
+  <section class="sw-preset-bar" id="sim-presets" aria-label="Curated simulation presets">
+    <span class="sw-preset-label">Presets:</span>
+    <button type="button" class="sw-preset-chip active" data-preset="mace-parity">Canonical MACE Parity (&lt;10⁻¹³)</button>
+    <button type="button" class="sw-preset-chip" data-preset="morse-blowup">Taylor p=4 Morse Blowup</button>
+    <button type="button" class="sw-preset-chip" data-preset="al-heal">MACE-Bessel + BAOAB NVT</button>
+    <button type="button" class="sw-preset-chip" data-preset="bioemu-rama">BioEmu vs Trapped MD (φ, ψ)</button>
+    <button type="button" class="sw-preset-chip" data-preset="muller-meta">Müller–Brown Metadynamics</button>
+  </section>
+
+  <!-- Dynamic Physics / Sampling Control Panel -->
   <section class="sw-control-panel" aria-label="Simulation parameters">
     <div class="sw-selectors-grid" id="selector-bar"></div>
     <div class="sw-sliders-grid" id="controls"></div>
   </section>
 
+  <!-- Audience Depth, Active Learning DFT Loop & Trajectory Playback Scrubber -->
   <div class="sw-toggles-row" aria-label="Audience mode, active learning, and live trajectory playback">
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+    <div class="sw-chip-group">
       <div class="sw-segmented" role="group" aria-label="Explanation audience depth">
         <button type="button" data-audience="explorer" aria-pressed="false">Explorer</button>
         <button type="button" data-audience="student" aria-pressed="true">Student</button>
+        <button type="button" data-audience="biologist" aria-pressed="false">Biologist</button>
         <button type="button" data-audience="researcher" aria-pressed="false">Researcher</button>
       </div>
       <button type="button" class="sw-chip" id="toggle-unc" aria-pressed="true">±2σ Epistemic band</button>
       <button type="button" class="sw-chip" id="toggle-cb" aria-pressed="false">Colorblind Okabe–Ito</button>
-      <button type="button" class="sw-chip" id="add-query">+ Add DFT Query x*</button>
-      <button type="button" class="sw-chip" id="clear-queries">Clear Queries (0)</button>
+      <button type="button" class="sw-btn accent-rose" id="add-active-anchor" type="button">+ Add DFT Query x*</button>
+      <button type="button" class="sw-chip" id="reset-anchors" hidden>Reset AL Anchors</button>
+      <button type="button" class="sw-chip" id="run" type="button">↻ Recompute</button>
     </div>
-    <div class="sw-playback-box">
-      <button type="button" class="sw-btn primary" id="play-traj" aria-pressed="false">Play MD / Conformers</button>
+    <div class="sw-scrubber">
+      <button type="button" class="sw-btn primary" id="play-sim" aria-pressed="false">▶ Play</button>
       <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:650">
         <span>Frame</span>
-        <input id="traj-frame" type="range" min="0" max="480" value="120" style="width:120px;accent-color:#17493d">
+        <input id="frame-slider" type="range" min="0" max="480" value="120">
       </label>
-      <span id="frame-readout" style="font:600 12px/1 monospace;min-width:68px">step 120</span>
+      <span id="frame-label" style="font:600 12px/1 monospace;min-width:68px">t = 3.00</span>
     </div>
   </div>
 
-  <section class="sw-kpi-grid" aria-label="Real-time physics and ensemble metrics">
-    <article class="sw-kpi"><span class="sw-kpi-label" id="kpi-1-lbl">Metric 1</span><strong class="sw-kpi-val" id="kpi-1-val">—</strong><span class="sw-kpi-sub" id="kpi-1-sub"></span></article>
-    <article class="sw-kpi"><span class="sw-kpi-label" id="kpi-2-lbl">Metric 2</span><strong class="sw-kpi-val" id="kpi-2-val">—</strong><span class="sw-kpi-sub" id="kpi-2-sub"></span></article>
-    <article class="sw-kpi"><span class="sw-kpi-label" id="kpi-3-lbl">Metric 3</span><strong class="sw-kpi-val" id="kpi-3-val">—</strong><span class="sw-kpi-sub" id="kpi-3-sub"></span></article>
-    <article class="sw-kpi"><span class="sw-kpi-label" id="kpi-4-lbl">Metric 4</span><strong class="sw-kpi-val" id="kpi-4-val">—</strong><span class="sw-kpi-sub" id="kpi-4-sub"></span></article>
-    <article class="sw-kpi"><span class="sw-kpi-label" id="kpi-5-lbl">Metric 5</span><strong class="sw-kpi-val" id="kpi-5-val">—</strong><span class="sw-kpi-sub" id="kpi-5-sub"></span></article>
-    <article class="sw-kpi"><span class="sw-kpi-label" id="kpi-6-lbl">Metric 6</span><strong class="sw-kpi-val" id="kpi-6-val">—</strong><span class="sw-kpi-sub" id="kpi-6-sub"></span></article>
-  </section>
+  <p class="sw-audience-note" id="sw-audience-note"></p>
 
-  <div class="sw-stage-grid">
+  <!-- 6-Card Real-Time Telemetry Strip (populated by simulation-workbench.js) -->
+  <section class="sw-kpi-grid" id="sim-kpi-strip" aria-label="Real-time physics and ensemble metrics"></section>
+
+  <!-- Primary Dual-Stage Interactive Plots -->
+  <div class="sw-dual-grid">
     <section class="sw-card" aria-labelledby="left-stage-title">
       <div class="sw-card-head">
         <h2 id="left-stage-title">Potential Energy &amp; Force Surrogate</h2>
         <div class="sw-tabs" id="left-tabs" role="group" aria-label="Left chart views"></div>
       </div>
       <div class="sw-plot-stage">
-        <svg class="sw-plot" id="left-svg" viewBox="0 0 680 340" role="img" aria-label="Interactive simulation potential or free-energy landscape chart"></svg>
+        <svg class="sim-plot" id="left-svg" viewBox="0 0 680 320" role="img" aria-label="Interactive simulation potential or free-energy landscape chart"></svg>
+        <canvas class="sw-canvas-2d" id="left-canvas" width="680" height="320" hidden aria-label="Interactive 2D biomolecular free-energy contour map"></canvas>
       </div>
       <div class="sw-legend-row">
         <div class="sw-legend-items" id="left-legend"></div>
-        <button type="button" class="sw-mini-btn" id="export-left-svg">Export SVG</button>
+        <button type="button" class="sw-mini-btn" id="export-left-fig">Export Figure</button>
       </div>
       <div class="sw-explain" id="left-analysis" aria-live="polite"></div>
     </section>
@@ -119,7 +140,7 @@
         <div class="sw-tabs" id="right-tabs" role="group" aria-label="Right chart views"></div>
       </div>
       <div class="sw-plot-stage">
-        <svg class="sw-plot" id="right-svg" viewBox="0 0 680 340" role="img" aria-label="Interactive trajectory, phase portrait, Hamiltonian energy drift, or vibrational spectrum chart"></svg>
+        <svg class="sim-plot" id="right-svg" viewBox="0 0 680 320" role="img" aria-label="Interactive trajectory, phase portrait, Hamiltonian energy drift, or vibrational spectrum chart"></svg>
       </div>
       <div class="sw-legend-row">
         <div class="sw-legend-items" id="right-legend"></div>
@@ -129,16 +150,20 @@
     </section>
   </div>
 
+  <!-- Deep Diagnostics Row: Sweep Heatmap & Bars + Live WebGL2 3D Conformational Breathing -->
   <div class="sw-deep-grid">
-    <section class="sw-card" aria-labelledby="deep-left-title">
+    <section class="sw-card" aria-labelledby="sweep-title">
       <div class="sw-card-head">
-        <h2 id="deep-left-title">Diagnostic Matrix &amp; Sampling Convergence</h2>
-        <span class="sw-eq-pill" id="deep-left-pill">OOD Audit</span>
+        <h2 id="sweep-title">Training Domain vs. OOD Generalization Sweep</h2>
+        <span class="sw-eq-pill">Click any cell or bar to jump to regime</span>
       </div>
-      <div class="sw-plot-stage">
-        <svg class="sw-plot" id="deep-svg" viewBox="0 0 680 285" role="img" aria-label="OOD generalization curve or ensemble sampling convergence plot"></svg>
+      <div class="sw-heatmap-wrap">
+        <table class="sw-heatmap-table" id="sweep-heatmap" aria-label="Surrogate or sampler parameter sweep heatmap"></table>
       </div>
-      <div class="sw-explain" id="deep-left-analysis"></div>
+      <div class="sw-plot-stage" style="padding-top:2px">
+        <svg class="sim-plot" id="sweep-bars" viewBox="0 0 620 185" role="img" aria-label="Model comparison bar chart for OOD force RMSE or free-energy error"></svg>
+      </div>
+      <div class="sw-explain" id="sweep-analysis" aria-live="polite"></div>
     </section>
 
     <section class="sw-card" aria-labelledby="stage3d-title">
@@ -151,20 +176,22 @@
         </div>
       </div>
       <div class="sw-3d-wrap">
-        <canvas id="sim-3d-canvas" tabindex="0" aria-label="Interactive 3D protein conformational breathing viewer"></canvas>
+        <canvas id="sim-3d-canvas" tabindex="0" aria-label="Interactive WebGL2 3D protein conformational breathing viewer"></canvas>
         <div class="sw-3d-hud">
           <span class="sw-3d-pill" id="hud-protein">PDB 1MBO · Distal Heme Gate</span>
           <span class="sw-3d-pill" id="hud-conformer">Gate span: — Å</span>
+          <span class="sw-3d-pill backend" id="hud-backend">WebGL2</span>
         </div>
       </div>
       <div class="sw-legend-row">
         <span style="font-size:12.5px;color:#4a6458">Drag to orbit · Scroll to zoom · Coupled live to active trajectory coordinate</span>
         <button type="button" class="sw-mini-btn" id="export-3d-png">Snapshot PNG</button>
       </div>
-      <div class="sw-explain" id="stage3d-analysis"></div>
+      <div class="sw-explain" id="stage3d-analysis" aria-live="polite"></div>
     </section>
   </div>
 
+  <!-- Benchmark Leaderboard Table -->
   <section class="sw-section-card" aria-labelledby="leaderboard-title">
     <div class="sw-card-head">
       <div>
@@ -182,11 +209,12 @@
     <div class="sw-synthesis-callout" id="leaderboard-synthesis"></div>
   </section>
 
+  <!-- Structured Hypothesis & Peer-Review Audit -->
   <section class="sw-section-card" aria-labelledby="discussion-title">
     <div class="sw-card-head">
       <div>
         <h2 id="discussion-title">Structured Team Audit &amp; Hypothesis Pre-Registration</h2>
-        <p id="challenge" style="margin:3px 0 0;font-size:13.6px;color:#486358"></p>
+        <p id="challenge" style="margin:3px 0 0;font-size:13.6px;color:#486358">Formulate an auditable stability or equilibrium claim before running the next perturbation.</p>
       </div>
       <span class="sw-eq-pill">Included in JSON &amp; Markdown exports</span>
     </div>
@@ -197,7 +225,7 @@
       </div>
       <div>
         <label for="brief">2. Analyst · Quantitative Claim &amp; Curve Evidence</label>
-        <textarea id="brief" placeholder="Cite exact metrics (e.g. OOD Force RMSE, Hamiltonian drift %, VACF Δω, or N_eff & ΔG error)."></textarea>
+        <textarea id="brief" placeholder="Cite exact metrics (e.g. OOD Force RMSE, Hamiltonian drift %, VACF Δω, or N_eff &amp; ΔG error)."></textarea>
       </div>
       <div>
         <label for="review">3. Peer Reviewer · Confounders &amp; Failure Modes</label>
@@ -210,6 +238,7 @@
     </div>
   </section>
 
+  <!-- Scientific Provenance & Independent Checkers -->
   <section class="sw-section-card" aria-labelledby="methodology-title">
     <div class="sw-card-head">
       <h2 id="methodology-title">Scientific Provenance · MACE, MDsim, BioEmu &amp; Independent Verification</h2>
@@ -217,7 +246,7 @@
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;font-size:13.8px;color:#27463d;margin-top:6px">
       <div>
         <h3 style="margin:0 0 5px;font-size:15px;color:#12312a">1. MACE &amp; Conservative Potentials</h3>
-        <p style="margin:0">Inspired by <a href="https://github.com/ACEsuit/mace" target="_blank" rel="noopener noreferrer">MACE (Batatia et al., NeurIPS 2022)</a>, every surrogate here integrates an exact analytical energy <var>Û(x)</var> with <var>F̂(x) = −∇Û(x)</var>. Exported canonical force reports verify to <code>&lt;10⁻¹⁰</code> against vendored MACE metrics via <code>python evidence/check_simulation.py simulation-report.json</code>.</p>
+        <p style="margin:0">Inspired by <a href="https://github.com/ACEsuit/mace" target="_blank" rel="noopener noreferrer">MACE (Batatia et al., NeurIPS 2022)</a>, every surrogate integrates an exact analytical energy <var>Û(x)</var> with <var>F̂(x) = −∇Û(x)</var>. Exported canonical force reports verify to <code>&lt;10⁻¹⁰</code> against vendored MACE metrics via <code>python evidence/check_simulation.py simulation-report.json</code>.</p>
       </div>
       <div>
         <h3 style="margin:0 0 5px;font-size:15px;color:#12312a">2. “Forces Are Not Enough” (MDsim)</h3>

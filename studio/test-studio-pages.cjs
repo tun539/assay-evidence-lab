@@ -121,7 +121,7 @@ for (const page of ['structure.html', 'molecular.html', 'linked.html', 'simulati
   const html = fs.readFileSync(path.join(studioDir, page), 'utf8');
   assert.ok(html.includes('mol3d-webgl.js'), `${page}: missing WebGL2 engine script mol3d-webgl.js`);
 }
-for (const page of ['structure.html', 'molecular.html', 'linked.html', 'atlas.html', 'dna.html', 'index.html', 'expression.html']) {
+for (const page of ['structure.html', 'molecular.html', 'linked.html', 'simulation.html', 'atlas.html', 'dna.html', 'index.html', 'expression.html']) {
   const html = fs.readFileSync(path.join(studioDir, page), 'utf8');
   assert.ok(html.includes('studio-prefs.js'), `${page}: missing global StudioPrefs integration`);
 }
