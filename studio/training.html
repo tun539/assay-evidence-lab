@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Interactive BioAI Training & RL Foundry for Assay Evidence Studio: compare 12 heavyweight Deep Learning, Reinforcement Learning, and Classical ML training pipelines with training trajectories, ablations, self-checks, and direct Colab/Studio JSON bridges.">
+<meta name="theme-color" content="#17493d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BioAI Training &amp; RL Foundry · Assay Evidence Studio">
+<meta property="og:description" content="12 PyTorch DL, Deep RL (Dueling PER DQN, Dyna Ensemble, SAC, Shielded A2C) &amp; calibrated ML workflows linked directly to Jupyter/Colab and Studio workbenches.">
 <title>BioAI Training &amp; RL Foundry · Assay Evidence Studio</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="research.css">
@@ -396,8 +400,51 @@ main.kw-main {
   .tr-stage-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 720px) {
-  .tr-challenge-grid { grid-template-columns: minmax(0, 1fr); }
+  .tr-challenge-grid, .tr-sandbox-grid { grid-template-columns: minmax(0, 1fr); }
   .tr-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.tr-sandbox-card {
+  margin-bottom: 14px;
+  border-color: #aac9b8;
+  background: linear-gradient(180deg, #ffffff 0%, #f7fbf8 100%);
+}
+.tr-sandbox-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.tr-sandbox-controls { display: grid; gap: 10px; }
+.tr-sandbox-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+.tr-sb-tile {
+  padding: 9px 10px;
+  border-radius: 9px;
+  background: var(--kw-surface);
+  border: 1px solid var(--kw-border);
+}
+.tr-sb-tile small {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--kw-muted);
+}
+.tr-sb-tile strong {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--kw-ink);
+}
+.tr-cmd-input {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--kw-border-strong);
+  font: 550 13.5px/1.3 "Inter", system-ui, sans-serif;
 }
 </style>
 <script defer src="ai-training-data.js"></script>
@@ -422,6 +469,7 @@ main.kw-main {
     </div>
     <div class="kw-top-actions">
       <button class="kw-chip" id="tr-cb" type="button" aria-pressed="false">Okabe–Ito</button>
+      <label class="kw-btn" for="tr-import-colab" style="cursor:pointer" title="Upload custom Colab run JSON or assay-evidence/1 packet">Import Run JSON<input id="tr-import-colab" type="file" accept=".json,application/json" hidden></label>
       <button class="kw-btn" id="share-link" type="button">Share Link</button>
       <button class="kw-btn" id="export-md" type="button">Export Audit (.md)</button>
       <button class="kw-btn" id="tr-export-json" type="button">Download Colab JSON</button>
@@ -458,6 +506,23 @@ main.kw-main {
   </section>
 
   <section class="tr-kpi-grid" id="tr-kpi-strip" aria-label="Training benchmark KPIs"></section>
+
+  <section class="kw-section-card tr-sandbox-card" id="tr-sandbox" aria-label="Live Interactive Experiment Sandbox">
+    <div class="kw-section-head">
+      <div>
+        <h2 id="tr-sandbox-title">Interactive Calibration &amp; Policy Sandbox</h2>
+        <p id="tr-sandbox-sub">Experiment live with dataset parameters, probability calibration, symbolic safety gates, and early-stop convergence trade-offs.</p>
+      </div>
+      <div class="tr-filter-group" id="tr-sandbox-presets"></div>
+    </div>
+    <div class="tr-sandbox-grid">
+      <div class="tr-sandbox-controls" id="tr-sandbox-controls"></div>
+      <div>
+        <div class="tr-sandbox-metrics" id="tr-sandbox-metrics"></div>
+        <p id="tr-sandbox-readout" style="margin:8px 0 0;font-size:13px;font-weight:600;color:var(--kw-muted)"></p>
+      </div>
+    </div>
+  </section>
 
   <section class="tr-stage-grid" aria-label="Training curve and architecture specifications">
     <article class="kw-section-card">

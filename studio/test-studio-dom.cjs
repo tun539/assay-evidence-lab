@@ -917,6 +917,8 @@ for (const page of htmlFiles) {
   assert.equal(tr.doc.getElementById('tr-kpi-strip').children.length, 6, 'training.html: expected 6 rendered KPI cards');
   assert.equal(tr.doc.getElementById('tr-table-body').children.length, 12, 'training.html: expected all 12 training rows in leaderboard');
   assert.ok(/<(?:path|circle)\b/.test(tr.doc.getElementById('tr-curve-svg').innerHTML), 'training.html: #tr-curve-svg trajectory empty');
+  assert.ok(tr.doc.getElementById('tr-sandbox'), 'training.html: missing #tr-sandbox');
+  assert.ok(tr.doc.getElementById('tr-import-colab'), 'training.html: missing #tr-import-colab');
   const abBtn = tr.doc.querySelector('.tr-tab[data-plot="ablation"]');
   assert.ok(abBtn, 'training.html: missing ablation tab button');
   abBtn.click();
@@ -925,6 +927,13 @@ for (const page of htmlFiles) {
   assert.ok(rlChip, 'training.html: missing RL category chip');
   rlChip.click();
   assert.equal(tr.doc.getElementById('tr-table-body').children.length, 4, 'training.html: RL filter should show 4 RL trains');
+  // Exercise ML-1 live 569-row WDBC stacking sandbox
+  const mlChip = tr.doc.querySelector('#tr-cat-filters [data-cat="ML"]');
+  mlChip.click();
+  const ml1Row = tr.doc.querySelector('#tr-table-body tr[data-id="ml1-wdbc-stacking-cal"]');
+  assert.ok(ml1Row, 'training.html: missing ML-1 row');
+  ml1Row.click();
+  assert.ok(tr.doc.getElementById('tr-sandbox-metrics').textContent.includes('AUROC'), 'training.html: ML-1 sandbox missing live AUROC readout');
   tr.doc.getElementById('share-link').click();
   assert.ok(tr.doc.getElementById('save-status').textContent.includes('permalink'), 'training.html: share link status missing');
   const trOpts = tr.doc.querySelectorAll('#tr-challenge button');
@@ -932,6 +941,12 @@ for (const page of htmlFiles) {
   trOpts[0].click();
   tr.doc.getElementById('save-evidence').click();
   assert.ok(tr.doc.getElementById('save-status').textContent.includes('self-check'), 'training.html: save status missing self-check summary');
+  // Verify StudioPrefs Quick-Jump & expanded 11-term Glossary
+  const prefsSrcTr = fs.readFileSync(path.join(studioDir, 'studio-prefs.js'), 'utf8');
+  vm.runInContext(prefsSrcTr, tr.ctx, { filename: 'training.html:studio-prefs.js' });
+  assert.equal(vm.runInContext('StudioPrefs.GLOSSARY.length', tr.ctx), 12, 'StudioPrefs: expected 12 bilingual glossary entries');
+  assert.doesNotThrow(() => vm.runInContext('StudioPrefs.openQuickJump()', tr.ctx), 'StudioPrefs.openQuickJump failed');
+  assert.ok(tr.doc.getElementById('sp-jump-items').children.length >= 10, 'StudioPrefs.openQuickJump missing entries');
 }
 
 {

@@ -108,6 +108,71 @@ const StudioPrefs = (() => {
         tech: 'Lấy cảm hứng từ hệ sinh thái molML (molforge, STRIPES, ChemLint): kết hợp đặc trưng 2D SMILES với động lực học túi gắn 3D và kiểm định chia tập sạch.',
       },
     },
+    {
+      id: 'calibration',
+      term: 'Calibration: AUROC vs Brier & ECE',
+      tag: 'ML Reliability',
+      en: {
+        plain: 'AUROC only checks whether positives outrank negatives; Brier and ECE check if predicted 80% risk truly happens 80% of the time.',
+        tech: 'Murphy (1973) decomposes Brier Score into Uncertainty − Resolution + Reliability; 10-bin Expected Calibration Error (ECE) audits probability trustworthiness.',
+      },
+      vi: {
+        plain: 'AUROC chỉ đo thứ hạng cao/thấp; Brier và ECE kiểm tra xem mô hình dự đoán rủi ro 80% thì thực tế có đúng khoảng 80% hay bị tự tin thái quá.',
+        tech: 'Phân rã Murphy (1973) tách Brier Score thành Uncertainty − Resolution + Reliability; ECE 10 khoảng đo sai số hiệu chuẩn xác suất lâm sàng.',
+      },
+    },
+    {
+      id: 'hamiltonian_nn',
+      term: 'Hamiltonian Neural Potential (F = −∇U)',
+      tag: 'Physics DL',
+      en: {
+        plain: 'Predicts a single scalar energy surface first so forces derive strictly from downhill slopes, conserving total energy during long MD runs.',
+        tech: 'Softplus C∞ neural potential computing conservative forces F_θ = −∇_q U_θ(q) with zero curl (∇×F = 0), preventing Velocity Verlet energy blow-up.',
+      },
+      vi: {
+        plain: 'Học bề mặt thế năng vô hướng trước rồi lấy đạo hàm âm làm lực, giúp bảo toàn năng lượng trong mô phỏng động lực học phân tử dài hạn.',
+        tech: 'Mạng thế năng Softplus C∞ tính lực bảo toàn F_θ = −∇_q U_θ(q) triệt tiêu xoáy (∇×F = 0), tránh trôi năng lượng ΔH khi tích phân Velocity Verlet.',
+      },
+    },
+    {
+      id: 'rl_per_sac',
+      term: 'Deep RL: Dueling PER, Dyna-UCB & SAC',
+      tag: 'Reinforcement Learning',
+      en: {
+        plain: 'RL agents learn sequential lab experiments or molecular barrier crossings rather than static one-shot predictions.',
+        tech: 'Dueling PER replays high-TD transitions; Dyna ensemble adds epistemic σ_UCB curiosity; SAC optimizes twin-Q soft Bellman entropy in continuous spaces.',
+      },
+      vi: {
+        plain: 'Tác nhân học tăng cường học chuỗi quyết định thí nghiệm tối ưu hoặc vượt rào thế năng theo từng bước thay vì dự đoán đơn lẻ.',
+        tech: 'Dueling PER ưu tiên mẫu có sai số TD lớn; Dyna ensemble cộng thưởng bất định σ_UCB; SAC tối ưu chính sách liên tục cực đại entropy với Twin-Q.',
+      },
+    },
+    {
+      id: 'stability_selection',
+      term: 'Stability Selection (p ≫ n Anti-Leakage)',
+      tag: 'Genomics ML',
+      en: {
+        plain: 'Tests models across 100 random subsamples of training patients so noisy genes appearing in thousands of probes drop out reliably.',
+        tech: 'Combines ElasticNet L1/L2 penalties inside strict training-only pipelines over bootstrap subsamples to bound false discoveries on 7,129 Golub probes.',
+      },
+      vi: {
+        plain: 'Lặp chọn mẫu ngẫu nhiên 100 lần chỉ trên tập huấn luyện để lọc ra các gen dấu ấn ổn định thật sự thay vì nhiễu ngẫu nhiên trong 7.129 đầu dò.',
+        tech: 'Kết hợp phạt ElasticNet L1/L2 trong pipeline cô lập tập test trên các lát cắt bootstrap nhằm kiểm soát tỷ lệ chọn nhầm ở bài toán p ≫ n.',
+      },
+    },
+    {
+      id: 'cryo_lpd',
+      term: 'Missing-Wedge Cryo-ET & Learned Primal-Dual',
+      tag: 'Bio-Imaging',
+      en: {
+        plain: 'Microscopes cannot tilt a full 180° without hitting the grid; unrolled neural solvers combine physics projections with learned denoising.',
+        tech: 'Alternates Radon forward/adjoint data-consistency steps Aᵀ(Ax − y) with learned proximal CNN blocks across ±60° limited-angle sinograms.',
+      },
+      vi: {
+        plain: 'Kính hiển vi không thể nghiêng đủ 180° nên thiếu dữ liệu nêm góc; mạng lặp Primal-Dual kết hợp phương trình vật lý và khử nhiễu học sâu.',
+        tech: 'Xen kẽ bước nhất quán dữ liệu Radon Aᵀ(Ax − y) với khối CNN proximal học sâu trên sinogram khuyết nêm ±60° chuẩn FRC 0.143.',
+      },
+    },
   ];
 
   const UI_I18N = {
@@ -118,6 +183,9 @@ const StudioPrefs = (() => {
       resources: 'Resources',
       prefsBtn: 'Audience & A11y',
       glossaryBtn: 'Glossary & Keys',
+      searchBtn: 'Quick Jump (Ctrl+K)',
+      quickJumpTitle: 'Quick Jump · Labs, Models & AI Trainings',
+      searchQuickJump: 'Jump to lab, protein (e.g. 8AW3, TP53), or AI train (e.g. SAC, EGNN, Stacking)...',
       prefsTitle: 'Audience & Accessibility Settings',
       glossaryTitle: 'Scientific Glossary & 3D Keyboard Guide',
       searchGlossary: 'Search terms (e.g. pLDDT, PAE, Km, OOD)...',
@@ -152,6 +220,9 @@ const StudioPrefs = (() => {
       resources: 'Danh mục Lab',
       prefsBtn: 'Đối tượng & Tiếp cận',
       glossaryBtn: 'Thuật ngữ & Phím tắt',
+      searchBtn: 'Tìm nhanh (Ctrl+K)',
+      quickJumpTitle: 'Đi nhanh tới Phòng Lab, Protein & Mô hình AI',
+      searchQuickJump: 'Tìm phòng lab, cấu trúc (vd: 8AW3, TP53), hoặc mô hình (SAC, EGNN, Stacking)...',
       prefsTitle: 'Tùy chỉnh Đối tượng & Khả năng tiếp cận',
       glossaryTitle: 'Từ điển Khoa học & Phím tắt 3D',
       searchGlossary: 'Tìm thuật ngữ (ví dụ: pLDDT, PAE, Km, OOD)...',
@@ -380,6 +451,65 @@ const StudioPrefs = (() => {
     back.hidden = false;
   }
 
+  const QUICK_INDEX = [
+    ['BioAI Training & RL Foundry (12 trains)', 'Lab', 'training.html', 'Deep Learning RL Machine Learning notebooks Colab benchmarks'],
+    ['DL-1 FoldingEGNN · AlphaFold 8 Å Contact GNN', 'AI Train', 'training.html?train=dl1-folding-egnn', 'E(3) GNN Bessel pLDDT structure OOD TP53 TDH3'],
+    ['DL-2 CodonFoldTransformer · KEGG DNA → Q3 Fold', 'AI Train', 'training.html?train=dl2-codon-transformer', 'Transformer Conv1D codons DNA secondary structure'],
+    ['DL-3 HNN_MullerMorseNet · Conservative Force Field', 'AI Train', 'training.html?train=dl3-hnn-symplectic', 'Hamiltonian Softplus Verlet energy drift MACE physics'],
+    ['DL-4 TomoLPD + SPT-TCN · Cryo-ET & Anomalous Diffusion', 'AI Train', 'training.html?train=dl4-tomo-lpd-tcn', 'Learned Primal Dual missing wedge CTRW fBm'],
+    ['RL-1 AdaptiveCryoTilt · Dueling PER DQN', 'AI Train', 'training.html?train=rl1-cryotilt-dueling-dqn', 'Cryo-ET electron dose active tilt acquisition'],
+    ['RL-2 DynaBioKinetics · 5-Head Ensemble + UCB', 'AI Train', 'training.html?train=rl2-dyna-kinetics-ensemble', 'Dyna-Q epistemic UCB sequential assay doses'],
+    ['RL-3 SAC_CrypticPocket_BiasAgent · Continuous MD', 'AI Train', 'training.html?train=rl3-sac-cryptic-pocket', 'Soft Actor Critic Langevin barrier crossing BioEmu'],
+    ['RL-4 ShieldedGrammarA2C · Safe EN/ES Control', 'AI Train', 'training.html?train=rl4-shielded-grammar-a2c', 'Advantage Actor Critic symbolic shield bilingual weights'],
+    ['ML-1 WDBC Stacking + Platt Calibration (569 rows)', 'AI Train', 'training.html?train=ml1-wdbc-stacking-cal', 'nested CV AUROC Brier ECE Murphy clinical cytology'],
+    ['ML-2 Golub 7,129-Probe ElasticNet Stability', 'AI Train', 'training.html?train=ml2-golub-elasticnet', 'microarray leukemia CST3 CD33 anti-leakage'],
+    ['ML-3 Cellpose Mask-Failure HistGB Auditor', 'AI Train', 'training.html?train=ml3-cellpose-mask-hgb', 'Hungarian IoU merge split QA microscopy'],
+    ['ML-4 Kinetics Laplace Evidence Selector (Puromycin)', 'AI Train', 'training.html?train=ml4-kinetics-laplace-bic', 'Treloar Vmax Km AICc nonlinear least squares'],
+    ['3D Molecular Studio (PDB 8AW3 + 18 models)', '3D Lab', 'structure.html', 'WebGL2 AlphaFold PAE pLDDT TP53 TDH3 HBB SOD1 1MBO 1BNA 1UBQ'],
+    ['3D Gene & DNA Lab (10 KEGG genes)', '3D Lab', 'dna.html', 'B-DNA MT-ATP6 TP53 TDH3 rbcL INS recA SOD1 codon'],
+    ['Molecular Learning Lab (molML + 3D Catalysis)', 'AI + 3D', 'molecular.html', 'Q-policy SMILES STRIPES ChemLint GAPDH P00359'],
+    ['Kinetics & OOD Benchmark Workbench (6 models)', 'Assay Lab', 'kinetics.html', 'Hill Haldane Lineweaver Burk Fisher SSE AICc'],
+    ['Enzyme Kinetics Practical (CSV + Colab Fit)', 'Assay Lab', 'practical.html', 'Puromycin LOCO leave-one-concentration-out'],
+    ['Simulation & ML Force-Field Workbench', 'Physics', 'simulation.html', 'MACE Verlet BAOAB BioEmu Ramachandran Muller-Brown'],
+    ['Inside the Specimen · Cryo-ET Tomography', 'Imaging', 'tomography.html', 'SIRT SART FBP WBP MLEM CS-TV FRC 0.143 CTF'],
+    ['3D Molecular Transport & SPT Workbench', 'Physics', 'transport.html', 'AnDi fBm CTRW Spot-On CVE CRLB FRAP Stokes-Einstein'],
+    ['Cellpose & AlphaFold Audit Workbench', 'Audit', 'audit.html', 'Hungarian IoU Panoptic PQ pLDDT pTM ECE'],
+    ['Gene Expression Atlas (7,129 Golub Probes)', 'Genomics', 'expression.html', 'ALL AML ROC PR waterfall cohort replication'],
+    ['Research Calibration Benchmark (569 WDBC)', 'Calibration', 'research.html', 'AUROC Brier ECE Murphy Decision Curve Net Benefit'],
+    ['Language & Physics 3D Lab (EN/ES)', 'Safety', 'language.html', 'Bag-of-Words softmax grammar gate beam compression'],
+    ['Evidence Workspace (SHA-256 Packets)', 'Workspace', 'workspace.html', 'compare signed export Markdown CSV rubric'],
+    ['Methods, Sources & Notebooks', 'Docs', 'methods.html', 'datasets formulas citations GitHub Colab'],
+  ];
+
+  function openQuickJump() {
+    const back = ensureModalRoot();
+    if (!back) return;
+    const tr = t();
+    back.querySelector('#sp-modal-title').textContent = tr.quickJumpTitle;
+    const body = back.querySelector('#sp-modal-body');
+    body.innerHTML = `
+      <input type="search" id="sp-jump-q" class="sp-glossary-search" placeholder="${tr.searchQuickJump}">
+      <div id="sp-jump-items" class="sp-glossary-list"></div>
+    `;
+    const listEl = body.querySelector('#sp-jump-items');
+    const qInput = body.querySelector('#sp-jump-q');
+    const renderRows = q => {
+      const words = (q || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const hits = QUICK_INDEX.filter(item => {
+        if (!words.length) return true;
+        const hay = `${item[0]} ${item[1]} ${item[2]} ${item[3]}`.toLowerCase();
+        return words.every(w => hay.includes(w));
+      }).slice(0, 14);
+      listEl.innerHTML = hits.map(([title, kind, href]) => (
+        `<a class="sp-term-card" href="${href}" style="display:block;text-decoration:none;color:inherit"><header><strong>${title}</strong><code>${kind}</code></header><p style="margin:2px 0 0;font-size:12px;color:var(--sp-muted)">${href}</p></a>`
+      )).join('') || '<p style="margin:0;color:var(--sp-muted)">No matching Studio page, gene, or training run.</p>';
+    };
+    renderRows('');
+    qInput.oninput = () => renderRows(qInput.value);
+    back.hidden = false;
+    try { qInput.focus(); } catch {}
+  }
+
   let tourState = null;
 
   function endTour() {
@@ -449,6 +579,7 @@ const StudioPrefs = (() => {
           <button type="button" data-sp-lang="en">EN</button>
           <button type="button" data-sp-lang="vi">VI</button>
         </div>
+        <button type="button" class="sp-tool-btn" id="sp-open-search" title="Quick Jump (Ctrl+K)">⌘K</button>
         <button type="button" class="sp-tool-btn" id="sp-open-prefs" title="Audience & Accessibility"></button>
         <button type="button" class="sp-tool-btn" id="sp-open-glossary" title="Glossary & Keyboard Shortcuts (?)">?</button>
       `;
@@ -456,12 +587,15 @@ const StudioPrefs = (() => {
       wrap.querySelectorAll('[data-sp-lang]').forEach(btn => {
         btn.onclick = () => save({ lang: btn.dataset.spLang });
       });
+      wrap.querySelector('#sp-open-search').onclick = openQuickJump;
       wrap.querySelector('#sp-open-prefs').onclick = openPrefsModal;
       wrap.querySelector('#sp-open-glossary').onclick = () => openGlossaryModal('');
     }
     wrap.querySelectorAll('[data-sp-lang]').forEach(btn => {
       btn.setAttribute('aria-pressed', String(btn.dataset.spLang === current.lang));
     });
+    const searchBtn = wrap.querySelector('#sp-open-search');
+    if (searchBtn) searchBtn.setAttribute('aria-label', tr.searchBtn);
     const prefsBtn = wrap.querySelector('#sp-open-prefs');
     if (prefsBtn) prefsBtn.textContent = tr.prefsBtn;
   }
@@ -1095,7 +1229,18 @@ const StudioPrefs = (() => {
     }
     document.addEventListener('keydown', e => {
       const tag = (e.target && e.target.tagName || '').toLowerCase();
-      if (e.key === '?' && !['input', 'textarea', 'select'].includes(tag)) {
+      const inInput = ['input', 'textarea', 'select'].includes(tag);
+      if ((e.key === 'k' || e.key === 'K') && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        openQuickJump();
+        return;
+      }
+      if (!inInput && e.key === '/') {
+        e.preventDefault();
+        openQuickJump();
+        return;
+      }
+      if (e.key === '?' && !inInput) {
         e.preventDefault();
         openGlossaryModal('');
       }
@@ -1118,6 +1263,7 @@ const StudioPrefs = (() => {
     syncPageBar,
     openPrefsModal,
     openGlossaryModal,
+    openQuickJump,
     startTour,
     endTour,
     copyPermalink,
