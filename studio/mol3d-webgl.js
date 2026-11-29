@@ -573,7 +573,7 @@ const Mol3DWebGL = (() => {
                 const a = (s * Math.PI) / 3 + Math.PI / 6;
                 hex.push(vAdd(c6, vAdd(vScale(axis, r6 * Math.cos(a)), vScale(inPlane, r6 * Math.sin(a)))));
               }
-              mb.pushSlab3D(hex, baseRgb, planeNorm, 0.26, aoValues[r.index]);
+              mb.pushSlab3D(hex, planeNorm, 0.26, baseRgb, aoValues[r.index]);
             } else {
               const c6 = vAdd(r.pos, vScale(axis, tipLen * 0.72));
               const r6 = Math.min(1.36, tipLen * 0.29);
@@ -582,7 +582,7 @@ const Mol3DWebGL = (() => {
                 const a = (s * Math.PI) / 3 + Math.PI / 6;
                 hex.push(vAdd(c6, vAdd(vScale(axis, r6 * Math.cos(a)), vScale(inPlane, r6 * Math.sin(a)))));
               }
-              mb.pushSlab3D(hex, baseRgb, planeNorm, 0.26, aoValues[r.index]);
+              mb.pushSlab3D(hex, planeNorm, 0.26, baseRgb, aoValues[r.index]);
             }
           }
         }
