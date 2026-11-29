@@ -27,7 +27,7 @@ const Mol3DWebGL = (() => {
 
     void main() {
       vec3 rv = (uRot * vec4(aPos, 1.0)).xyz;
-      float denom = max(12.0, uCamDist - rv.z);
+      float denom = max(10.0, uCamDist - rv.z);
       float persp = uCamDist / denom;
       float px = uOffset.x + rv.x * uScale * persp;
       float py = uOffset.y - rv.y * uScale * persp;
@@ -635,12 +635,12 @@ const Mol3DWebGL = (() => {
     const cy = Math.cos(yaw), sy = Math.sin(yaw);
     const cp = Math.cos(pitch), sp = Math.sin(pitch);
     const cr = Math.cos(roll), sr = Math.sin(roll);
-    const m00 = cr * cy + sr * sp * sy;
+    const m00 = cr * cy - sr * sp * sy;
     const m01 = -sr * cp;
-    const m02 = cr * sy - sr * sp * cy;
-    const m10 = sr * cy - cr * sp * sy;
+    const m02 = cr * sy + sr * sp * cy;
+    const m10 = sr * cy + cr * sp * sy;
     const m11 = cr * cp;
-    const m12 = sr * sy + cr * sp * cy;
+    const m12 = sr * sy - cr * sp * cy;
     const m20 = -cp * sy;
     const m21 = sp;
     const m22 = cp * cy;

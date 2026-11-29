@@ -909,8 +909,11 @@ const Mol3D = (() => {
         state.drag.x = e.clientX;
         state.drag.y = e.clientY;
         if (state.drag.pan) {
-          state.panX += dx;
-          state.panY += dy;
+          const rect = canvas.getBoundingClientRect();
+          const maxX = (rect.width || 680) * 0.45;
+          const maxY = (rect.height || 520) * 0.45;
+          state.panX = Math.max(-maxX, Math.min(maxX, state.panX + dx));
+          state.panY = Math.max(-maxY, Math.min(maxY, state.panY + dy));
         } else {
           state.yaw += dx * 0.009;
           state.pitch = Math.max(-1.5, Math.min(1.5, state.pitch + dy * 0.009));
@@ -943,6 +946,7 @@ const Mol3D = (() => {
       }
     };
     canvas.onlostpointercapture = () => { state.drag = null; };
+    canvas.ondblclick = () => api.resetCamera();
     canvas.addEventListener('wheel', e => {
       e.preventDefault();
       const factor = e.deltaY < 0 ? 1.09 : 0.92;

@@ -945,6 +945,30 @@ for (const page of htmlFiles) {
   assert.ok(pr.doc.getElementById('prac-challenge'), 'practical.html: #prac-challenge not injected after fitting');
   const prBtns = pr.doc.querySelectorAll('#prac-challenge button');
   assert.ok(prBtns.length >= 4, 'practical.html: expected 2-question challenge buttons');
+
+  // Verify Mol3DWebGL rotationMatrix4 matches Mol3D rotateVec exactly across pitch/yaw/roll (prevents 3D vs label separation)
+  const wglSrc = fs.readFileSync(path.join(studioDir, 'mol3d-webgl.js'), 'utf8');
+  const fnMatch = wglSrc.match(/function rotationMatrix4[\s\S]*?\n  \}/);
+  assert.ok(fnMatch, 'mol3d-webgl.js: missing rotationMatrix4');
+  const mCtx = vm.createContext({});
+  vm.runInContext(fnMatch[0], mCtx);
+  const rotateRef = (p, yaw, pitch, roll) => {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const cr = Math.cos(roll), sr = Math.sin(roll);
+    const x1 = p[0] * cy + p[2] * sy;
+    const z1 = -p[0] * sy + p[2] * cy;
+    const y2 = p[1] * cp - z1 * sp;
+    const z2 = p[1] * sp + z1 * cp;
+    return [x1 * cr - y2 * sr, x1 * sr + y2 * cr, z2];
+  };
+  for (const [yaw, pitch, roll] of [[-0.45, 0.28, 0], [-2.0, 0.95, 0], [1.2, -0.8, 0.45]]) {
+    const M = mCtx.rotationMatrix4(yaw, pitch, roll);
+    const p = [12, -18, 25];
+    const a = rotateRef(p, yaw, pitch, roll);
+    const b = [M[0]*p[0] + M[4]*p[1] + M[8]*p[2], M[1]*p[0] + M[5]*p[1] + M[9]*p[2], M[2]*p[0] + M[6]*p[1] + M[10]*p[2]];
+    assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 1e-4, `Mol3DWebGL rotation matrix desynced at (${yaw},${pitch},${roll})`);
+  }
 }
 
 console.log(`DOM + WebGL2 geometry + interactive hydration verified across all ${htmlFiles.length} Studio pages (0 uncaught errors).`);
