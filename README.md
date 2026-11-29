@@ -86,7 +86,8 @@ Every benchmark & lab state can be shared verbatim via query string using `Studi
 
 Accessible from the persistent header bar across all **19 Studio pages** ([`studio/studio-prefs.js`](studio/studio-prefs.js)):
 - **4 Audience Depth Tiers**: **Explorer** (everyday intuition), **Student** (guided hypotheses & interactive challenges), **Biologist** (catalytic sites, PAE/pLDDT & units), and **Researcher** (nested CV diagnostics, `.cif` fetching & raw CSV/JSON provenance).
-- **Bilingual EN / VI Toggle**: Translates navigation, lab banners, guided tours, glossary terms (`pLDDT`, `PAE`, `pTM & ipTM`, `Michaelis–Menten`, `Active-Learning Q-Policy`, `OOD Extrapolation`, `SMILES/STRIPES`), and station explanations live.
+- **Global Quick-Jump Palette (`Ctrl+K` / `/`)**: Search and jump immediately across all **13 labs**, **12 ML/DL/RL trainings**, and flagship **PDB/AlphaFold models** from any header bar.
+- **Bilingual EN / VI Toggle & 12-Term Glossary (`?`)**: Translates navigation, lab banners, guided tours, glossary terms (`pLDDT`, `PAE`, `pTM & ipTM`, `Calibration AUROC vs Brier/ECE`, `Hamiltonian F = −∇U`, `Deep RL PER/Dyna/SAC`, `Stability Selection`, `Missing-Wedge Cryo-ET`, `OOD Extrapolation`, `SMILES/STRIPES`), and station explanations live.
 - **Accessibility Modes**: **Okabe–Ito colorblind-safe palettes** synced across WebGL2 ribbons & 2D charts, **High Contrast**, **Reduced Motion**, large-text toggle, and keyboard 3D viewport controls (`←`/`→`).
 
 ---
