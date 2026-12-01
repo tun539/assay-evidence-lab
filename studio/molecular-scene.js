@@ -98,6 +98,9 @@ const molecularScene = (() => {
     };
   }
 
+  let syncingOrbit = false;
+  const orbitBox = get('auto-orbit');
+
   const viewers = canvases.map((cvs, idx) => {
     if (typeof Mol3D === 'undefined' || !cvs) return null;
     const v = Mol3D.createViewer(cvs, {
@@ -108,6 +111,14 @@ const molecularScene = (() => {
       showAxes: true,
       showPocket: true,
       showLigands: true,
+      onSpinChange(spinning) {
+        if (syncingOrbit) return;
+        syncingOrbit = true;
+        if (orbitBox) orbitBox.checked = Boolean(spinning);
+        const other = viewers[1 - idx];
+        if (other && other.state.autoRotate !== spinning) other.setAutoRotate(spinning);
+        syncingOrbit = false;
+      },
     });
     // Sync camera rotation between both 3D canvases when dragging or scrolling
     const origMove = cvs.onpointermove;
@@ -126,6 +137,31 @@ const molecularScene = (() => {
     };
     return v;
   });
+
+  function applyAutoOrbit(flag) {
+    const reduced = typeof StudioPrefs !== 'undefined' && Boolean(StudioPrefs.get().reducedMotion);
+    const desired = Boolean(flag) && !reduced;
+    syncingOrbit = true;
+    viewers.forEach(v => {
+      if (!v) return;
+      v.setReducedMotion(reduced);
+      v.setAutoRotate(desired);
+    });
+    if (orbitBox) orbitBox.checked = viewers.some(v => v?.state.autoRotate);
+    syncingOrbit = false;
+  }
+
+  if (orbitBox) {
+    orbitBox.addEventListener('change', () => applyAutoOrbit(orbitBox.checked));
+  }
+  if (typeof StudioPrefs !== 'undefined') {
+    applyAutoOrbit(orbitBox?.checked);
+    window.addEventListener('studio-prefs-change', p => {
+      const reduced = Boolean(p?.detail?.reducedMotion);
+      viewers.forEach(v => { if (v) v.setReducedMotion(reduced); });
+      if (reduced && orbitBox) orbitBox.checked = false;
+    });
+  }
 
   function render() {
     const { example, dose, fixed } = assay || {
@@ -186,9 +222,6 @@ const molecularScene = (() => {
     previous = now;
     const time = Number(slider.value) + delta;
     slider.value = Math.min(8, time).toFixed(3);
-    if (get('auto-orbit')?.checked) {
-      viewers.forEach(v => { if (v) v.state.yaw += delta * 0.45; });
-    }
     render();
     if (time >= 8) pause();
     else frame = requestAnimationFrame(animate);

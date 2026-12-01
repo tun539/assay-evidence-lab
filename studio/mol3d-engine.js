@@ -887,10 +887,12 @@ const Mol3D = (() => {
 
     function tickSpin(now) {
       if (!state.autoRotate || state.reducedMotion) { state.spinRaf = 0; return; }
-      const dt = Math.min(40, now - (state.lastFrame || now));
+      const dt = Math.min(40, Math.max(0, now - (state.lastFrame || now)));
       state.lastFrame = now;
-      state.yaw += dt * 0.00055;
-      render();
+      if (!state.drag && !state.tweenRaf && !(typeof document !== 'undefined' && document.hidden)) {
+        state.yaw += dt * 0.00055;
+        render();
+      }
       state.spinRaf = requestAnimationFrame(tickSpin);
     }
 
@@ -966,7 +968,7 @@ const Mol3D = (() => {
         if (options.onHover) options.onHover(null);
       }
     };
-    canvas.onlostpointercapture = () => { state.drag = null; };
+    canvas.onpointercancel = canvas.onlostpointercapture = () => { state.drag = null; };
     canvas.ondblclick = () => api.resetCamera();
     canvas.addEventListener('wheel', e => {
       e.preventDefault();
@@ -1046,6 +1048,7 @@ const Mol3D = (() => {
         if (state.reducedMotion) api.setAutoRotate(false);
       },
       setAutoRotate(flag) {
+        const prev = state.autoRotate;
         state.autoRotate = Boolean(flag) && !state.reducedMotion;
         if (state.autoRotate && !state.spinRaf) {
           state.lastFrame = performance.now();
@@ -1054,6 +1057,8 @@ const Mol3D = (() => {
           cancelAnimationFrame(state.spinRaf);
           state.spinRaf = 0;
         }
+        if (prev !== state.autoRotate && options.onSpinChange) options.onSpinChange(state.autoRotate);
+        return state.autoRotate;
       },
       orientAxes(preset) {
         if (preset === 'xy') tweenTo({ yaw: 0, pitch: 0, panX: 0, panY: 0 });

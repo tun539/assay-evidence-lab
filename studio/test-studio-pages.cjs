@@ -104,6 +104,38 @@ assert.ok(typeof ctx.Mol3D.parseCIF === 'function', 'Mol3D.parseCIF must be expo
 assert.ok(typeof ctx.Mol3D.renderThumbnail === 'function', 'Mol3D.renderThumbnail must be exported');
 assert.ok(ctx.ExpressionEngine && typeof ctx.ExpressionEngine.computeCohortSummary === 'function', 'ExpressionEngine.computeCohortSummary must be exported');
 
+// Verify auto-orbit spin state synchronization & reducedMotion guard on Mol3D.createViewer
+{
+  const spinEvents = [];
+  let rafCounter = 0;
+  const spinCtx = {
+    innerWidth: 1200,
+    Math,
+    performance: { now: () => 100 },
+    requestAnimationFrame: () => ++rafCounter,
+    cancelAnimationFrame: () => {},
+    window: {},
+    globalThis: {},
+  };
+  spinCtx.window = spinCtx;
+  spinCtx.globalThis = spinCtx;
+  vm.createContext(spinCtx);
+  vm.runInContext(fs.readFileSync(path.join(studioDir, 'mol3d-webgl.js'), 'utf8').replace(/^const Mol3DWebGL\b/m, 'var Mol3DWebGL'), spinCtx);
+  vm.runInContext(fs.readFileSync(path.join(studioDir, 'mol3d-engine.js'), 'utf8').replace(/^const Mol3D\b/m, 'var Mol3D'), spinCtx);
+  const mockCanvas = {
+    width: 400, height: 300, clientWidth: 400, clientHeight: 300, style: {},
+    getContext: () => null,
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 300 }),
+    addEventListener: () => {},
+  };
+  const v = spinCtx.Mol3D.createViewer(mockCanvas, { onSpinChange: s => spinEvents.push(s) });
+  assert.equal(v.setAutoRotate(true), true, 'setAutoRotate(true) must return true when motion allowed');
+  v.setReducedMotion(true);
+  assert.equal(v.state.autoRotate, false, 'setReducedMotion(true) must stop active spin');
+  assert.equal(v.setAutoRotate(true), false, 'setAutoRotate(true) must return false while reducedMotion active');
+  assert.deepEqual(spinEvents, [true, false], 'onSpinChange must fire symmetrically on start and reducedMotion cancel');
+}
+
 // Verify StudioPrefs global accessibility, EN/VI i18n, and glossary contracts
 assert.ok(ctx.StudioPrefs && Array.isArray(ctx.StudioPrefs.GLOSSARY) && ctx.StudioPrefs.GLOSSARY.length >= 7, 'StudioPrefs.GLOSSARY must include >= 7 terms');
 assert.equal(ctx.StudioPrefs.get().lang, 'en', 'StudioPrefs default language must be English');

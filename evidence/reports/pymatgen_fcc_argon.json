@@ -1,0 +1,16 @@
+{
+  "schema": "pymatgen-crystal-parity/1",
+  "pymatgen_version": "2024.8.9",
+  "formula": "Ar",
+  "conventional_sites": 4,
+  "spacegroup_symbol": "Fm-3m",
+  "spacegroup_number": 225,
+  "cubic_a_angstrom": 5.397164,
+  "nn_distance_pymatgen_angstrom": 3.816371,
+  "ase_eq_distance_angstrom": 3.816371,
+  "nn_abs_err_angstrom": 4.440892098500626e-16,
+  "ase_dimer_force_at_nn_ev_per_ang": -3.2360902652321856e-17,
+  "coordination_number": 12,
+  "fcc_packing_fraction": 0.74048,
+  "verdict": "PASS"
+}

@@ -892,18 +892,38 @@
     return { bpIndex: best, mx, my };
   }
 
-  function tick() {
+  let lastFrame = 0;
+
+  function tick(now) {
     if (!spinning) { rafId = 0; return; }
-    yaw += 0.008;
-    render();
+    const dt = Math.min(40, Math.max(0, now - (lastFrame || now)));
+    lastFrame = now;
+    if (!drag && !(typeof document !== 'undefined' && document.hidden)) {
+      yaw += dt * 0.00055;
+      render();
+    }
     rafId = requestAnimationFrame(tick);
   }
 
   function setSpin(on) {
-    spinning = on;
+    const reduced = typeof StudioPrefs !== 'undefined' && Boolean(StudioPrefs.get().reducedMotion);
+    spinning = Boolean(on) && !reduced;
     const btn = get('dna-spin');
-    if (btn) btn.setAttribute('aria-pressed', String(on));
-    if (on && !rafId) rafId = requestAnimationFrame(tick);
+    if (btn) btn.setAttribute('aria-pressed', String(spinning));
+    if (spinning && !rafId) {
+      lastFrame = performance.now();
+      rafId = requestAnimationFrame(tick);
+    } else if (!spinning && rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    return spinning;
+  }
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('studio-prefs-change', e => {
+      if (e?.detail?.reducedMotion) setSpin(false);
+    });
   }
 
   function reset() {
@@ -933,7 +953,6 @@
   canvas.onpointerdown = e => {
     canvas.setPointerCapture(e.pointerId);
     drag = { x: e.clientX, y: e.clientY, moved: 0 };
-    if (spinning) setSpin(false);
   };
   canvas.onpointermove = e => {
     if (drag) {
@@ -983,7 +1002,7 @@
     if (hoveredBp >= 0) { hoveredBp = -1; render(); }
     if (hoverTip) hoverTip.hidden = true;
   };
-  canvas.onlostpointercapture = () => { drag = null; };
+  canvas.onpointercancel = canvas.onlostpointercapture = () => { drag = null; };
   canvas.addEventListener('wheel', e => {
     e.preventDefault();
     const cur = Number(zoomSlider.value);

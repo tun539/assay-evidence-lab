@@ -1093,9 +1093,12 @@
     viewer.orientAxes(presets[orientStep]);
   };
   el('toggle-spin').onclick = () => {
-    const next = el('toggle-spin').getAttribute('aria-pressed') !== 'true';
-    el('toggle-spin').setAttribute('aria-pressed', String(next));
-    viewer.setAutoRotate(next);
+    const next = !viewer.state.autoRotate;
+    const activeSpin = viewer.setAutoRotate(next);
+    el('toggle-spin').setAttribute('aria-pressed', String(activeSpin));
+    if (next && !activeSpin) {
+      el('save-status').textContent = 'Auto-spin is paused while Reduced Motion is active.';
+    }
   };
   el('toggle-theme').onclick = () => {
     const nextDark = el('toggle-theme').getAttribute('aria-pressed') !== 'true';

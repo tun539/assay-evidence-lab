@@ -134,13 +134,22 @@ python -m unittest discover -s evidence
 
 ![ASE Argon Dimer Signed Force and Central-Difference Error Check](docs/assets/ase-argon-force-check.svg)
 
+### 3. `pymatgen` Crystal Parity & `PyBaMM` Electrochemistry Verifiers
+- **`pymatgen 2024.8.9` (`FCC Ar` Crystal Parity)** ([`evidence/check_pymatgen_crystal.py`](evidence/check_pymatgen_crystal.py) · [`evidence/reports/pymatgen_fcc_argon.json`](evidence/reports/pymatgen_fcc_argon.json)): Builds cubic `Fm-3m` (`#225`, `CN = 12`, packing `0.74048`) Argon crystal and verifies nearest-neighbor spacing `3.816371 Å` matches ASE equilibrium $r_{\text{eq}} = 2^{1/6}\sigma$ to `4.44e-16 Å`.
+- **`PyBaMM 25.6.0` (`Chen2020 SPM vs. DFN`)** ([`evidence/check_pybamm_battery.py`](evidence/check_pybamm_battery.py) · [`evidence/reports/pybamm_discharge_audit.json`](evidence/reports/pybamm_discharge_audit.json)): Tests electrolyte-polarization hypothesis validity across C-rates — reduced-order `SPM` stays within `10.99 mV` RMSE of full `DFN` at `0.2C` (`3.4078 V` vs `3.3967 V`) but diverges **`14.47×`** to `159.12 mV` RMSE at `2.0C` (`3.1182 V` vs `2.9081 V`).
+
+| Domain Toolchain Tier | Verified in CI & Live UI | Companion Domain Stacks (Outside Core Bio-Assay CI) |
+| :--- | :--- | :--- |
+| **Bio / Materials / Battery / ML** | `Biopython 1.85`, `ASE 3.26.0`, `pymatgen 2024.8.9`, `PyBaMM 25.6.0`, `SciPy`, `scikit-learn`, `PyTorch`, `TensorFlow` | `LAMMPS` *(periodic MSD dynamics on MPI/Linux)*, `Quantum ESPRESSO` *(plane-wave DFT)* |
+| **CFD / FEM / Instrument Hardware** | Browser WebGL2 / Symplectic / Cryo-ET / SPT engines | `Gmsh`, `OpenFOAM`, `SU2`, `CalculiX`, `Elmer`, `FEniCSx`, `CadQuery`, `OpenSCAD`, `KiCad`, `ngspice`, `Xyce`, `Yosys`, `Verilator` |
+
 ---
 
 ## Unicorn Declarative PRD SDK & Shared UI Architecture (>100× Compression)
 
-- **Shared Component & Token Core (`-69.0%` Studio CSS)**: [`studio/studio-ui.css`](studio/studio-ui.css) & [`studio/studio-ui.js`](studio/studio-ui.js) unify tokens, KPI strips, plot stages, interactive tooltips, table sorting/badges, checkpoint challenges, and blob/SVG exports across Studio workbenches — reducing total Studio CSS from `6,474` to `2,008` lines while keeping all 19 pages pixel-identical.
-- **Declarative PRD Runtime (`130×` Author Compression)**: [`studio/studio-prd-engine.js`](studio/studio-prd-engine.js) + [`scripts/compile_prd_lab.py`](scripts/compile_prd_lab.py) compile a **20-line** `.prd.json` spec ([`studio/prds/scientific-verifiers.prd.json`](studio/prds/scientific-verifiers.prd.json)) into a full interactive multi-panel benchmark workbench rendered at [`methods.html#verified-prd`](https://tun539.github.io/assay-evidence-lab/methods.html#verified-prd) (compared against a `2,600`-line bespoke workbench baseline).
-- **In-App Discovery & Fast Agent Entry (`424.3×` Token Reduction)**: Direct [`structure.html?protein=1UBQ`](https://tun539.github.io/assay-evidence-lab/structure.html?protein=1UBQ&a=0&b=1) quick-audit buttons cross-check 2dp viewer display vs. 3dp CSV vs. `Bio.PDB`, while [`AGENTS.md`](AGENTS.md) + [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) + [`studio/studio-manifest.json`](studio/studio-manifest.json) + [`.aiignore`](.aiignore) compress cold-start repository onboarding from `~899.1k` tokens down to `~2.1k` tokens (`424.3×`).
+- **Shared Component, Orbit & Token Core (`-68.9%` Studio CSS)**: [`studio/studio-ui.css`](studio/studio-ui.css) & [`studio/studio-ui.js`](studio/studio-ui.js) unify tokens, KPI strips, plot stages, interactive tooltips, challenges, and blob/SVG exports across Studio workbenches — reducing total Studio CSS from `6,474` to `2,011` lines — paired with frame-rate-independent delta-time `auto-orbit` / `spin` camera controls across `mol3d-engine.js`, `molecular-scene.js`, `atlas.js`, `gene-model.js`, `structure.js`, and `linked.js`.
+- **Declarative PRD Runtime (`118.2×` Author Compression)**: [`studio/studio-prd-engine.js`](studio/studio-prd-engine.js) + [`scripts/compile_prd_lab.py`](scripts/compile_prd_lab.py) compile a **22-line** `.prd.json` spec ([`studio/prds/scientific-verifiers.prd.json`](studio/prds/scientific-verifiers.prd.json)) into a full interactive **11-check** verifier workbench rendered at [`methods.html#verified-prd`](https://tun539.github.io/assay-evidence-lab/methods.html#verified-prd) (compared against a `2,600`-line bespoke workbench baseline).
+- **In-App Discovery & Fast Agent Entry (`379×` Token Reduction)**: Direct [`structure.html?protein=1UBQ`](https://tun539.github.io/assay-evidence-lab/structure.html?protein=1UBQ&a=0&b=1) quick-audit buttons cross-check 2dp viewer display vs. 3dp CSV vs. `Bio.PDB`, while [`AGENTS.md`](AGENTS.md) + [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) + [`studio/studio-manifest.json`](studio/studio-manifest.json) + [`.aiignore`](.aiignore) compress cold-start repository onboarding from `~904.9k` tokens down to `~2.4k` tokens (`379.1×`).
 
 ---
 
@@ -219,11 +228,13 @@ node studio/test-studio-dom.cjs
 for f in studio/*.js studio/prds/*.js scripts/*.cjs; do node --check "$f"; done
 python scripts/compile_prd_lab.py --check
 
-# 3. Run Python verification suites, Biopython/ASE checks & notebook AST/parity verification
+# 3. Run Python verification suites (Biopython, ASE, pymatgen, PyBaMM & ML parity)
 python evidence/check_ase_argon.py
+python evidence/check_pymatgen_crystal.py
+PYBAMM_DISABLE_TELEMETRY=true python evidence/check_pybamm_battery.py
 python evidence/verify_1ubq_biopython.py
 python -m unittest discover -s kinetics
-python -m unittest discover -s evidence
+PYBAMM_DISABLE_TELEMETRY=true python -m unittest discover -s evidence
 python NucleusAudit/verify.py
 python research/verify.py
 python ml/verify_notebooks.py
