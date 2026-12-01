@@ -1,103 +1,25 @@
-/* Gene Expression & Transcriptomics Atlas — Flagship Dual-Cohort & 3D Bridge Workbench */
+/* Gene Expression & Transcriptomics Atlas (shared base loaded from studio-ui.css) */
 :root {
-  --ex-bg: #f4f7f3;
-  --ex-surface: #ffffff;
-  --ex-soft: #eef5f0;
-  --ex-border: #cedcd2;
-  --ex-border-strong: #87aa98;
-  --ex-ink: #12312a;
-  --ex-muted: #435f53;
-  --ex-accent: #16483b;
-  --ex-accent-hover: #1f6351;
-  --ex-stage-bg: #081b21;
-  --ex-stage-card: #0e272f;
-  --ex-stage-border: #234c57;
-  --ex-aml: #10946d;
-  --ex-all: #d96b27;
+  --ex-bg: #f4f7f3; --ex-surface: #ffffff; --ex-soft: #eef5f0;
+  --ex-border: #cedcd2; --ex-border-strong: #87aa98;
+  --ex-ink: #12312a; --ex-muted: #435f53; --ex-accent: #16483b; --ex-accent-hover: #1f6351;
+  --ex-stage-bg: #081b21; --ex-stage-card: #0e272f; --ex-stage-border: #234c57;
+  --ex-aml: #10946d; --ex-all: #d96b27;
 }
-
-body.cb-mode {
-  --ex-accent: #005a8d;
-  --ex-accent-hover: #0072b2;
-  --ex-aml: #009e73;
-  --ex-all: #d55e00;
-}
-
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: var(--ex-bg);
-  color: var(--ex-ink);
-  font: 15px/1.55 "Inter", system-ui, -apple-system, Arial, sans-serif;
-}
-
-main.ex-main {
-  max-width: 1340px;
-  margin: 0 auto;
-  padding: 16px clamp(14px, 3vw, 38px) 56px;
-}
-
-a { color: #185743; text-underline-offset: 0.18em; }
-button, select, input { font: inherit; color: inherit; max-width: 100%; }
-button, select { cursor: pointer; }
-:focus-visible { outline: 3px solid #c97924; outline-offset: 2px; }
-[hidden] { display: none !important; }
+body.cb-mode { --ex-accent: #005a8d; --ex-accent-hover: #0072b2; --ex-aml: #009e73; --ex-all: #d55e00; }
+main.ex-main { max-width: 1340px; margin: 0 auto; padding: 16px clamp(14px, 3vw, 38px) 56px; }
 
 /* Topbar */
 .ex-topbar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 14px 20px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--ex-border);
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+  gap: 14px 20px; padding-bottom: 14px; border-bottom: 1px solid var(--ex-border);
 }
 .ex-title-wrap { min-width: 0; flex: 1 1 430px; }
-.ex-eyebrow {
-  margin: 0 0 4px;
-  font: 700 11.5px/1.3 monospace;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: #0053d6;
-}
-.ex-title-wrap h1 {
-  margin: 0 0 6px;
-  font: normal clamp(28px, 3.6vw, 44px)/1.06 Georgia, serif;
-  letter-spacing: -0.025em;
-}
-.ex-subtitle {
-  margin: 0;
-  color: var(--ex-muted);
-  font-size: 14.8px;
-  max-width: 840px;
-}
-.ex-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  align-items: center;
-}
-
-.ex-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-height: 36px;
-  padding: 6px 12px;
-  border-radius: 9px;
-  border: 1px solid var(--ex-border-strong);
-  background: var(--ex-surface);
-  color: var(--ex-ink);
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-}
-.ex-btn:hover { background: #e9f2ec; border-color: #5b8772; }
-.ex-btn.primary { background: var(--ex-accent); border-color: var(--ex-accent); color: #ffffff; }
-.ex-btn.primary:hover { background: var(--ex-accent-hover); }
+.ex-eyebrow { margin: 0 0 4px; font: 700 11.5px/1.3 monospace; letter-spacing: 0.09em; text-transform: uppercase; color: #0053d6; }
+.ex-title-wrap h1 { margin: 0 0 6px; font: normal clamp(28px, 3.6vw, 44px)/1.06 Georgia, serif; letter-spacing: -0.025em; }
+.ex-subtitle { margin: 0; color: var(--ex-muted); font-size: 14.8px; max-width: 840px; }
+.ex-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.ex-btn { border-radius: 9px; }
 .ex-btn[aria-pressed="true"] { background: #0053d6; border-color: #0053d6; color: #ffffff; }
 
 .ex-status {

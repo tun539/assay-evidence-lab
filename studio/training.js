@@ -1,12 +1,7 @@
 'use strict';
 
 (() => {
-  const get = id => document.getElementById(id);
-  const esc = s => String(s)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
+  const { byId: get, esc, downloadBlob } = StudioUI;
 
   const suite = typeof aiTrainingSuite !== 'undefined' ? aiTrainingSuite : { trains: [] };
   const allTrains = [...(suite.trains || [])];
@@ -174,9 +169,7 @@
       { label: txt('Target Studio Lab', 'Phòng Lab Đích'), val: t.targetLabel, sub: t.targetLab },
       { label: txt('Provenance Tier', 'Nguồn gốc Số liệu'), val: provText, sub: (t.notebook || '').replace('.ipynb', '') },
     ];
-    strip.innerHTML = cards.map(c => (
-      `<div class="kw-kpi"><div class="kw-kpi-label">${esc(c.label)}</div><div class="kw-kpi-val">${esc(c.val)}</div><div class="kw-kpi-sub">${esc(c.sub)}</div></div>`
-    )).join('');
+    StudioUI.renderKpis(strip, cards);
   }
 
   // --- Interactive Live Sandboxes computed on real Studio data where available ---
@@ -644,48 +637,26 @@
   }
 
   function renderChallenge(t) {
-    const grid = get('tr-challenge-questions');
-    const scoreEl = get('tr-challenge-score');
     const fb = get('tr-challenge-feedback');
-    if (!grid) return;
     const ans = getAnsState(t.id);
-    const qs = [
-      ['q1', t.challenge.q1],
-      ['q2', t.challenge.q2],
-    ];
-    let correct = 0;
-    let answered = 0;
-    grid.innerHTML = qs.map(([qk, q], qi) => {
-      const chosen = ans[qk];
-      if (chosen !== null) {
-        answered++;
-        if (chosen === q.correctIdx) correct++;
-      }
-      const optsHtml = q.options.map((opt, oi) => {
-        const pressed = chosen === oi;
-        const markCls = pressed ? (oi === q.correctIdx ? 'is-right' : 'is-wrong') : '';
-        return `<button type="button" data-q="${qk}" data-oi="${oi}" aria-pressed="${pressed}" class="${markCls}">${esc(opt)}</button>`;
-      }).join('');
-      return `<div class="tr-q-card"><p>Q${qi + 1}. ${esc(q.prompt)}</p><div class="tr-q-opts">${optsHtml}</div></div>`;
-    }).join('');
-
-    for (const btn of grid.querySelectorAll('button[data-q]')) {
-      btn.onclick = () => {
-        const qk = btn.dataset.q;
-        ans[qk] = Number(btn.dataset.oi);
+    const { answered } = StudioUI.renderChallenge({
+      gridId: 'tr-challenge-questions',
+      scoreId: 'tr-challenge-score',
+      feedbackId: 'tr-challenge-feedback',
+      questions: [['q1', t.challenge.q1], ['q2', t.challenge.q2]],
+      answers: ans,
+      prefix: txt('Score', 'Điểm'),
+      emptyMsg: txt(`Select answers above to test your understanding of ${t.code}.`, `Chọn đáp án bên trên để kiểm tra hiểu biết về ${t.code}.`),
+      onAnswer: (qk, oi) => {
+        ans[qk] = oi;
         renderChallenge(activeTrain());
-      };
-    }
-    if (scoreEl) scoreEl.textContent = `${txt('Score', 'Điểm')}: ${correct} / 2`;
-    if (fb) {
-      if (answered === 0) {
-        fb.textContent = txt(`Select answers above to test your understanding of ${t.code}.`, `Chọn đáp án bên trên để kiểm tra hiểu biết về ${t.code}.`);
-      } else {
-        const lastKey = ans.q2 !== null ? 'q2' : 'q1';
-        const qObj = t.challenge[lastKey];
-        const ok = ans[lastKey] === qObj.correctIdx;
-        fb.textContent = `${ok ? txt('Correct: ', 'Chính xác: ') : txt('Check reasoning: ', 'Kiểm tra lại lý luận: ')}${qObj.explain}`;
-      }
+      },
+    });
+    if (fb && answered > 0) {
+      const lastKey = ans.q2 !== null ? 'q2' : 'q1';
+      const qObj = t.challenge[lastKey];
+      const ok = ans[lastKey] === qObj.correctIdx;
+      fb.textContent = `${ok ? txt('Correct: ', 'Chính xác: ') : txt('Check reasoning: ', 'Kiểm tra lại lý luận: ')}${qObj.explain}`;
     }
   }
 
@@ -722,16 +693,6 @@
       ],
       rows: bRows.map((r, i) => [r[0], r[1], r[2], stackProbs[i], r[6], r[4], r[7]]),
     };
-  }
-
-  function downloadBlob(filename, content, mime) {
-    if (typeof Blob === 'undefined' || typeof URL === 'undefined' || typeof document === 'undefined') return;
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([content], { type: mime }));
-    a.download = filename;
-    document.body.append(a);
-    a.click();
-    a.remove();
   }
 
   function buildWorkspaceRun(t) {

@@ -1,0 +1,43 @@
+{
+  "schema": "assay-evidence-manifest/1",
+  "project": "Assay Evidence Studio",
+  "sharedModules": {
+    "css": ["studio/studio-ui.css", "studio/studio-nav.css", "studio/studio-prefs.css"],
+    "js": ["studio/studio-ui.js", "studio/studio-nav.js", "studio/studio-prefs.js", "studio/evidence-records.js"]
+  },
+  "labs": [
+    { "id": "home", "page": "studio/index.html", "title": "Landing & Workspace Map" },
+    { "id": "practical", "page": "studio/practical.html", "title": "Enzyme Kinetics Practical", "script": "studio/practical.js" },
+    { "id": "kinetics", "page": "studio/kinetics.html", "title": "Enzyme Kinetics 6-Model Workbench", "script": "studio/kinetics.js" },
+    { "id": "research", "page": "studio/research.html", "title": "Cytology Calibration & Ranking Benchmark", "script": "studio/research.js", "verify": "research/verify.py" },
+    { "id": "training", "page": "studio/training.html", "title": "BioAI Training & RL Foundry (12 Runs)", "script": "studio/training.js", "verify": "ml/verify_notebooks.py" },
+    { "id": "structure", "page": "studio/structure.html", "title": "3D Molecular Structure Studio", "script": "studio/structure.js", "verify": "evidence/verify_1ubq_biopython.py" },
+    { "id": "molecular", "page": "studio/molecular.html", "title": "Quantum & Ligand-Pocket Viewer", "script": "studio/molecular.js" },
+    { "id": "simulation", "page": "studio/simulation.html", "title": "MD Force Fields & ASE Argon Benchmark", "script": "studio/simulation-workbench.js", "verify": ["evidence/check_simulation.py", "evidence/check_ase_argon.py"] },
+    { "id": "tomography", "page": "studio/tomography.html", "title": "Cryo-ET 3D Reconstruction & Missing Wedge", "script": "studio/tomography-workbench.js" },
+    { "id": "transport", "page": "studio/transport.html", "title": "3D Single-Particle Tracking & Anomalous Diffusion", "script": "studio/transport-workbench.js" },
+    { "id": "audit", "page": "studio/audit.html", "title": "Segmentation & Structural Audit Workbench", "script": "studio/audit-workbench.js", "verify": "NucleusAudit/verify.py" },
+    { "id": "expression", "page": "studio/expression.html", "title": "Transcriptomics Atlas & 3D Bridge", "script": "studio/expression-workbench.js" },
+    { "id": "dna", "page": "studio/dna.html", "title": "Coding DNA GC & Codon Manifold", "script": "studio/dna.js" },
+    { "id": "language", "page": "studio/language.html", "title": "Multilingual Grounding & Physics Lab", "script": "studio/language.js" },
+    { "id": "atlas", "page": "studio/atlas.html", "title": "3D Concept Constellation Atlas", "script": "studio/atlas.js" },
+    { "id": "linked", "page": "studio/linked.html", "title": "Cross-Workbench Parameter Sensitivity", "script": "studio/linked.js" },
+    { "id": "workspace", "page": "studio/workspace.html", "title": "Evidence Workspace & Signed Export", "script": "studio/workspace.js" },
+    { "id": "customize", "page": "studio/customize.html", "title": "Preferences & Okabe-Ito Palette", "script": "studio/customize.js" },
+    { "id": "methods", "page": "studio/methods.html", "title": "Methodology, Provenance & Limitations", "script": "studio/methods.js" }
+  ],
+  "notebooks": [
+    "ml/BioAI_PyTorch_ML_RL_Suite.ipynb",
+    "ml/ClassicalML_Calibration_Omics_Suite.ipynb",
+    "ml/DeepLearning_BioStructures_Physics_Suite.ipynb",
+    "ml/MolecularLearning.ipynb",
+    "ml/MultilingualTraining.ipynb",
+    "ml/ReinforcementLearning_ActiveBioAI_Suite.ipynb"
+  ],
+  "scientificVerifiers": [
+    { "name": "1UBQ Biopython Audit", "cmd": "python evidence/verify_1ubq_biopython.py", "report": "evidence/reports/1ubq_audit.json" },
+    { "name": "ASE Ar2 Force Verification", "cmd": "python evidence/check_ase_argon.py", "report": "evidence/reports/ase_argon_dimer.json" },
+    { "name": "Evidence Unit Tests", "cmd": "python -m unittest discover -s evidence", "suite": "evidence/test_biopython_and_ase.py" },
+    { "name": "Original Simulation Metrics", "cmd": "python evidence/check_simulation.py <export.json>", "schema": "scientific-simulation/1" }
+  ]
+}

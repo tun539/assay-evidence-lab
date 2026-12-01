@@ -1,0 +1,19 @@
+# Exclude static bundled datasets, generated artifacts & offline archives from LLM discovery (cuts context tokens >100x)
+studio/*-data.js
+studio/experimental.js
+studio/gene-sequences.js
+studio/language-model.js
+studio/ubiquitin.js
+studio/survey-data.js
+studio/ase-argon-data.js
+studio/results.js
+studio/fold-catalog.js
+studio/folds/
+ml/*.ipynb
+evidence/fixtures/
+evidence/reports/
+docs/assets/
+*.zip
+*.png
+*.jpg
+__pycache__/

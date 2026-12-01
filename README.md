@@ -92,6 +92,50 @@ Accessible from the persistent header bar across all **19 Studio pages** ([`stud
 
 ---
 
+## Reproduce the scientific checks
+
+Two automated physical-verification checks validate both what reviewers see in the browser and the underlying mathematical physics ([Architecture & Token Map](docs/ARCHITECTURE.md) · [`studio/studio-manifest.json`](studio/studio-manifest.json)):
+
+```sh
+# 1. Install Biopython & ASE check dependencies (Python 3.12+)
+python -m pip install -r evidence/requirements.txt
+
+# 2. Biopython 1UBQ distance & missing-Cα UI/CSV check (requires Node 22+ & Chrome/Chromium)
+python evidence/verify_1ubq_biopython.py
+
+# 3. ASE Argon Dimer (Ar2) Lennard-Jones force vs. central difference check
+python evidence/check_ase_argon.py
+
+# 4. Run full automated evidence test suite
+python -m unittest discover -s evidence
+```
+
+### 1. Biopython `1UBQ` Distance & Missing-Cα Browser Verification (Check First)
+- **Live workbench**: [Structure Studio (`1UBQ`)](https://tun539.github.io/assay-evidence-lab/structure.html?protein=1UBQ) · **Deposited fixture**: [`evidence/fixtures/1UBQ.pdb`](evidence/fixtures/1UBQ.pdb) ([SHA-256 manifest](evidence/fixtures/1UBQ.pdb.sha256.json): `d4a6812d8951cf6594e6a0763f089e35f5a80b62acb3c117b2c5565228a7b161`, Chain `A`, Model `0`, blank `icode`, atom `CA`) · **Audit report**: [`evidence/reports/1ubq_audit.json`](evidence/reports/1ubq_audit.json).
+- Clicking three pairs in the real interface and comparing both the `#reading` readout (`2` decimals, tol `0.005 + 1e-5 Å`) and the downloaded Measurement CSV (`3` decimals, tol `0.0005 + 1e-5 Å`, `rtol=0.0`) against `Bio.PDB.PDBParser(QUIET=True)`:
+
+| Chain | Residue A | Residue B | Viewer 2dp (Å) | CSV 3dp (Å) | Bio.PDB (Å) | CSV Abs Error (Å) | 8 Å Contact | Verdict |
+| :--- | :--- | :--- |---:|---:|---:|---:|:---:|:---:|
+| `A` | `MET 1 (CA)` | `GLN 2 (CA)` | `3.80` | `3.804` | `3.804452` | `0.000452` | Yes (`≤ 8 Å`) | PASS |
+| `A` | `MET 1 (CA)` | `GLU 16 (CA)` | `5.51` | `5.506` | `5.505704` | `0.000296` | Yes (`≤ 8 Å`) | PASS |
+| `A` | `MET 1 (CA)` | `ILE 44 (CA)` | `18.23` | `18.234` | `18.233632` | `0.000368` | No (`> 8 Å`) | PASS |
+| `A` | `MET 1 (CA)` | `GLU 16` (CA omitted, test derivative) | `Unavailable` | Blocked | n/a (`CA` deleted) | n/a | Missing surfaced (`LEU 15`, `VAL 17` preserved) | PASS |
+
+- **Viewer/Protocol References**: Measurement selection and live readout cross-check align with the [Mol* Measurements workflow](https://molstar.org/viewer-docs/tips/measurements/); Studio's Cα/C4′ backbone contact map distinguishes itself explicitly from all-heavy closest-atom contacts as documented in [`mdtraj.compute_contacts`](https://www.mdtraj.org/development/api/generated/mdtraj.compute_contacts.html).
+
+### 2. ASE Argon Dimer (`Ar₂`) Force vs. Two-Energy Central Difference (Check Second)
+- **Live workbench**: [Simulation & BioEmu Workbench (`#ase-argon-section`)](https://tun539.github.io/assay-evidence-lab/simulation.html#ase-argon-section) · **Generated artifacts**: [`evidence/reports/ase_argon_dimer.csv`](evidence/reports/ase_argon_dimer.csv) · [`evidence/reports/ase_argon_dimer.json`](evidence/reports/ase_argon_dimer.json) · [ASE `LennardJones` calculator reference](https://docs.ase-lib.org/_modules/ase/calculators/lj.html).
+- Setup: nonperiodic `Atoms("Ar2", positions=[[0,0,0],[r,0,0]], pbc=False)` with `LennardJones(sigma=3.40, epsilon=0.0103, rc=10.20, smooth=False)` (`ASE 3.26.0`, `NumPy 1.26.4`) across `81` grid separations over `[3.23, 6.80] Å` plus equilibrium `r_eq = 2^(1/6)σ ≈ 3.816371 Å`.
+- Comparing `get_forces()[1, 0]` (`+x` signed force on moving Atom `1`) against `-(E(r+h) - E(r-h)) / (2h)`:
+  - At `h = 0.0001 Å`: **max `|F_ASE - F_FD| = 7.305e-09 eV/Å` at `r = 3.23000 Å`** (well below declared acceptance target `1e-07 eV/Å`).
+  - At `h/2 = 0.00005 Å`: **max `|F_ASE - F_FD| = 1.825e-09 eV/Å` at `r = 3.23000 Å`** (`4.00×` $O(h^2)$ step refinement confirmed).
+  - Sign convention: `F_x > 0` (repulsive push to the right) for `r < r_eq`, `F_x = 0` at `r_eq` (`-2.16e-17 eV/Å`), and `F_x < 0` (attractive pull leftward) for `r > r_eq`.
+- **Scope & Cutoff Convention**: `LennardJones(smooth=False)` shifts potential energy by a constant `E_shift` so `V(r_c) = 0` while keeping forces inside `r < r_c` unchanged; this check verifies internal energy–force differentiation consistency for the chosen potential parameters rather than fitting experimental Ar scattering data.
+
+![ASE Argon Dimer Signed Force and Central-Difference Error Check](docs/assets/ase-argon-force-check.svg)
+
+---
+
 ## Featured Reference Studies
 
 ### 1. Enzyme Kinetics · Puromycin (Treloar 1974)
@@ -151,7 +195,7 @@ Every push and pull request runs the full verification pipeline in [`.github/wor
 
 ```sh
 # 1. Install Python dependencies (tested on Python 3.12)
-python -m pip install -r NucleusAudit/requirements.txt
+python -m pip install -r NucleusAudit/requirements.txt -r evidence/requirements.txt
 
 # 2. Run all 10 browser-engine, rubric, config & DOM tests + JS syntax checks (Node 22+)
 node studio/test-fit.cjs
@@ -166,7 +210,9 @@ node studio/test-studio-pages.cjs
 node studio/test-studio-dom.cjs
 for f in studio/*.js scripts/*.cjs; do node --check "$f"; done
 
-# 3. Run Python verification suites & notebook AST/parity verification
+# 3. Run Python verification suites, Biopython/ASE checks & notebook AST/parity verification
+python evidence/check_ase_argon.py
+python evidence/verify_1ubq_biopython.py
 python -m unittest discover -s kinetics
 python -m unittest discover -s evidence
 python NucleusAudit/verify.py
