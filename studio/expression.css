@@ -19,8 +19,8 @@ main.ex-main { max-width: 1340px; margin: 0 auto; padding: 16px clamp(14px, 3vw,
 .ex-segmented button[aria-pressed="true"] { background: var(--ex-accent); color: #fff; }
 .ex-kpi-val { font: 700 clamp(17px, 1.8vw, 22px)/1.15 Georgia, serif; }
 .ex-controls-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 14px; padding: 12px 14px; background: var(--ex-surface); border: 1px solid var(--ex-border); border-radius: 14px; margin-bottom: 14px; align-items: end; }
-.ex-controls-bar label { display: grid; gap: 4px; font-size: 12px; font-weight: 700; color: var(--ex-muted); }
-.ex-controls-bar select { min-height: 36px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--ex-border-strong); background: var(--ex-soft); font-size: 13px; font-weight: 600; }
+.ex-controls-bar label, .ex-field { display: grid; gap: 4px; min-width: 0; font-size: 12px; font-weight: 700; color: var(--ex-muted); }
+.ex-controls-bar select { width: 100%; min-width: 0; min-height: 36px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--ex-border-strong); background: var(--ex-soft); font-size: 13px; font-weight: 600; text-overflow: ellipsis; }
 .ex-stage-card { background: var(--ex-stage-bg); color: #edf7f3; border: 1px solid var(--ex-stage-border); border-radius: 16px; padding: 15px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .ex-stage-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
 .ex-stage-head h2 { margin: 0; font: normal 20px/1.15 Georgia, serif; color: #fff; }
@@ -63,4 +63,5 @@ tr.ex-row-selected { background: #e8f5ee; }
 .ex-waterfall-info { padding: 10px 14px; background: rgba(255, 255, 255, 0.06); border-top: 1px solid rgba(164, 214, 200, 0.2); font-size: 12.8px; color: #d3ede5; }
 @media (max-width: 1120px) { .ex-controls-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 920px) { .ex-split-2, .ex-leak-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 680px) { .ex-controls-bar { grid-template-columns: minmax(0, 1fr); } .ex-table-controls label { width: 100%; } }
 @media (max-width: 600px) { .ex-controls-bar { grid-template-columns: minmax(0, 1fr); } .ex-table-controls label { width: 100%; flex-wrap: wrap; } }
