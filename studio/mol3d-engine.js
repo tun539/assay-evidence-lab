@@ -301,12 +301,14 @@ const Mol3D = (() => {
       ligands,
       ligandBonds,
       ionLinks,
+      missingBackbone: Array.isArray(spec.missingBackbone) ? spec.missingBackbone : [],
     };
   }
 
   function finalizeParsedChains(chainMap, ligands, hasPlddtLike, title, sourceLabel) {
     const nucleic = new Set(['A', 'U', 'G', 'C', 'DA', 'DT', 'DG', 'DC']);
     const chains = [];
+    const missingBackbone = [];
     for (const [ch, resMap] of chainMap.entries()) {
       const items = [...resMap.values()].sort((a, b) => a.resSeq - b.resSeq);
       const isNuc = items.some(it => nucleic.has(it.res));
@@ -315,7 +317,13 @@ const Mol3D = (() => {
       for (const it of items) {
         if (isNuc) {
           const anchor = it.atoms["C4'"] || it.atoms['P'];
-          if (!anchor) continue;
+          if (!anchor) {
+            missingBackbone.push({
+              chainId: ch, resName: it.res, resSeq: it.resSeq, atom: "C4'/P",
+              label: `Chain ${ch} · ${it.res} ${it.resSeq}: C4'/P coordinate unavailable.`,
+            });
+            continue;
+          }
           const tip = it.atoms['C4'] || it.atoms['C6'] || it.atoms['N1'] || it.atoms['N9'];
           rows.push(tip
             ? [it.res, it.resSeq, anchor[0], anchor[1], anchor[2], anchor[3], tip[0], tip[1], tip[2]]
@@ -331,6 +339,11 @@ const Mol3D = (() => {
             extra.push({ name: aname, el, xyz: [aval[0], aval[1], aval[2]] });
           }
           atomMap.push(extra.length ? extra : null);
+        } else {
+          missingBackbone.push({
+            chainId: ch, resName: it.res, resSeq: it.resSeq, atom: 'CA',
+            label: `Chain ${ch} · ${it.res} ${it.resSeq}: Cα coordinate unavailable.`,
+          });
         }
       }
       if (rows.length) {
@@ -356,6 +369,7 @@ const Mol3D = (() => {
       hasPlddt: hasPlddtLike,
       chains,
       ligands,
+      missingBackbone,
     });
   }
 
@@ -365,9 +379,12 @@ const Mol3D = (() => {
     let bMax = 0, bMin = 999;
 
     for (const line of text.split(/\r?\n/)) {
+      if (line.startsWith('ENDMDL')) break;
       if (line.startsWith('ATOM  ')) {
         const alt = line[16] || ' ';
         if (alt !== ' ' && alt !== 'A') continue;
+        const icode = (line[26] || ' ').trim();
+        if (icode) continue;
         const atom = line.slice(12, 16).trim();
         const res = line.slice(17, 20).trim();
         const ch = line[21] || 'A';
@@ -454,6 +471,10 @@ const Mol3D = (() => {
           return idx >= 0 ? tok[idx] : '.';
         };
         const grp = getCol('group_PDB');
+        const mdl = getCol('pdbx_PDB_model_num');
+        if (mdl !== '.' && mdl !== '?' && mdl !== '1') continue;
+        const icode = getCol('pdbx_PDB_ins_code');
+        if (icode !== '.' && icode !== '?' && icode !== '') continue;
         const alt = getCol('label_alt_id');
         if (alt !== '.' && alt !== '?' && alt !== 'A') continue;
         const atom = getCol('label_atom_id').replace(/"/g, '');

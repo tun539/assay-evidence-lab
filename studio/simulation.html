@@ -6,6 +6,7 @@
 <meta name="description" content="Molecular Force-Field, Symplectic Integrator &amp; Biomolecular Ensemble Simulation Workbench: MACE MLIPs, MDsim Hamiltonian stability, Vibrational Power Spectra, BioEmu conformational ensembles, 2D Ramachandran &amp; Müller–Brown free-energy landscapes, and WebGL2 3D protein breathing.">
 <title>Simulation &amp; ML Force-Field Workbench · Assay Evidence Studio</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="studio-ui.css">
 <link rel="stylesheet" href="studio-nav.css">
 <link rel="stylesheet" href="studio-prefs.css">
 <link rel="stylesheet" href="simulation.css">
@@ -17,6 +18,7 @@
 <script defer src="mol3d-webgl.js"></script>
 <script defer src="mol3d-engine.js"></script>
 <script defer src="sim-engine.js"></script>
+<script defer src="ase-argon-data.js"></script>
 <script defer src="evidence-records.js"></script>
 <script defer src="simulation-workbench.js"></script>
 <script defer src="studio-nav.js"></script>
@@ -236,6 +238,32 @@
         <textarea id="decision" placeholder="Recommend adding DFT anchor x*, switching to a symplectic integrator, or applying Metadynamics/BioEmu."></textarea>
       </div>
     </div>
+  </section>
+
+  <!-- Argon Dimer Force Check (ASE) -->
+  <section class="sw-section-card" id="ase-argon-section" aria-labelledby="ase-argon-title">
+    <div class="sw-card-head">
+      <div>
+        <h2 id="ase-argon-title">Argon dimer force check (ASE)</h2>
+        <p style="margin:3px 0 0;font-size:13.5px;color:#486358">Precomputed ASE <code>LennardJones</code> benchmark on isolated <code>Ar2</code> (atom 0 fixed at origin; plotted signed force acts on displaced atom 1 along <code>+x</code>).</p>
+      </div>
+      <div class="sw-chip-group">
+        <span class="sw-eq-pill" id="ase-badge">Precomputed ASE 3.26.0</span>
+        <button type="button" class="sw-mini-btn" id="ase-dl-csv">Download ASE CSV</button>
+        <a class="sw-mini-btn" href="https://github.com/tun539/assay-evidence-lab/blob/main/evidence/reports/ase_argon_dimer.csv" target="_blank" rel="noopener noreferrer">CSV artifact ↗</a>
+        <a class="sw-mini-btn" href="https://github.com/tun539/assay-evidence-lab/blob/main/evidence/reports/ase_argon_dimer.json" target="_blank" rel="noopener noreferrer">JSON report ↗</a>
+      </div>
+    </div>
+    <p id="ase-summary-line" style="margin:8px 0 10px;font-size:13.5px;color:#183b32;font-weight:600"></p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px">
+      <div class="sw-plot-stage">
+        <svg class="sim-plot" id="ase-force-svg" viewBox="0 0 560 270" role="img" aria-label="ASE signed x-force on Argon atom 1 vs two-energy central difference"></svg>
+      </div>
+      <div class="sw-plot-stage">
+        <svg class="sim-plot" id="ase-error-svg" viewBox="0 0 560 270" role="img" aria-label="Absolute discrepancy between ASE force and two-energy central difference"></svg>
+      </div>
+    </div>
+    <p id="ase-method-note" style="margin:10px 0 0;font-size:13px;color:#486358"></p>
   </section>
 
   <!-- Scientific Provenance & Independent Checkers -->

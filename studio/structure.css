@@ -33,26 +33,14 @@ body.cb-mode {
   --af-vlow: #bb5566;
 }
 
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: var(--af-bg);
-  color: var(--af-ink);
-  font: 15px/1.55 "Inter", system-ui, -apple-system, Arial, sans-serif;
-}
-
+body { background: var(--af-bg); color: var(--af-ink); }
 main.af-main {
   max-width: 1320px;
   margin: 0 auto;
   padding: 12px clamp(14px, 3vw, 36px) 52px;
 }
 
-#load-status:empty, #save-status:empty { display: none; }
-
-a { color: #195643; text-underline-offset: 0.18em; }
-button, select, input { font: inherit; color: inherit; }
-button, select { cursor: pointer; }
-:focus-visible { outline: 3px solid #c97924; outline-offset: 2px; }
+#load-status:empty { display: none; }
 
 /* Specimen header bar */
 .af-topbar {

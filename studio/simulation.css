@@ -1,104 +1,13 @@
-/* Publication-Grade Molecular Force-Field, Symplectic MD & Biomolecular Ensemble Workbench */
+/* Molecular Force-Field & Ensemble Workbench (shared base loaded from studio-ui.css) */
 :root {
-  --sw-bg: #f4f7f3;
-  --sw-surface: #ffffff;
-  --sw-surface-soft: #f1f6f2;
-  --sw-border: #cfddd3;
-  --sw-border-strong: #93afa0;
-  --sw-ink: #12312a;
-  --sw-muted: #486358;
-  --sw-accent: #17493d;
-  --sw-accent-hover: #216554;
-  --sw-ref: #0b7a5c;
-  --sw-hat: #b85627;
-  --sw-ood: #7c3aed;
-  --sw-active: #e11d48;
+  --sw-bg: #f4f7f3; --sw-surface: #ffffff; --sw-surface-soft: #f1f6f2;
+  --sw-border: #cfddd3; --sw-border-strong: #93afa0;
+  --sw-ink: #12312a; --sw-muted: #486358;
+  --sw-accent: #17493d; --sw-accent-hover: #216554;
+  --sw-ref: #0b7a5c; --sw-hat: #b85627; --sw-ood: #7c3aed; --sw-active: #e11d48;
 }
-
-body.cb-mode {
-  --sw-ref: #0072b2;
-  --sw-hat: #d55e00;
-  --sw-ood: #cc79a7;
-  --sw-active: #882255;
-}
-
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: var(--sw-bg);
-  color: var(--sw-ink);
-  font: 15px/1.55 "Inter", system-ui, -apple-system, Arial, sans-serif;
-}
-
-main.sw-main {
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 14px clamp(14px, 3vw, 36px) 58px;
-}
-
-a { color: #185743; text-underline-offset: 0.18em; }
-button, select, input, textarea { font: inherit; color: inherit; max-width: 100%; }
-button, select { cursor: pointer; }
-:focus-visible { outline: 3px solid #c97924; outline-offset: 2px; }
-[hidden] { display: none !important; }
-#save-status:empty { display: none; }
-
-/* Executive Topbar */
-.sw-topbar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 12px 20px;
-  margin-bottom: 12px;
-}
-.sw-title-wrap { min-width: 0; flex: 1 1 390px; }
-.sw-eyebrow {
-  margin: 0 0 3px;
-  font: 700 11.5px/1.3 "Inter", monospace;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: #256650;
-}
-.sw-title-wrap h1 {
-  margin: 0 0 5px;
-  font: normal clamp(26px, 3.4vw, 40px)/1.08 Georgia, serif;
-  letter-spacing: -0.02em;
-}
-.sw-subtitle {
-  margin: 0;
-  color: var(--sw-muted);
-  font-size: 14.5px;
-  max-width: 800px;
-}
-.sw-top-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-.sw-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 38px;
-  padding: 6px 13px;
-  border-radius: 8px;
-  border: 1px solid var(--sw-border-strong);
-  background: var(--sw-surface);
-  color: var(--sw-ink);
-  font-size: 13.5px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background 0.14s ease, border-color 0.14s ease;
-}
-.sw-btn:hover { background: #eaf2ec; border-color: #628c77; }
-.sw-btn.primary {
-  background: var(--sw-accent);
-  border-color: var(--sw-accent);
-  color: #ffffff;
-}
-.sw-btn.primary:hover { background: var(--sw-accent-hover); }
+body.cb-mode { --sw-ref: #0072b2; --sw-hat: #d55e00; --sw-ood: #cc79a7; --sw-active: #882255; }
+.sw-btn { min-height: 38px; padding: 6px 13px; font-size: 13.5px; }
 .sw-btn.accent-rose {
   background: #fff1f4;
   border-color: #f43f5e;

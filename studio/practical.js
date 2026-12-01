@@ -1,6 +1,6 @@
 'use strict';
 
-const byId = id => document.getElementById(id);
+const { byId, esc, downloadBlob: download } = StudioUI;
 const value = id => byId(id).value.trim();
 
 const PRESETS = {
@@ -60,14 +60,6 @@ let colabRef = null;
 let pracAnswers = { q1: null, q2: null };
 let activePreset = 'puromycin';
 let cbMode = typeof document !== 'undefined' && document.body.classList.contains('cb-mode');
-
-function esc(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
 
 function fmtTick(v) {
   if (!Number.isFinite(v) || Math.abs(v) < 1e-12) return '0';
@@ -450,15 +442,6 @@ function showTask() {
 function addTableRow(id, items) {
   const row = byId(id).insertRow();
   for (const item of items) row.insertCell().textContent = item;
-}
-
-function download(name, content, type) {
-  const url = URL.createObjectURL(new Blob([content], { type }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 async function loadCsvFile(file) {

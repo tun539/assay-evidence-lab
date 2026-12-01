@@ -197,10 +197,11 @@
       : null;
     const interCount = contacts.length - intraContacts.length;
     el('network').textContent =
-      `${contacts.length} contacts within ${cutoff} Å`
+      `${contacts.length} Cα/C4′ backbone contacts within ${cutoff} Å`
       + (interCount ? ` (${interCount} inter-chain interface contacts)` : '')
       + ` · Mean degree ${(2 * contacts.length / Math.max(1, n)).toFixed(2)}`
-      + (order !== null ? ` · Relative contact order ${order.toFixed(3)}` : '');
+      + (order !== null ? ` · Relative contact order ${order.toFixed(3)}` : '')
+      + ' (Cα distance matrix, distinct from closest-heavy-atom contacts).';
   }
 
   function renderChainTracks() {
@@ -683,11 +684,40 @@
       : 'Select answers above to verify your structural reading.';
   }
 
+  function findMissingBackbone(token) {
+    if (!active || !Array.isArray(active.missingBackbone) || !String(token).startsWith('missing:')) return null;
+    const [, ch, seq] = String(token).split(':');
+    return active.missingBackbone.find(m => m.chainId === ch && String(m.resSeq) === seq) || null;
+  }
+
   function updateSelection() {
     if (!active) return;
-    const a = Number(el('a').value), b = Number(el('b').value);
+    const aRaw = el('a').value, bRaw = el('b').value;
+    const missA = findMissingBackbone(aRaw), missB = findMissingBackbone(bRaw);
+    if (missA || missB) {
+      const msg = [missA?.label, missB?.label].filter(Boolean).join(' · ');
+      el('reading').textContent = 'Unavailable';
+      el('gap').textContent = msg;
+      el('neighbors').replaceChildren(new Option('Coordinate unavailable', ''));
+      el('inspect').disabled = true;
+      el('save').disabled = true;
+      el('save-evidence').disabled = true;
+      el('focus-a').disabled = Boolean(missA);
+      drawMatrixOverlay();
+      return;
+    }
+    el('save').disabled = false;
+    el('save-evidence').disabled = false;
+    el('focus-a').disabled = false;
+    const a = Number(aRaw), b = Number(bRaw);
     const ra = active.residues[a], rb = active.residues[b];
-    if (!ra || !rb) return;
+    if (!ra || !rb) {
+      el('reading').textContent = 'Unavailable';
+      el('gap').textContent = 'Selected coordinate unavailable.';
+      el('save').disabled = true;
+      el('save-evidence').disabled = true;
+      return;
+    }
     const d = Mol3D.vDist(ra.xyz, rb.xyz);
     el('reading').textContent = d.toFixed(2) + ' Å';
     const sameChain = ra.chainIndex === rb.chainIndex;
@@ -784,7 +814,9 @@
     el('heading').textContent = model.name;
     document.title = model.name + ' · Assay Evidence Studio';
     el('intro').textContent = model.summary || model.subtitle;
-    el('load-status').textContent = `${model.residues.length} backbone positions · ${model.chains.length} ${model.chains.length === 1 ? 'entity' : 'entities'}${model.ligands.length ? ' + ions/ligands' : ''}`;
+    const missList = Array.isArray(model.missingBackbone) ? model.missingBackbone : [];
+    const missText = missList.length ? ' · ' + missList.map(m => m.label).join(' · ') : '';
+    el('load-status').textContent = `${model.residues.length} backbone positions · ${model.chains.length} ${model.chains.length === 1 ? 'entity' : 'entities'}${model.ligands.length ? ' + ions/ligands' : ''}${missText}`;
     el('save-status').textContent = '';
 
     if (catItem && catItem.group === 'gene') {
@@ -814,10 +846,34 @@
     el('color-mode').value = defaultCol;
     viewer.setColorMode(defaultCol);
 
+    const missingByChain = new Map();
+    for (const m of (model.missingBackbone || [])) {
+      if (!missingByChain.has(m.chainId)) missingByChain.set(m.chainId, []);
+      missingByChain.get(m.chainId).push(m);
+    }
+    const pairEntries = [];
+    const seenMissing = new Set();
+    model.residues.forEach((r, idx) => {
+      for (const m of (missingByChain.get(r.chainId) || [])) {
+        const mk = `${m.chainId}:${m.resSeq}`;
+        if (!seenMissing.has(mk) && m.resSeq < r.resSeq) {
+          seenMissing.add(mk);
+          pairEntries.push([`${model.chains.length > 1 ? m.chainId + ':' : ''}${m.resName} ${m.resSeq} (${m.atom} unavailable)`, `missing:${mk}`]);
+        }
+      }
+      pairEntries.push([resLabel(r), String(idx)]);
+    });
+    for (const m of (model.missingBackbone || [])) {
+      const mk = `${m.chainId}:${m.resSeq}`;
+      if (!seenMissing.has(mk)) {
+        seenMissing.add(mk);
+        pairEntries.push([`${model.chains.length > 1 ? m.chainId + ':' : ''}${m.resName} ${m.resSeq} (${m.atom} unavailable)`, `missing:${mk}`]);
+      }
+    }
     for (const id of ['a', 'b']) {
       const sel = el(id);
       sel.replaceChildren();
-      model.residues.forEach((r, idx) => sel.add(new Option(resLabel(r), String(idx))));
+      for (const [text, val] of pairEntries) sel.add(new Option(text, val));
     }
     const defaultA = model.id === 'P00359' && model.residues.length > 177 ? 149 : (model.residues.length > 48 ? Math.min(24, Math.floor(model.residues.length * 0.08)) : 0);
     const initA = Number.isInteger(initialRes) && initialRes >= 0 && initialRes < model.residues.length ? initialRes : defaultA;
@@ -1113,7 +1169,10 @@
         badge: isCif ? 'Local mmCIF Upload' : 'Local PDB Upload',
         defaultColor: model.hasPlddt ? 'plddt' : (model.chains.length > 1 ? 'chain' : 'spectrum'),
       });
-      el('load-status').textContent = `Loaded ${file.name} 100% locally in browser · zero server upload`;
+      const missSuffix = model.missingBackbone?.length
+        ? ' · ' + model.missingBackbone.map(m => m.label).join(' · ')
+        : '';
+      el('load-status').textContent = `Loaded ${file.name} 100% locally in browser · zero server upload${missSuffix}`;
     } catch (err) {
       el('load-status').textContent = 'Could not load structure file: ' + err.message;
     }
@@ -1248,7 +1307,12 @@
 
   el('save').onclick = () => {
     if (!active) return;
+    if (findMissingBackbone(el('a').value) || findMissingBackbone(el('b').value)) {
+      el('save-status').textContent = 'Measurement CSV blocked: selected residue lacks a backbone coordinate.';
+      return;
+    }
     const ra = active.residues[Number(el('a').value)], rb = active.residues[Number(el('b').value)];
+    if (!ra || !rb) return;
     const csv = 'structure,source,chain_a,residue_a,chain_b,residue_b,distance_angstrom\n'
       + [active.id, active.source, ra.chainId, `${ra.resName} ${ra.resSeq}`, rb.chainId, `${rb.resName} ${rb.resSeq}`, Mol3D.vDist(ra.xyz, rb.xyz).toFixed(3)].join(',') + '\n';
     downloadBlob(`${active.id}-${ra.resSeq}-${rb.resSeq}.csv`, csv, 'text/csv');
@@ -1268,8 +1332,13 @@
   };
   el('save-evidence').onclick = () => {
     if (!active) return;
+    if (findMissingBackbone(el('a').value) || findMissingBackbone(el('b').value)) {
+      el('save-status').textContent = 'Save blocked: selected residue lacks a backbone coordinate.';
+      return;
+    }
     const aIdx = Number(el('a').value), bIdx = Number(el('b').value);
     const ra = active.residues[aIdx], rb = active.residues[bIdx];
+    if (!ra || !rb) return;
     const distance = Mol3D.vDist(ra.xyz, rb.xyz);
     try {
       evidenceRecords.capture({

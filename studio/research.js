@@ -1,7 +1,7 @@
 'use strict';
 
 (() => {
-  const get = id => document.getElementById(id);
+  const { byId: get, esc, downloadBlob: downloadFile } = StudioUI;
   const fmt4 = n => n.toFixed(4);
   const fmt3 = n => n.toFixed(3);
   const cell = (row, value) => {
@@ -15,12 +15,6 @@
   const BOX = { x0: 58, x1: 534, y0: 22, y1: 264, w: 476, h: 242 };
   const px = (v, min = 0, max = 1) => BOX.x0 + ((v - min) / (max - min || 1)) * BOX.w;
   const py = (v, min = 0, max = 1) => BOX.y1 - ((v - min) / (max - min || 1)) * BOX.h;
-
-  const esc = s => String(s)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
 
   function getPalette() {
     const cb = document.body.classList.contains('cb-mode');
@@ -677,9 +671,7 @@
       ['Sens / Spec @ τ', `${(100 * st.sens).toFixed(1)}% / ${(100 * st.spec).toFixed(1)}%`, `Prec ${precStr} · F1 ${fmt3(st.f1)} at τ=${state.threshold.toFixed(2)}`],
       ['Net Clinical Benefit', nbStr, nbSub],
     ];
-    strip.innerHTML = cards.map(([lbl, val, sub]) =>
-      `<article class="kw-kpi"><span class="kw-kpi-label">${esc(lbl)}</span><strong class="kw-kpi-val">${esc(val)}</strong><span class="kw-kpi-sub">${esc(sub)}</span></article>`
-    ).join('');
+    StudioUI.renderKpis(strip, cards.map(([label, val, sub]) => ({ label, val, sub })));
   }
 
   function renderOutcomes() {
@@ -945,15 +937,6 @@
       syncTabButtons();
       render();
     };
-  }
-
-  function downloadFile(name, content, type) {
-    const url = URL.createObjectURL(new Blob([content], { type }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   get('export-left-svg').onclick = () => {

@@ -1771,6 +1771,7 @@
     e.currentTarget.setAttribute('aria-pressed', String(state.colorblind));
     if (typeof StudioPrefs !== 'undefined') StudioPrefs.save({ colorblind: state.colorblind });
     computeAndRender();
+    renderAseArgonSection();
   });
 
   // Active-Learning "+ Add DFT Query x*" Live Loop!
@@ -2164,7 +2165,70 @@
       : 'Test why static force accuracy is not enough: audit OOD potential holes, symplectic Hamiltonian conservation, vibrational spectra, and barrier-trapped MD vs. BioEmu equilibrium ensembles.');
     setText('save-evidence', vi ? 'Lưu vào workspace' : 'Save to workspace');
     updateAudienceNote();
-    if (!skipRender && currentResult) computeAndRender();
+    if (!skipRender) {
+      if (currentResult) computeAndRender();
+      renderAseArgonSection();
+    }
+  }
+
+  function renderAseArgonSection() {
+    if (typeof aseArgonBenchmark === 'undefined') return;
+    const d = aseArgonBenchmark;
+    const fSvg = byId('ase-force-svg');
+    const eSvg = byId('ase-error-svg');
+    if (!fSvg || !eSvg || !Array.isArray(d.rows) || !d.rows.length) return;
+    const cb = state.colorblind;
+    const cLine = cb ? '#0072b2' : '#0b7a5c';
+    const cErr = cb ? '#d55e00' : '#b85627';
+    const cEq = '#7c3aed';
+    const rows = d.rows; // [r, E, F_ase, F_fd, err, err_half]
+    const rMin = rows[0][0], rMax = rows[rows.length - 1][0];
+    const fVals = rows.map(r => r[2]);
+    const fMin = Math.min(...fVals), fMax = Math.max(...fVals);
+    const eMax = Math.max(1e-12, Math.max(...rows.map(r => r[4])) * 1.18);
+    const pad = { l: 64, r: 18, t: 28, b: 40 }, W = 560, H = 270;
+    const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+    const px = x => pad.l + ((x - rMin) / (rMax - rMin)) * pw;
+    const pyF = y => pad.t + (1 - (y - fMin) / (fMax - fMin)) * ph;
+    const pyE = y => pad.t + (1 - y / eMax) * ph;
+
+    const fPath = rows.map((r, i) => `${i === 0 ? 'M' : 'L'}${px(r[0]).toFixed(1)},${pyF(r[2]).toFixed(1)}`).join(' ');
+    const markers = rows.filter((_, i) => i % 3 === 0).map(r => `<circle cx="${px(r[0]).toFixed(1)}" cy="${pyF(r[3]).toFixed(1)}" r="2.6" fill="none" stroke="${cErr}" stroke-width="1.35"/>`).join('');
+    const yZero = pyF(0), xEq = px(d.equilibrium_r_angstrom);
+    fSvg.innerHTML = [
+      `<rect width="${W}" height="${H}" fill="#fbfdfb" rx="8"/>`,
+      `<text x="${pad.l}" y="19" font-size="12" font-weight="700" fill="#13312a">Signed F_x(r) on Atom 1 (eV/Å) · ASE vs 2-Energy FD</text>`,
+      `<line x1="${pad.l}" y1="${yZero.toFixed(1)}" x2="${W - pad.r}" y2="${yZero.toFixed(1)}" stroke="#849e91" stroke-dasharray="4 3"/>`,
+      `<line x1="${xEq.toFixed(1)}" y1="${pad.t}" x2="${xEq.toFixed(1)}" y2="${H - pad.b}" stroke="${cEq}" stroke-dasharray="4 3"/>`,
+      `<path d="${fPath}" fill="none" stroke="${cLine}" stroke-width="2.3"/>`,
+      markers,
+      `<text x="${(xEq + 5).toFixed(1)}" y="${pad.t + 14}" font-size="11" font-weight="700" fill="${cEq}">r_eq = ${d.equilibrium_r_angstrom.toFixed(3)} Å (F=0)</text>`,
+      `<text x="${pad.l + pw / 2}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#486358">Separation r (Å): Repulsion (F&gt;0) &lt; r_eq &lt; Attraction (F&lt;0)</text>`,
+    ].join('');
+
+    const ePath = rows.map((r, i) => `${i === 0 ? 'M' : 'L'}${px(r[0]).toFixed(1)},${pyE(r[4]).toFixed(1)}`).join(' ');
+    const rxMax = px(d.max_error_r_angstrom), ryMax = pyE(d.max_abs_error_ev_per_ang);
+    eSvg.innerHTML = [
+      `<rect width="${W}" height="${H}" fill="#fbfdfb" rx="8"/>`,
+      `<text x="${pad.l}" y="19" font-size="12" font-weight="700" fill="#13312a">Discrepancy |F_ASE − F_FD| (eV/Å, h=${d.h_angstrom} Å)</text>`,
+      `<text x="${pad.l - 6}" y="${pad.t + 8}" text-anchor="end" font-size="10.5" fill="#486358">${eMax.toExponential(1)}</text>`,
+      `<text x="${pad.l - 6}" y="${H - pad.b}" text-anchor="end" font-size="10.5" fill="#486358">0</text>`,
+      `<path d="${ePath}" fill="none" stroke="${cErr}" stroke-width="2.1"/>`,
+      `<circle cx="${rxMax.toFixed(1)}" cy="${ryMax.toFixed(1)}" r="4.5" fill="#b91c1c"/>`,
+      `<text x="${pad.l + 6}" y="${pad.t + 16}" font-size="11.5" font-weight="700" fill="#991b1b">Max |ΔF| = ${d.max_abs_error_ev_per_ang.toExponential(3)} eV/Å at r = ${d.max_error_r_angstrom.toFixed(3)} Å</text>`,
+      `<text x="${pad.l + pw / 2}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#486358">Separation r (Å) · target ≤ ${d.acceptance_target_ev_per_ang.toExponential(0)} eV/Å</text>`,
+    ].join('');
+
+    setText('ase-badge', `Precomputed ASE ${d.ase_version}`);
+    setText('ase-summary-line', `σ=${d.sigma_angstrom} Å, ε=${d.epsilon_ev} eV, cutoff=${d.cutoff_angstrom} Å (smooth=${d.smooth}), h=${d.h_angstrom} Å -> max error ${d.max_abs_error_ev_per_ang.toExponential(3)} eV/Å at r=${d.max_error_r_angstrom.toFixed(3)} Å (h/2=${d.h_half_angstrom} Å -> ${d.max_abs_error_half_h_ev_per_ang.toExponential(3)} eV/Å).`);
+    setText('ase-method-note', `Rerun locally: python evidence/check_ase_argon.py. ${d.model_note}`);
+    const dlBtn = byId('ase-dl-csv');
+    if (dlBtn) {
+      dlBtn.onclick = () => {
+        const lines = ['separation_angstrom,energy_ev,f_ase_x_ev_per_ang,f_fd_x_ev_per_ang,abs_error_ev_per_ang,abs_error_half_h_ev_per_ang', ...rows.map(r => r.join(','))];
+        downloadFile('ase_argon_dimer.csv', lines.join('\n') + '\n', 'text/csv');
+      };
+    }
   }
 
   window.addEventListener('studio-prefs-change', e => syncGlobalPrefs(e.detail, false));
@@ -2172,5 +2236,6 @@
   if (typeof StudioPrefs !== 'undefined') syncGlobalPrefs(StudioPrefs.get(), true);
   buildControls();
   computeAndRender();
+  renderAseArgonSection();
   updateAudienceNote();
 })();

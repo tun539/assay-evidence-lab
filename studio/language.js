@@ -1,7 +1,7 @@
 'use strict';
 
 (() => {
-  const get = id => document.getElementById(id);
+  const { byId: get, esc, downloadBlob } = StudioUI;
   let activeModel = languageModel;
   let vocab = [];
   let meanings = [];
@@ -96,14 +96,6 @@
   let animation = 0;
   let colorblind = typeof StudioPrefs !== 'undefined' ? Boolean(StudioPrefs.get().colorblind) : false;
   let answers = { q1: null, q2: null };
-
-  function esc(str) {
-    return String(str ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
 
   function palette() {
     return colorblind
@@ -1091,15 +1083,6 @@
       ? notes.join(' ')
       : 'Answer both questions grounded in the current command to verify your understanding.';
     box.append(head, grid, fb);
-  }
-
-  function downloadBlob(filename, content, mime) {
-    const url = URL.createObjectURL(new Blob([content], { type: mime }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   // Event wiring

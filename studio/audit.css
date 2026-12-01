@@ -1,111 +1,13 @@
-/* Publication-Grade Cellpose Instance Segmentation & AlphaFold Structural Confidence Audit Workbench */
+/* Cellpose & AlphaFold Audit Workbench (shared base loaded from studio-ui.css) */
 :root {
-  --au-bg: #f4f7f3;
-  --au-surface: #ffffff;
-  --au-surface-soft: #eef5f0;
-  --au-border: #cfddd3;
-  --au-border-strong: #8daf9e;
-  --au-ink: #12312a;
-  --au-muted: #466156;
-  --au-accent: #17493d;
-  --au-accent-hover: #216554;
-  --au-stage-bg: #081c22;
-  --au-stage-card: #0e2831;
-  --au-stage-border: #234c58;
-  --au-gold: #f5c451;
+  --au-bg: #f4f7f3; --au-surface: #ffffff; --au-surface-soft: #eef5f0;
+  --au-border: #cfddd3; --au-border-strong: #8daf9e;
+  --au-ink: #12312a; --au-muted: #466156; --au-accent: #17493d; --au-accent-hover: #216554;
+  --au-stage-bg: #081c22; --au-stage-card: #0e2831; --au-stage-border: #234c58; --au-gold: #f5c451;
 }
-
-body.cb-mode {
-  --au-accent: #005a8d;
-  --au-accent-hover: #0072b2;
-  --au-gold: #e69f00;
-}
-
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: var(--au-bg);
-  color: var(--au-ink);
-  font: 15px/1.55 "Inter", system-ui, -apple-system, Arial, sans-serif;
-}
-
-main.au-main {
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 14px clamp(14px, 3vw, 36px) 56px;
-}
-
-a { color: #185743; text-underline-offset: 0.18em; }
-button, select, input { font: inherit; color: inherit; max-width: 100%; }
-button, select { cursor: pointer; }
-:focus-visible { outline: 3px solid #c97924; outline-offset: 2px; }
-[hidden] { display: none !important; }
-#status:empty { display: none; }
-
-/* Executive Topbar */
-.au-topbar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 12px 20px;
-  margin-bottom: 12px;
-}
-.au-title-wrap { min-width: 0; flex: 1 1 420px; }
-.au-eyebrow {
-  margin: 0 0 3px;
-  font: 700 11.5px/1.3 "Inter", monospace;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #23654f;
-}
-.au-title-wrap h1 {
-  margin: 0 0 5px;
-  font: normal clamp(26px, 3.4vw, 40px)/1.08 Georgia, serif;
-  letter-spacing: -0.02em;
-}
-.au-subtitle {
-  margin: 0;
-  color: var(--au-muted);
-  font-size: 14.5px;
-  max-width: 860px;
-}
-.au-top-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  align-items: center;
-}
-
-.au-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-height: 35px;
-  padding: 6px 11px;
-  border-radius: 8px;
-  border: 1px solid var(--au-border-strong);
-  background: var(--au-surface);
-  color: var(--au-ink);
-  font-size: 12.6px;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background 0.14s ease, border-color 0.14s ease;
-}
-.au-btn:hover { background: #e9f2ec; border-color: #5b8772; }
-.au-btn.primary {
-  background: var(--au-accent);
-  border-color: var(--au-accent);
-  color: #ffffff;
-}
-.au-btn.primary:hover { background: var(--au-accent-hover); }
-.au-btn.active {
-  background: #dff0e6;
-  border-color: var(--au-accent);
-  color: #0e382c;
-}
+body.cb-mode { --au-accent: #005a8d; --au-accent-hover: #0072b2; --au-gold: #e69f00; }
+.au-btn { min-height: 35px; padding: 6px 11px; font-size: 12.6px; }
+.au-btn.active { background: #dff0e6; border-color: var(--au-accent); color: #0e382c; }
 .au-btn.sm {
   min-height: 28px;
   padding: 3px 9px;
