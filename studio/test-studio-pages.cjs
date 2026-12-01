@@ -127,7 +127,21 @@ for (const page of ['structure.html', 'molecular.html', 'linked.html', 'simulati
 }
 assert.ok(fs.readFileSync(path.join(studioDir, 'molecular.html'), 'utf8').includes('folds/P00359.js'), 'molecular.html must bundle GAPDH P00359 fold');
 assert.ok(fs.readFileSync(path.join(studioDir, 'expression.html'), 'utf8').includes('expression-engine.js'), 'expression.html must include expression-engine.js');
-assert.ok(fs.readFileSync(path.join(studioDir, 'training.html'), 'utf8').includes('ai-training-data.js'), 'training.html must include ai-training-data.js');
+assert.ok(fs.existsSync(path.join(studioDir, 'training.html')) && fs.readFileSync(path.join(studioDir, 'training.html'), 'utf8').includes('ai-training-data.js'), 'training.html must include ai-training-data.js');
+
+// Verify shared StudioUI + Unicorn Declarative PRD SDK + compiled scientific-verifiers spec
+for (const page of ['structure.html', 'kinetics.html', 'simulation.html', 'tomography.html', 'transport.html', 'audit.html', 'methods.html']) {
+  assert.ok(fs.readFileSync(path.join(studioDir, page), 'utf8').includes('studio-ui.js'), `${page}: missing shared studio-ui.js runtime`);
+}
+const StudioUI = require('./studio-ui.js');
+for (const fn of ['byId', 'esc', 'setText', 'fmtNum', 'svgEl', 'bindTooltip', 'downloadBlob', 'downloadSvg', 'palette', 'renderKpis', 'renderChallenge']) {
+  assert.equal(typeof StudioUI[fn], 'function', `StudioUI.${fn} must be a function`);
+}
+const StudioPrdEngine = require('./studio-prd-engine.js');
+const verifiersPrd = JSON.parse(fs.readFileSync(path.join(studioDir, 'prds', 'scientific-verifiers.prd.json'), 'utf8'));
+assert.equal(StudioPrdEngine.validatePrd(verifiersPrd).ok, true, 'scientific-verifiers.prd.json failed validation');
+assert.ok(fs.readFileSync(path.join(studioDir, 'prds', 'scientific-verifiers.prd.json'), 'utf8').split(/\r?\n/).length <= 30, 'PRD spec must stay <= 30 lines');
+assert.ok(fs.readFileSync(path.join(studioDir, 'methods.html'), 'utf8').includes('scientific-verifiers-prd.js'), 'methods.html must mount scientific-verifiers-prd.js');
 
 // Verify all 12 trains in ai-training-data.js reference real notebooks in ml/
 const aiCode = fs.readFileSync(path.join(studioDir, 'ai-training-data.js'), 'utf8').replace('const aiTrainingSuite', 'var aiTrainingSuite');

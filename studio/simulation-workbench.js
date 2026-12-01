@@ -1,10 +1,11 @@
 'use strict';
 
 (() => {
-  const byId = id => document.getElementById(id);
+  const { byId, esc, setText, downloadBlob, downloadSvg } = StudioUI;
   const on = (id, ev, fn) => { const el = byId(id); if (el) el.addEventListener(ev, fn); };
-  const setText = (id, txt) => { const el = byId(id); if (el) el.textContent = txt; };
+  const fmtNum = (v, digits = 2) => StudioUI.fmtNum(v, digits, '∞');
   const tooltip = byId('sw-tooltip');
+  const attachSvgTooltips = svgEl => StudioUI.bindTooltip(svgEl, tooltip);
 
   // Interactive Workbench State
   const state = {
@@ -97,50 +98,7 @@
         };
   }
 
-  function esc(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function fmtNum(v, digits = 2) {
-    if (!Number.isFinite(v)) return '∞';
-    const abs = Math.abs(v);
-    if (abs > 0 && abs < Math.pow(10, -digits)) return v.toExponential(1);
-    return v.toFixed(digits);
-  }
-
-  function attachSvgTooltips(svgEl) {
-    svgEl.onpointermove = e => {
-      const target = e.target.closest('[data-tip]');
-      if (!target) {
-        tooltip.hidden = true;
-        return;
-      }
-      tooltip.innerHTML = target.getAttribute('data-tip');
-      tooltip.hidden = false;
-      tooltip.style.left = Math.min(window.innerWidth - 300, e.clientX + 14) + 'px';
-      tooltip.style.top = Math.max(12, e.clientY - 18) + 'px';
-    };
-    svgEl.onpointerleave = () => { tooltip.hidden = true; };
-  }
-
-  function downloadBlob(filename, content, mime) {
-    const url = URL.createObjectURL(new Blob([content], { type: mime }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  function downloadSvg(svgEl, filename) {
-    const clone = svgEl.cloneNode(true);
-    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    downloadBlob(filename, '<?xml version="1.0" encoding="UTF-8"?>\n' + clone.outerHTML, 'image/svg+xml;charset=utf-8');
-  }
+  // Helpers delegated to StudioUI (fmtNum, esc, bindTooltip, downloadBlob, downloadSvg)
 
   // ---------------------------------------------------------------------------
   // 1. DYNAMIC CONTROLS & TABS BUILDER

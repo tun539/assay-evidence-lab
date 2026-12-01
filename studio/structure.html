@@ -208,6 +208,18 @@
             <label>Neighbors of A <select id="neighbors"></select></label>
             <button id="inspect" type="button" class="af-btn" style="min-height:34px;padding:4px 10px">Jump to neighbor</button>
           </div>
+          <div id="biopy-audit-bar" class="biopy-audit-bar" hidden>
+            <div class="biopy-audit-head">
+              <span>Biopython 1.85 &middot; PDB 1UBQ Cα Reference Pairs</span>
+              <a href="methods.html#verified-prd">Mol* / MDTraj notes &rarr;</a>
+            </div>
+            <div class="biopy-audit-btns">
+              <button type="button" class="af-chip-btn" data-ubq-pair="1:2">MET 1 &ndash; GLN 2 (3.80 / 3.804 Å)</button>
+              <button type="button" class="af-chip-btn" data-ubq-pair="1:16">MET 1 &ndash; GLU 16 (5.51 / 5.506 Å)</button>
+              <button type="button" class="af-chip-btn" data-ubq-pair="1:44">MET 1 &ndash; ILE 44 (18.23 / 18.234 Å)</button>
+            </div>
+            <p id="biopy-audit-readout" style="margin:0;color:#274d3e">Select a 1UBQ reference pair above to cross-check 2dp viewer display vs 3dp CSV export vs Bio.PDB Cα distance (contacts trace Cα, not closest heavy-atom).</p>
+          </div>
         </div>
       </div>
     </section>
@@ -299,6 +311,7 @@
 <script src="experimental.js"></script>
 <script src="mol3d-webgl.js"></script>
 <script src="mol3d-engine.js"></script>
+<script src="studio-ui.js"></script>
 <script src="structure.js"></script>
 </body>
 </html>

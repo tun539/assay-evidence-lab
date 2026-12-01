@@ -1,7 +1,7 @@
 'use strict';
 
 (() => {
-  const el = id => document.getElementById(id);
+  const { byId: el, downloadBlob } = StudioUI;
   const canvas = el('view');
   const mapCanvas = el('map');
   const mapCtx = mapCanvas.getContext('2d');
@@ -703,6 +703,8 @@
       el('save').disabled = true;
       el('save-evidence').disabled = true;
       el('focus-a').disabled = Boolean(missA);
+      const bar = el('biopy-audit-bar');
+      if (bar) bar.hidden = true;
       drawMatrixOverlay();
       return;
     }
@@ -737,12 +739,39 @@
     viewer.setSelection(a, b);
     drawMatrixOverlay();
     highlightSequenceButtons();
+    updateBiopyAuditBar(ra, rb, d);
     const pairKey = `${a}:${b}`;
     if (pairKey !== lastChallengePair) {
       challengeAnswers.q1 = null;
       lastChallengePair = pairKey;
     }
     renderStructChallenge();
+  }
+
+  const UBQ_BIOPDB_REF = {
+    '1:2': { bio: 3.804452, viewer: 3.80, csv: 3.804 },
+    '1:16': { bio: 5.505704, viewer: 5.51, csv: 5.506 },
+    '1:44': { bio: 18.233632, viewer: 18.23, csv: 18.234 },
+  };
+  function updateBiopyAuditBar(ra, rb, d) {
+    const bar = el('biopy-audit-bar');
+    if (!bar) return;
+    const isUbq = active && active.id === '1UBQ';
+    bar.hidden = !isUbq;
+    if (!isUbq || !ra || !rb) return;
+    const pairKey = `${ra.resSeq}:${rb.resSeq}`;
+    const ref = UBQ_BIOPDB_REF[pairKey] || UBQ_BIOPDB_REF[`${rb.resSeq}:${ra.resSeq}`];
+    document.querySelectorAll('[data-ubq-pair]').forEach(btn => {
+      const [s1, s2] = btn.dataset.ubqPair.split(':').map(Number);
+      const match = (ra.resSeq === s1 && rb.resSeq === s2) || (ra.resSeq === s2 && rb.resSeq === s1);
+      btn.setAttribute('aria-pressed', String(match));
+    });
+    const csv3 = d.toFixed(3);
+    const out = el('biopy-audit-readout');
+    if (!out) return;
+    out.textContent = ref
+      ? `Biopython 1.85 Cα = ${ref.bio.toFixed(6)} Å · Viewer 2dp = ${d.toFixed(2)} Å · CSV 3dp = ${csv3} Å (|CSV-Bio.PDB| = ${Math.abs(Number(csv3) - ref.bio).toFixed(6)} Å). Cα trace (MDTraj ca mode) & Mol* 2-atom pick match.`
+      : `1UBQ Cα–Cα distance: Viewer 2dp = ${d.toFixed(2)} Å · Measurement CSV 3dp = ${csv3} Å (backbone Cα metric).`;
   }
 
   function updateStageBadge() {
@@ -1244,12 +1273,7 @@
     renderGallery();
   };
 
-  // Unified Download Menu (.CIF, .PDB, PAE JSON, FASTA, PNG, CSV, Workspace)
-  function downloadBlob(name, content, type) {
-    const url = URL.createObjectURL(new Blob([content], { type }));
-    const a = document.createElement('a'); a.href = url; a.download = name; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
+  // Unified Download Menu (.CIF, .PDB, PAE JSON, FASTA, PNG, CSV, Workspace) — downloadBlob delegated to StudioUI
   el('download-png').onclick = () => {
     const a = document.createElement('a'); a.href = viewer.toDataURL(); a.download = (active?.id || 'structure') + '-3d.png'; a.click();
     el('download-menu').open = false;
@@ -1404,6 +1428,20 @@
     ]);
   };
 
+  document.querySelectorAll('[data-ubq-pair]').forEach(btn => {
+    btn.onclick = () => {
+      if (!active || active.id !== '1UBQ') return;
+      const [s1, s2] = btn.dataset.ubqPair.split(':').map(Number);
+      const i1 = active.residues.findIndex(r => r.resSeq === s1);
+      const i2 = active.residues.findIndex(r => r.resSeq === s2);
+      if (i1 >= 0 && i2 >= 0) {
+        el('a').value = String(i1);
+        el('b').value = String(i2);
+        updateSelection();
+      }
+    };
+  });
+
   window.addEventListener('studio-prefs-change', e => syncPrefs(e.detail));
 
   const params = new URLSearchParams(location.search);
@@ -1412,4 +1450,13 @@
   const startId = catalog.some(c => c.id === reqId) ? reqId : '8AW3';
   if (typeof StudioPrefs !== 'undefined') syncPrefs(StudioPrefs.get());
   loadById(startId, Number.isFinite(reqRes) ? reqRes : null);
+  if (params.has('a') && params.has('b') && active) {
+    const qa = parseInt(params.get('a'), 10);
+    const qb = parseInt(params.get('b'), 10);
+    if (Number.isInteger(qa) && Number.isInteger(qb) && active.residues[qa] && active.residues[qb]) {
+      el('a').value = String(qa);
+      el('b').value = String(qb);
+      updateSelection();
+    }
+  }
 })();

@@ -45,9 +45,10 @@ jobs:
           node studio/test-studio-config.cjs
           node studio/test-studio-pages.cjs
           node studio/test-studio-dom.cjs
-          for f in studio/*.js scripts/*.cjs; do
+          for f in studio/*.js studio/prds/*.js scripts/*.cjs; do
             node --check "$f"
           done
+          python scripts/compile_prd_lab.py --check
 
       - name: Install Python test dependencies
         run: python -m pip install -r NucleusAudit/requirements.txt -r evidence/requirements.txt

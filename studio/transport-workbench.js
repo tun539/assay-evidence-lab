@@ -4,7 +4,8 @@
  * Assay Evidence Studio — 3D Molecular Transport & Single-Particle Tracking (SPT) Workbench UI
  */
 (function initTransportWorkbench() {
-  const get = id => document.getElementById(id);
+  const { byId: get, esc } = StudioUI;
+  const downloadBlob = (content, mime, filename) => StudioUI.downloadBlob(filename, content, mime);
   const Engine = globalThis.TransportEngine;
   if (!Engine) return;
 
@@ -86,13 +87,7 @@
     };
   }
 
-  function esc(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
+  // esc delegated to StudioUI
 
   function populateSelects() {
     catalog = Engine.getMacromoleculeCatalog();
@@ -1199,14 +1194,7 @@
     rafId = requestAnimationFrame(tickPlayback);
   }
 
-  function downloadBlob(content, mime, filename) {
-    const url = URL.createObjectURL(new Blob([content], { type: mime }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
+  // downloadBlob delegated to StudioUI
 
   function exportSvg(svgId, tag) {
     const el = get(svgId);
