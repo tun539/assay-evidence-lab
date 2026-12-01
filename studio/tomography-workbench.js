@@ -2,8 +2,7 @@
 
 (() => {
   const E = window.TomographyEngine;
-  const svgNs = 'http://www.w3.org/2000/svg';
-  const get = id => document.getElementById(id);
+  const { SVG_NS: svgNs, byId: get, svgEl, downloadBlob } = StudioUI;
 
   // Interactive Workbench State
   const state = {
@@ -111,13 +110,7 @@
     return state.cbMode ? meta.cbColor : meta.color;
   }
 
-  function svgEl(parent, tag, attrs = {}, text) {
-    const node = document.createElementNS(svgNs, tag);
-    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
-    if (text !== undefined) node.textContent = text;
-    parent.appendChild(node);
-    return node;
-  }
+  // svgEl delegated to StudioUI
 
   function populateSpecimenMenu() {
     const sel = get('specimen');
@@ -1615,15 +1608,7 @@
     });
   }
 
-  function downloadBlob(filename, content, mime) {
-    const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
+  // downloadBlob delegated to StudioUI
 
   function wireControls() {
     const changeIds = [

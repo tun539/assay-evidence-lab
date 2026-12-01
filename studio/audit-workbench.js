@@ -4,7 +4,8 @@
  * Assay Evidence Studio — Cellpose Instance Segmentation & AlphaFold Structural Confidence Audit Workbench UI
  */
 (function initAuditWorkbench() {
-  const get = id => document.getElementById(id);
+  const { byId: get, esc } = StudioUI;
+  const downloadBlob = (content, mime, filename) => StudioUI.downloadBlob(filename, content, mime);
   const Engine = globalThis.AuditEngine;
   if (!Engine) return;
 
@@ -118,13 +119,7 @@
     return ['#0053D6', '#65CBF3', '#FFDB13', '#FF7D45'];
   }
 
-  function esc(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
+  // esc delegated to StudioUI
 
   function audienceText(exp, stu, res) {
     if (audience === 'explorer') return exp;
@@ -1277,14 +1272,7 @@
   // =========================================================================
   // Exports, Canvas Click Inspection & Workspace Capture
   // =========================================================================
-  function downloadBlob(content, mime, filename) {
-    const url = URL.createObjectURL(new Blob([content], { type: mime }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
+  // downloadBlob delegated to StudioUI
 
   function applyPreset(key) {
     const p = PRESETS[key];

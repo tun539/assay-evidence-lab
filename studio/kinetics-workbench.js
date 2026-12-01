@@ -1,8 +1,9 @@
 'use strict';
 
 (() => {
-  const byId = id => document.getElementById(id);
+  const { byId, esc, fmtNum, downloadSvg } = StudioUI;
   const tooltip = byId('kw-tooltip');
+  const attachSvgTooltips = svgEl => StudioUI.bindTooltip(svgEl, tooltip);
 
   // Convert bundled Puromycin rows
   const puromycinRows = kineticsData.rows.map(r => ({
@@ -81,20 +82,7 @@
         };
   }
 
-  function esc(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function fmtNum(v, digits = 2) {
-    if (!Number.isFinite(v)) return '—';
-    const abs = Math.abs(v);
-    if (abs > 0 && abs < Math.pow(10, -digits)) return v.toExponential(1);
-    return v.toFixed(digits);
-  }
+  // Helpers delegated to StudioUI (esc, fmtNum, bindTooltip, downloadSvg)
 
   // Approximate inverse standard normal quantile Phi^-1(p) (Acklam rational approx)
   function normInv(p) {
@@ -178,35 +166,7 @@
     return { analysis, mId, summary, isPooled, foldIdx, foldObj, fit, trainRows, sigma, allObs, evalObs, evalMetrics };
   }
 
-  // Wire interactive hover tooltips on SVG elements carrying [data-tip]
-  function attachSvgTooltips(svgEl) {
-    svgEl.onpointermove = e => {
-      const target = e.target.closest('[data-tip]');
-      if (!target) {
-        tooltip.hidden = true;
-        return;
-      }
-      tooltip.innerHTML = target.getAttribute('data-tip');
-      tooltip.hidden = false;
-      const x = Math.min(window.innerWidth - 295, e.clientX + 14);
-      const y = Math.max(12, e.clientY - 18);
-      tooltip.style.left = x + 'px';
-      tooltip.style.top = y + 'px';
-    };
-    svgEl.onpointerleave = () => { tooltip.hidden = true; };
-  }
-
-  function downloadSvg(svgEl, filename) {
-    const clone = svgEl.cloneNode(true);
-    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    const data = '<?xml version="1.0" encoding="UTF-8"?>\n' + clone.outerHTML;
-    const url = URL.createObjectURL(new Blob([data], { type: 'image/svg+xml;charset=utf-8' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
+  // SVG tooltips and export delegated to StudioUI
 
   // ---------------------------------------------------------------------------
   // 1. RENDER 6-CARD KPI TELEMETRY BAR

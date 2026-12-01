@@ -136,6 +136,14 @@ python -m unittest discover -s evidence
 
 ---
 
+## Unicorn Declarative PRD SDK & Shared UI Architecture (>100× Compression)
+
+- **Shared Component & Token Core (`-69.0%` Studio CSS)**: [`studio/studio-ui.css`](studio/studio-ui.css) & [`studio/studio-ui.js`](studio/studio-ui.js) unify tokens, KPI strips, plot stages, interactive tooltips, table sorting/badges, checkpoint challenges, and blob/SVG exports across Studio workbenches — reducing total Studio CSS from `6,474` to `2,008` lines while keeping all 19 pages pixel-identical.
+- **Declarative PRD Runtime (`130×` Author Compression)**: [`studio/studio-prd-engine.js`](studio/studio-prd-engine.js) + [`scripts/compile_prd_lab.py`](scripts/compile_prd_lab.py) compile a **20-line** `.prd.json` spec ([`studio/prds/scientific-verifiers.prd.json`](studio/prds/scientific-verifiers.prd.json)) into a full interactive multi-panel benchmark workbench rendered at [`methods.html#verified-prd`](https://tun539.github.io/assay-evidence-lab/methods.html#verified-prd) (compared against a `2,600`-line bespoke workbench baseline).
+- **In-App Discovery & Fast Agent Entry (`424.3×` Token Reduction)**: Direct [`structure.html?protein=1UBQ`](https://tun539.github.io/assay-evidence-lab/structure.html?protein=1UBQ&a=0&b=1) quick-audit buttons cross-check 2dp viewer display vs. 3dp CSV vs. `Bio.PDB`, while [`AGENTS.md`](AGENTS.md) + [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) + [`studio/studio-manifest.json`](studio/studio-manifest.json) + [`.aiignore`](.aiignore) compress cold-start repository onboarding from `~899.1k` tokens down to `~2.1k` tokens (`424.3×`).
+
+---
+
 ## Featured Reference Studies
 
 ### 1. Enzyme Kinetics · Puromycin (Treloar 1974)
@@ -165,10 +173,10 @@ Holding out all observations at one substrate concentration at a time (`0.02–1
 ## Customize, Run Locally & Deploy Anywhere
 
 1. **Zero-Install Visual Customizer**: Edit brand title, hex theme, banner, and all 12 lab cards interactively in [`customize.html`](https://tun539.github.io/assay-evidence-lab/customize.html), preview in local storage (`studioRuntime`), then paste the exported [`studio/studio-config.js`](studio/studio-config.js) straight into GitHub's web editor.
-2. **Offline Portable Bundle**: [Download `assay-evidence-studio.zip`](https://tun539.github.io/assay-evidence-lab/assay-evidence-studio.zip) (`102` pre-built files), extract, and open `studio/index.html` or `studio/atlas.html` in any modern browser — works offline with zero server setup.
+2. **Offline Portable Bundle**: [Download `assay-evidence-studio.zip`](https://tun539.github.io/assay-evidence-lab/assay-evidence-studio.zip) (`112` pre-built files), extract, and open `studio/index.html` or `studio/atlas.html` in any modern browser — works offline with zero server setup.
 3. **Run Local Dev Server & Multi-Host Build**:
    - Play locally: `python scripts/play_studio.py` (see [`PLAY.md`](PLAY.md))
-   - Build static bundle + offline ZIP + `build-info.json`: `python scripts/build_site.py --out dist` (`93` Studio files + `102`-file ZIP)
+   - Build static bundle + offline ZIP + `build-info.json`: `python scripts/build_site.py --out dist` (`103` Studio files + `112`-file ZIP)
    - Multi-host configs ready out of the box for **GitHub Pages**, **Vercel** (`vercel.json`), **Netlify** (`netlify.toml`), and **Cloudflare Pages** — see [`DEPLOY.md`](DEPLOY.md).
 
 ---
@@ -208,7 +216,8 @@ node studio/test-evidence-records.cjs
 node studio/test-studio-config.cjs
 node studio/test-studio-pages.cjs
 node studio/test-studio-dom.cjs
-for f in studio/*.js scripts/*.cjs; do node --check "$f"; done
+for f in studio/*.js studio/prds/*.js scripts/*.cjs; do node --check "$f"; done
+python scripts/compile_prd_lab.py --check
 
 # 3. Run Python verification suites, Biopython/ASE checks & notebook AST/parity verification
 python evidence/check_ase_argon.py

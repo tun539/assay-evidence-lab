@@ -6,6 +6,7 @@ studio/language-model.js
 studio/ubiquitin.js
 studio/survey-data.js
 studio/ase-argon-data.js
+studio/prds/*.js
 studio/results.js
 studio/fold-catalog.js
 studio/folds/

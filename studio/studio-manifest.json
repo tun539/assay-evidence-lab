@@ -3,8 +3,11 @@
   "project": "Assay Evidence Studio",
   "sharedModules": {
     "css": ["studio/studio-ui.css", "studio/studio-nav.css", "studio/studio-prefs.css"],
-    "js": ["studio/studio-ui.js", "studio/studio-nav.js", "studio/studio-prefs.js", "studio/evidence-records.js"]
+    "js": ["studio/studio-ui.js", "studio/studio-prd-engine.js", "studio/studio-nav.js", "studio/studio-prefs.js", "studio/evidence-records.js"]
   },
+  "declarativePrds": [
+    { "id": "scientific-verifiers", "spec": "studio/prds/scientific-verifiers.prd.json", "compiled": "studio/prds/scientific-verifiers-prd.js", "compiler": "scripts/compile_prd_lab.py", "mountPage": "studio/methods.html#verified-prd" }
+  ],
   "labs": [
     { "id": "home", "page": "studio/index.html", "title": "Landing & Workspace Map" },
     { "id": "practical", "page": "studio/practical.html", "title": "Enzyme Kinetics Practical", "script": "studio/practical.js" },
