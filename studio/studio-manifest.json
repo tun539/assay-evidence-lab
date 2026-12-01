@@ -40,7 +40,9 @@
   "scientificVerifiers": [
     { "name": "1UBQ Biopython Audit", "cmd": "python evidence/verify_1ubq_biopython.py", "report": "evidence/reports/1ubq_audit.json" },
     { "name": "ASE Ar2 Force Verification", "cmd": "python evidence/check_ase_argon.py", "report": "evidence/reports/ase_argon_dimer.json" },
-    { "name": "Evidence Unit Tests", "cmd": "python -m unittest discover -s evidence", "suite": "evidence/test_biopython_and_ase.py" },
+    { "name": "pymatgen FCC Crystal Parity", "cmd": "python evidence/check_pymatgen_crystal.py", "report": "evidence/reports/pymatgen_fcc_argon.json" },
+    { "name": "PyBaMM SPM vs DFN Battery Audit", "cmd": "python evidence/check_pybamm_battery.py", "report": "evidence/reports/pybamm_discharge_audit.json" },
+    { "name": "Evidence Unit Tests", "cmd": "python -m unittest discover -s evidence", "suite": "evidence/test_biopython_and_ase.py + evidence/test_multi_stack.py" },
     { "name": "Original Simulation Metrics", "cmd": "python evidence/check_simulation.py <export.json>", "schema": "scientific-simulation/1" }
   ]
 }

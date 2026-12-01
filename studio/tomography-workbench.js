@@ -1591,7 +1591,10 @@
       drag = [e.clientX, e.clientY];
       render3DStage();
     });
-    cvs.addEventListener('lostpointercapture', () => { drag = null; });
+    const clearDrag = () => { drag = null; };
+    cvs.addEventListener('pointerup', clearDrag);
+    cvs.addEventListener('pointercancel', clearDrag);
+    cvs.addEventListener('lostpointercapture', clearDrag);
     cvs.addEventListener('keydown', e => {
       const delta = {
         ArrowLeft: [-0.1, 0],

@@ -455,18 +455,38 @@
     };
   });
 
+  function isReducedMotion() {
+    return typeof StudioPrefs !== 'undefined' && Boolean(StudioPrefs.get().reducedMotion);
+  }
+
   function animate(now) {
-    yaw += Math.min(40, now - lastTime) * 0.00032;
+    if (!spinId) return;
+    const dt = Math.min(40, Math.max(0, now - (lastTime || now)));
     lastTime = now;
-    renderMap();
+    if (!drag && !(typeof document !== 'undefined' && document.hidden)) {
+      yaw += dt * 0.00032;
+      renderMap();
+    }
     spinId = requestAnimationFrame(animate);
   }
 
-  get('spin').onclick = () => {
-    if (spinId) { cancelAnimationFrame(spinId); spinId = 0; }
-    else { lastTime = performance.now(); spinId = requestAnimationFrame(animate); }
+  function setSpin(on) {
+    const next = Boolean(on) && !isReducedMotion();
+    if (next && !spinId) {
+      lastTime = performance.now();
+      spinId = requestAnimationFrame(animate);
+    } else if (!next && spinId) {
+      cancelAnimationFrame(spinId);
+      spinId = 0;
+    }
     get('spin').setAttribute('aria-pressed', String(Boolean(spinId)));
-  };
+    return Boolean(spinId);
+  }
+
+  get('spin').onclick = () => setSpin(!spinId);
+  window.addEventListener('studio-prefs-change', e => {
+    if (e?.detail?.reducedMotion) setSpin(false);
+  });
 
   get('home-view').onclick = () => { yaw = 0.34; pitch = 0.42; renderMap(); };
 
@@ -512,8 +532,13 @@
     }
     drag = null;
   };
-  cvs.onlostpointercapture = () => { drag = null; };
+  cvs.onpointercancel = cvs.onlostpointercapture = () => { drag = null; };
   cvs.onkeydown = e => {
+    if (e.key === ' ') {
+      e.preventDefault();
+      setSpin(!spinId);
+      return;
+    }
     const moves = { ArrowLeft: [-0.15, 0], ArrowRight: [0.15, 0], ArrowUp: [0, 0.15], ArrowDown: [0, -0.15] };
     const m = moves[e.key];
     if (!m) return;

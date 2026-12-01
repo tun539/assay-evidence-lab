@@ -60,7 +60,7 @@
   ],
   "negative_missing_ca_test": {
     "omitted_record": "Chain A \u00b7 GLU 16 \u00b7 CA (test-only derivative)",
-    "diagnostic_surfaced": "Loaded 1UBQ_no_GLU16_CA_19656.pdb 100% locally in browser \u00b7 zero server upload \u00b7 Chain A \u00b7 GLU 16: C\u03b1 coordinate unavailable.",
+    "diagnostic_surfaced": "Loaded 1UBQ_no_GLU16_CA_25524.pdb 100% locally in browser \u00b7 zero server upload \u00b7 Chain A \u00b7 GLU 16: C\u03b1 coordinate unavailable.",
     "neighbors_preserved": [
       "LEU 15",
       "VAL 17"

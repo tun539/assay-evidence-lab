@@ -297,8 +297,11 @@
 
   el('toggle-spin').onclick = () => {
     const next = !viewer.state.autoRotate;
-    viewer.setAutoRotate(next);
-    el('toggle-spin').setAttribute('aria-pressed', String(next));
+    const activeSpin = viewer.setAutoRotate(next);
+    el('toggle-spin').setAttribute('aria-pressed', String(activeSpin));
+    if (next && !activeSpin && el('lk-save-status')) {
+      el('lk-save-status').textContent = 'Auto-spin paused while Reduced Motion is active.';
+    }
   };
 
   el('reset-cam').onclick = () => viewer.resetCamera();

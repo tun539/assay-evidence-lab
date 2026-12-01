@@ -1337,7 +1337,10 @@
       drag = [e.clientX, e.clientY];
       renderWorld(Number(get('time').value));
     });
-    world.addEventListener('lostpointercapture', () => { drag = null; });
+    const clearDrag = () => { drag = null; };
+    world.addEventListener('pointerup', clearDrag);
+    world.addEventListener('pointercancel', clearDrag);
+    world.addEventListener('lostpointercapture', clearDrag);
     world.addEventListener('keydown', e => {
       const step = {
         ArrowLeft: [-0.1, 0],
