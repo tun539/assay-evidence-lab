@@ -98,11 +98,14 @@
       const el = document.querySelector(sel);
       if (el) el.textContent = txt(en, vi);
     }
+    const dlCnt = allTrains.filter(x => x.category === 'DL').length;
+    const rlCnt = allTrains.filter(x => x.category === 'RL').length;
+    const mlCnt = allTrains.filter(x => x.category === 'ML').length;
     const catLabels = {
       ALL: [`All ${allTrains.length} Trains`, `Tất cả ${allTrains.length} Mô hình`],
-      DL: ['Deep Learning (4)', 'Học Sâu DL (4)'],
-      RL: ['Reinforcement Learning (4)', 'Học Tăng Cường RL (4)'],
-      ML: ['Classical ML (4)', 'Học Máy ML (4)'],
+      DL: [`Deep Learning (${dlCnt})`, `Học Sâu DL (${dlCnt})`],
+      RL: [`Reinforcement Learning (${rlCnt})`, `Học Tăng Cường RL (${rlCnt})`],
+      ML: [`Classical ML (${mlCnt})`, `Học Máy ML (${mlCnt})`],
     };
     for (const btn of document.querySelectorAll('#tr-cat-filters [data-cat]')) {
       const pair = catLabels[btn.dataset.cat];

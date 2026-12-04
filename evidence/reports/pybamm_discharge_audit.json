@@ -1,25 +1,25 @@
 {
   "schema": "pybamm-spm-vs-dfn/1",
-  "pybamm_version": "25.6.0",
+  "pybamm_version": "26.11.0.1",
   "parameter_set": "Chen2020",
   "solver": "CasadiSolver",
   "low_rate": {
     "c_rate": 0.2,
     "duration_s": 15300.0,
-    "spm_v_end": 3.4078,
-    "dfn_v_end": 3.3967,
-    "rmse_mv": 10.993,
-    "max_abs_err_mv": 13.172
+    "spm_v_end": 3.4079,
+    "dfn_v_end": 3.3968,
+    "rmse_mv": 10.952,
+    "max_abs_err_mv": 13.131
   },
   "high_rate": {
     "c_rate": 2.0,
     "duration_s": 1530.0,
     "spm_v_end": 3.1182,
-    "dfn_v_end": 2.9081,
-    "rmse_mv": 159.118,
-    "max_abs_err_mv": 214.699
+    "dfn_v_end": 2.9087,
+    "rmse_mv": 158.659,
+    "max_abs_err_mv": 214.196
   },
-  "polarization_rmse_ratio": 14.47,
+  "polarization_rmse_ratio": 14.49,
   "model_note": "Single Particle Model neglects electrolyte concentration gradients; agrees closely at 0.2C but diverges at 2.0C vs. full Doyle-Fuller-Newman physics.",
   "verdict": "PASS"
 }

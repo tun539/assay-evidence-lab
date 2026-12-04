@@ -756,7 +756,7 @@ function bootPage(pageFile) {
 }
 
 const htmlFiles = fs.readdirSync(studioDir).filter(f => f.endsWith('.html')).sort();
-assert.equal(htmlFiles.length, 19, `Expected 19 Studio HTML files, found ${htmlFiles.length}`);
+assert.equal(htmlFiles.length, 21, `Expected 21 Studio HTML files, found ${htmlFiles.length}`);
 
 // 1. Boot every single HTML page in exact script order and assert 0 uncaught errors + nav mounted + no stale "—"
 for (const page of htmlFiles) {
@@ -907,7 +907,7 @@ for (const page of htmlFiles) {
   res.doc.getElementById('save-evidence').click();
   assert.ok(res.doc.getElementById('save-status').textContent.includes('self-check'), 'research.html: save status missing self-check summary');
   const resNavSrc = fs.readFileSync(path.join(studioDir, 'studio-nav.js'), 'utf8');
-  for (const href of ['research.html', 'practical.html', 'expression.html', 'language.html', 'training.html']) {
+  for (const href of ['research.html', 'practical.html', 'expression.html', 'language.html', 'training.html', 'condensates.html', 'atomistic.html']) {
     assert.ok(resNavSrc.includes(href), `studio-nav.js: Resources menu missing ${href}`);
   }
 }
@@ -915,7 +915,7 @@ for (const page of htmlFiles) {
 {
   const tr = bootPage('training.html');
   assert.equal(tr.doc.getElementById('tr-kpi-strip').children.length, 6, 'training.html: expected 6 rendered KPI cards');
-  assert.equal(tr.doc.getElementById('tr-table-body').children.length, 12, 'training.html: expected all 12 training rows in leaderboard');
+  assert.equal(tr.doc.getElementById('tr-table-body').children.length, 24, 'training.html: expected all 24 training rows in leaderboard');
   assert.ok(/<(?:path|circle)\b/.test(tr.doc.getElementById('tr-curve-svg').innerHTML), 'training.html: #tr-curve-svg trajectory empty');
   assert.ok(tr.doc.getElementById('tr-sandbox'), 'training.html: missing #tr-sandbox');
   assert.ok(tr.doc.getElementById('tr-import-colab'), 'training.html: missing #tr-import-colab');
@@ -926,10 +926,11 @@ for (const page of htmlFiles) {
   const rlChip = tr.doc.querySelector('#tr-cat-filters [data-cat="RL"]');
   assert.ok(rlChip, 'training.html: missing RL category chip');
   rlChip.click();
-  assert.equal(tr.doc.getElementById('tr-table-body').children.length, 4, 'training.html: RL filter should show 4 RL trains');
-  // Exercise ML-1 live 569-row WDBC stacking sandbox
+  assert.equal(tr.doc.getElementById('tr-table-body').children.length, 8, 'training.html: RL filter should show 8 RL trains');
+  // Exercise ML-1 live 569-row WDBC stacking sandbox & RL-8 OptoDroplet run
   const mlChip = tr.doc.querySelector('#tr-cat-filters [data-cat="ML"]');
   mlChip.click();
+  assert.equal(tr.doc.getElementById('tr-table-body').children.length, 8, 'training.html: ML filter should show 8 ML trains');
   const ml1Row = tr.doc.querySelector('#tr-table-body tr[data-id="ml1-wdbc-stacking-cal"]');
   assert.ok(ml1Row, 'training.html: missing ML-1 row');
   ml1Row.click();
@@ -941,12 +942,47 @@ for (const page of htmlFiles) {
   trOpts[0].click();
   tr.doc.getElementById('save-evidence').click();
   assert.ok(tr.doc.getElementById('save-status').textContent.includes('self-check'), 'training.html: save status missing self-check summary');
-  // Verify StudioPrefs Quick-Jump & expanded 11-term Glossary
+  // Verify StudioPrefs Quick-Jump & expanded 12-term Glossary
   const prefsSrcTr = fs.readFileSync(path.join(studioDir, 'studio-prefs.js'), 'utf8');
   vm.runInContext(prefsSrcTr, tr.ctx, { filename: 'training.html:studio-prefs.js' });
   assert.equal(vm.runInContext('StudioPrefs.GLOSSARY.length', tr.ctx), 12, 'StudioPrefs: expected 12 bilingual glossary entries');
   assert.doesNotThrow(() => vm.runInContext('StudioPrefs.openQuickJump()', tr.ctx), 'StudioPrefs.openQuickJump failed');
   assert.ok(tr.doc.getElementById('sp-jump-items').children.length >= 10, 'StudioPrefs.openQuickJump missing entries');
+}
+
+{
+  const con = bootPage('condensates.html');
+  assert.ok(con.doc.getElementById('con-kpi-strip').children.length >= 5, 'condensates.html: KPI cards not hydrated');
+  assert.ok(con.doc.querySelectorAll('canvas').some(c => (c._draws || 0) > 0), 'condensates.html: 3D canvas not drawn');
+  assert.ok(/<(?:path|circle|rect)\b/.test(con.doc.getElementById('con-curve-svg').innerHTML), 'condensates.html: #con-curve-svg empty');
+  assert.ok(/<(?:path|circle|rect)\b/.test(con.doc.getElementById('con-phase-svg').innerHTML), 'condensates.html: #con-phase-svg empty');
+  assert.ok(con.doc.getElementById('con-155-body').children.length >= 155, 'condensates.html: 155-ref catalog table not populated');
+  assert.ok(con.doc.getElementById('con-tech-body').children.length >= 16, 'condensates.html: 16-technique matrix not populated');
+  assert.ok(con.doc.getElementById('con-ledger-body').children.length >= 7, 'condensates.html: 7-column ledger not populated');
+  const dftTab = con.doc.querySelector('.con-mode-bar [data-mode="pyscf-dft"]');
+  assert.ok(dftTab, 'condensates.html: missing pyscf-dft tab');
+  dftTab.click();
+  assert.ok(con.doc.getElementById('con-chart1-title').textContent.includes('Three Meanings of Density'), 'condensates.html: pyscf-dft mode did not update chart1 title');
+  assert.ok(con.doc.getElementById('con-chart2-title').textContent.includes('PySCF'), 'condensates.html: pyscf-dft mode did not update chart2 title');
+  const conBtns = con.doc.querySelectorAll('#con-challenge-grid button');
+  assert.ok(conBtns.length >= 2, 'condensates.html: missing challenge answer buttons');
+  conBtns[0].click();
+  con.doc.getElementById('con-save-btn').click();
+  assert.ok(con.doc.getElementById('save-status').textContent.includes('Saved'), 'condensates.html: workspace save failed');
+}
+
+{
+  const atom = bootPage('atomistic.html');
+  assert.ok(atom.doc.getElementById('atom-kpi-strip').children.length >= 5, 'atomistic.html: KPI cards not hydrated');
+  assert.ok(atom.doc.querySelectorAll('canvas').some(c => (c._draws || 0) > 0), 'atomistic.html: canvas not drawn');
+  assert.ok(/<(?:path|circle|rect)\b/.test(atom.doc.getElementById('atom-speed-svg').innerHTML), 'atomistic.html: #atom-speed-svg empty');
+  assert.ok(/<(?:path|circle|rect)\b/.test(atom.doc.getElementById('atom-field-svg').innerHTML), 'atomistic.html: #atom-field-svg empty');
+  assert.ok(atom.doc.getElementById('atom-table-body').children.length >= 180, 'atomistic.html: 182-model Eipgen catalog not populated');
+  const atomBtns = atom.doc.querySelectorAll('#atom-challenge-grid button');
+  assert.ok(atomBtns.length >= 2, 'atomistic.html: missing challenge answer buttons');
+  atomBtns[0].click();
+  atom.doc.getElementById('atom-save-btn').click();
+  assert.ok(atom.doc.getElementById('save-status').textContent.includes('Saved'), 'atomistic.html: workspace save failed');
 }
 
 {

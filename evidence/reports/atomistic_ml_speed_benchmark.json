@@ -1,0 +1,85 @@
+{
+  "schema": "atomistic-ml-benchmark/1",
+  "eipgen_catalog_summary": {
+    "total_entries": 182,
+    "sections": {
+      "Intro": 5,
+      "Quantum Chemistry Method": 40,
+      "Force Field Method": 105,
+      "Semi-Empirical Quantum Mechanical Method": 15,
+      "Coarse-Grained Method": 6,
+      "Enhanced Sampling Method": 4,
+      "QM/MM Model": 7
+    },
+    "subsections": {
+      "Intro :: Recently added or updated models": 5,
+      "Quantum Chemistry Method :: Quantum Chemistry Method": 37,
+      "Quantum Chemistry Method :: Quantum Monte Carlo": 2,
+      "Quantum Chemistry Method :: Green Function": 1,
+      "Force Field Method :: Kernel Methods": 2,
+      "Force Field Method :: Not based on Graph Models": 14,
+      "Force Field Method :: Graph Domain models": 43,
+      "Force Field Method :: Transformer Domain": 5,
+      "Force Field Method :: Universal model": 6,
+      "Force Field Method :: Empirical force field": 10,
+      "Force Field Method :: Tools and potentials": 25,
+      "Semi-Empirical Quantum Mechanical Method :: with SQM feature": 7,
+      "Semi-Empirical Quantum Mechanical Method :: without SQM fearure": 8,
+      "Coarse-Grained Method :: Coarse-Grained Method": 6,
+      "Enhanced Sampling Method :: Enhanced Sampling Method": 4,
+      "QM/MM Model :: QM/MM Model": 7
+    },
+    "source_repo": "https://github.com/Eipgen/Atomistic-Machine-Learning-for-Computational-Chemistry",
+    "license": "MIT"
+  },
+  "neighbor_list_scaling": [
+    {
+      "n_atoms": 256,
+      "edges": 3492,
+      "naive_python_ms": 67.513,
+      "vec_bruteforce_ms": 13.981,
+      "linked_cell_ms": 2.187,
+      "speedup_vs_naive": 30.9
+    },
+    {
+      "n_atoms": 512,
+      "edges": 7070,
+      "naive_python_ms": 273.867,
+      "vec_bruteforce_ms": 97.072,
+      "linked_cell_ms": 3.233,
+      "speedup_vs_naive": 84.7
+    },
+    {
+      "n_atoms": 1024,
+      "edges": 14086,
+      "naive_python_ms": 1103.894,
+      "vec_bruteforce_ms": 673.977,
+      "linked_cell_ms": 6.01,
+      "speedup_vs_naive": 183.7
+    }
+  ],
+  "verlet_cache_25step": {
+    "n_atoms": 640,
+    "rebuilds": 2,
+    "queries": 25,
+    "bruteforce_25_ms": 1018.312,
+    "verlet_ms": 55.979,
+    "speedup": 18.19
+  },
+  "acsf_descriptor_speedup": {
+    "n_atoms": 360,
+    "naive_python_ms": 63.258,
+    "vectorized_rad_ms": 4.365,
+    "vectorized_full_g2_g4_ms": 54.538,
+    "speedup": 14.5
+  },
+  "analytical_force_throughput": {
+    "n_atoms": 128,
+    "schnet_ms": 9.692,
+    "mace_nu3_ms": 17.609,
+    "schnet_energy": -139.088401,
+    "mace_energy": 1961.714087,
+    "schnet_force_rms": 0.695014,
+    "mace_force_rms": 21.381345
+  }
+}

@@ -4,3 +4,6 @@ pymatgen>=2024.8.9
 pybamm>=25.6.0
 numpy>=1.26.0
 scipy>=1.13.0
+scikit-learn>=1.4.0
+nbformat>=5.10.0
+pyscf>=2.6.0

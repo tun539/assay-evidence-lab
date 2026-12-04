@@ -1,0 +1,540 @@
+{
+  "schema": "kanaan-2020-frap-audit/1",
+  "primary_paper": {
+    "citation": "Kanaan et al., Nat. Commun. 11, 2809 (2020)",
+    "doi": "10.1038/s41467-020-16580-3",
+    "pmcid": "PMC7272632",
+    "xue_review_ref": 1,
+    "xue_review_panel": "Fig. 2B context (Kanaan tau image) vs primary MOESM3 Source Data Fig. 2b FRAP + Fig. 2c droplets",
+    "workbook": "41467_2020_16580_MOESM3_ESM.xlsx",
+    "workbook_sha256": "9d0255e1fc5eb28cbfd224768fffd03ba33b8fdae1540cd0789b7e339a8dd74a",
+    "verified_against_xlsx_disk": false
+  },
+  "cell_traceability": {
+    "row_10_t_cell": "Figure 2b!A10",
+    "row_10_t_s": 93.367,
+    "row_10_frap_cell": "Figure 2b!B10",
+    "row_10_frap_norm": 0.640708205,
+    "csv_roundtrip_max_diff": 0.0,
+    "pre_bleach_row3": {
+      "t_s": 0.085,
+      "val": 1.0
+    },
+    "bleach_min_row4": {
+      "t_s": 6.417,
+      "val": 0.0
+    },
+    "last_obs_row22": {
+      "t_s": 309.362,
+      "val": 0.925765038
+    }
+  },
+  "analytical_identity_check": {
+    "F_pre": 1.0,
+    "F_0": 0.2,
+    "F_inf": 0.8,
+    "mobile_fraction_M": 0.7500000000000001,
+    "expected": 0.75,
+    "passed": true
+  },
+  "frap_fits": {
+    "best_model_by_aicc": "Double-Exponential (Fast + Slow)",
+    "models": [
+      {
+        "model": "Double-Exponential (Fast + Slow)",
+        "n_params": 4,
+        "rmse": 0.004656,
+        "rss": 0.0004119,
+        "aicc": -193.186,
+        "bic": -192.265,
+        "params": {
+          "M": 0.942941,
+          "frac_fast": 0.052742,
+          "tau_fast_s": 4.975725,
+          "tau_slow_s": 78.38826
+        },
+        "predicted": [
+          0.0,
+          0.086821,
+          0.202488,
+          0.356151,
+          0.476605,
+          0.572294,
+          0.648347,
+          0.708798,
+          0.756841,
+          0.795048,
+          0.825355,
+          0.849499,
+          0.868659,
+          0.883901,
+          0.896015,
+          0.905644,
+          0.913338,
+          0.919375,
+          0.92421
+        ],
+        "residuals": [
+          0.0,
+          -0.001526,
+          0.003548,
+          0.00397,
+          -0.003292,
+          -0.007373,
+          -0.007639,
+          -0.002029,
+          0.004153,
+          0.007953,
+          0.006372,
+          0.002628,
+          0.006953,
+          0.000493,
+          -0.001772,
+          -0.006098,
+          -0.004243,
+          -0.004031,
+          0.001555
+        ],
+        "note": "Two-timescale empirical fit resolving fast diffusing pool vs slow internal exchange."
+      },
+      {
+        "model": "Finite-Droplet Interface + Diffusion (PRX Life 2026 / Taylor 2019)",
+        "n_params": 4,
+        "rmse": 0.004918,
+        "rss": 0.0004595,
+        "aicc": -191.11,
+        "bic": -190.19,
+        "params": {
+          "M": 0.943514,
+          "frac_internal_diff": 0.060934,
+          "tau_D_in_s": 14.577772,
+          "k_interface_per_s": 0.012745
+        },
+        "predicted": [
+          1.7e-05,
+          0.088869,
+          0.200144,
+          0.355565,
+          0.476815,
+          0.57266,
+          0.648673,
+          0.709033,
+          0.756985,
+          0.795114,
+          0.825363,
+          0.849467,
+          0.868602,
+          0.883832,
+          0.895944,
+          0.905577,
+          0.913282,
+          0.919332,
+          0.924183
+        ],
+        "residuals": [
+          -1.7e-05,
+          -0.003574,
+          0.005892,
+          0.004556,
+          -0.003501,
+          -0.007739,
+          -0.007965,
+          -0.002265,
+          0.004009,
+          0.007887,
+          0.006364,
+          0.00266,
+          0.00701,
+          0.000562,
+          -0.0017,
+          -0.006031,
+          -0.004186,
+          -0.003988,
+          0.001582
+        ],
+        "note": "Separates fast intra-droplet Bessel mixing from interfacial / boundary permeation barrier."
+      },
+      {
+        "model": "Single-Exponential Baseline",
+        "n_params": 2,
+        "rmse": 0.010838,
+        "rss": 0.0022317,
+        "aicc": -167.189,
+        "bic": -166.05,
+        "params": {
+          "M": 0.931573,
+          "tau_s": 71.653782,
+          "t_half_s": 49.666617
+        },
+        "predicted": [
+          0.0,
+          0.062874,
+          0.175566,
+          0.343349,
+          0.474029,
+          0.575678,
+          0.654744,
+          0.716248,
+          0.764085,
+          0.801314,
+          0.830216,
+          0.852749,
+          0.870249,
+          0.883873,
+          0.89447,
+          0.902713,
+          0.909159,
+          0.914108,
+          0.917988
+        ],
+        "residuals": [
+          0.0,
+          0.022421,
+          0.03047,
+          0.016772,
+          -0.000716,
+          -0.010757,
+          -0.014036,
+          -0.009479,
+          -0.003091,
+          0.001687,
+          0.001511,
+          -0.000622,
+          0.005364,
+          0.000521,
+          -0.000226,
+          -0.003167,
+          -6.3e-05,
+          0.001236,
+          0.007777
+        ],
+        "note": "2-parameter empirical exponential recovery F(t) = M*(1 - exp(-t/tau))."
+      },
+      {
+        "model": "Reaction-Dominant Off-Rate (Sprague 2004)",
+        "n_params": 2,
+        "rmse": 0.010838,
+        "rss": 0.0022317,
+        "aicc": -167.189,
+        "bic": -166.05,
+        "params": {
+          "M": 0.931573,
+          "k_off_per_s": 0.013956,
+          "residence_time_s": 71.65379
+        },
+        "predicted": [
+          0.0,
+          0.062874,
+          0.175566,
+          0.343349,
+          0.474029,
+          0.575678,
+          0.654744,
+          0.716248,
+          0.764085,
+          0.801314,
+          0.830216,
+          0.852749,
+          0.870249,
+          0.883873,
+          0.89447,
+          0.902713,
+          0.909159,
+          0.914108,
+          0.917988
+        ],
+        "residuals": [
+          0.0,
+          0.022421,
+          0.03047,
+          0.016772,
+          -0.000716,
+          -0.010757,
+          -0.014036,
+          -0.009479,
+          -0.003091,
+          0.001687,
+          0.001511,
+          -0.000622,
+          0.005364,
+          0.000521,
+          -0.000226,
+          -0.003167,
+          -6.3e-05,
+          0.001236,
+          0.007777
+        ],
+        "note": "Coincides algebraically with Single-Exponential when unbinding rate << diffusion rate; distinguishable only by varying bleach radius!"
+      },
+      {
+        "model": "Soumpasis Bessel 2D Diffusion",
+        "n_params": 2,
+        "rmse": 0.034159,
+        "rss": 0.0221694,
+        "aicc": -123.566,
+        "bic": -122.427,
+        "params": {
+          "M": 1.253136,
+          "tau_D_s": 379.764978,
+          "D_um2_s_at_w1.5um": 0.001481
+        },
+        "predicted": [
+          7.3e-05,
+          0.161824,
+          0.277868,
+          0.407104,
+          0.499432,
+          0.572528,
+          0.632799,
+          0.683569,
+          0.726936,
+          0.764406,
+          0.796995,
+          0.825689,
+          0.851037,
+          0.87363,
+          0.893868,
+          0.912094,
+          0.928684,
+          0.943571,
+          0.95726
+        ],
+        "residuals": [
+          -7.3e-05,
+          -0.076529,
+          -0.071832,
+          -0.046982,
+          -0.026119,
+          -0.007607,
+          0.007909,
+          0.023199,
+          0.034058,
+          0.038595,
+          0.034732,
+          0.026438,
+          0.024575,
+          0.010764,
+          0.000376,
+          -0.012547,
+          -0.019588,
+          -0.028227,
+          -0.031495
+        ],
+        "note": "Pure infinite-medium 2D Bessel I0+I1 model; slow long-time tail misses single-mode tau droplet boundary."
+      }
+    ]
+  },
+  "droplet_concentration_fig2c": {
+    "n_droplets": 50,
+    "spreadsheet_population_note": "Rows A14:E63 hold 50 droplets (rows 64..139 empty); cell G17 averages E14:E63 = 210.73220 uM.",
+    "spreadsheet_typo_audit": "Author cell G16 reads =MAX(F15:F64)=0 instead of =MAX(E14:E63)=343.8667 uM (Droplet 46).",
+    "standard_curve_slope_a_per_uM": 8.96448,
+    "standard_curve_intercept": 83.47738,
+    "standard_curve_r2": 0.973031,
+    "outlier_excluded": "52 uM rep-3 (D6=1915.82 > Mean+2SD=1022.02)",
+    "recalc_vs_sheet_max_abs_diff_uM": 0.238571,
+    "mean_conc_uM": 210.7322,
+    "sd_conc_uM": 71.8156,
+    "min_conc_uM": 33.8976,
+    "true_max_conc_uM": 343.8667,
+    "values_uM": [
+      128.281,
+      134.825,
+      182.496,
+      170.803,
+      33.898,
+      158.303,
+      168.44,
+      73.34,
+      128.874,
+      209.043,
+      191.813,
+      216.796,
+      204.0,
+      64.868,
+      176.752,
+      168.518,
+      169.008,
+      197.177,
+      139.729,
+      258.299,
+      174.088,
+      209.747,
+      204.817,
+      225.927,
+      185.292,
+      248.818,
+      219.177,
+      229.813,
+      115.536,
+      221.656,
+      226.56,
+      288.552,
+      327.597,
+      143.144,
+      291.788,
+      266.388,
+      194.437,
+      293.6,
+      250.605,
+      285.515,
+      278.237,
+      166.702,
+      320.8,
+      162.336,
+      241.41,
+      343.867,
+      321.277,
+      322.743,
+      309.643,
+      291.275
+    ]
+  },
+  "independent_data_blocker_log": {
+    "target_doi": "10.7281/T1WY5RSP",
+    "status": "HTTP_403_AUTOMATED_CRAWLER_BLOCKED",
+    "mitigation": "Companion open theory (PRX Life 2026, doi:10.1103/h9cl-j5x5) incorporated directly as Model 5 interface/pore resistance FRAP curve."
+  },
+  "raw_fig2b_series": [
+    {
+      "excel_row": 3,
+      "time_cell": "A3",
+      "time_s": 0.085,
+      "frap_cell": "B3",
+      "normalized_frap": 1.0
+    },
+    {
+      "excel_row": 4,
+      "time_cell": "A4",
+      "time_s": 6.417,
+      "frap_cell": "B4",
+      "normalized_frap": 0.0
+    },
+    {
+      "excel_row": 5,
+      "time_cell": "A5",
+      "time_s": 11.424,
+      "frap_cell": "B5",
+      "normalized_frap": 0.08529501
+    },
+    {
+      "excel_row": 6,
+      "time_cell": "A6",
+      "time_s": 21.38,
+      "frap_cell": "B6",
+      "normalized_frap": 0.206035746
+    },
+    {
+      "excel_row": 7,
+      "time_cell": "A7",
+      "time_s": 39.361,
+      "frap_cell": "B7",
+      "normalized_frap": 0.360121218
+    },
+    {
+      "excel_row": 8,
+      "time_cell": "A8",
+      "time_s": 57.363,
+      "frap_cell": "B8",
+      "normalized_frap": 0.473313238
+    },
+    {
+      "excel_row": 9,
+      "time_cell": "A9",
+      "time_s": 75.365,
+      "frap_cell": "B9",
+      "normalized_frap": 0.564920898
+    },
+    {
+      "excel_row": 10,
+      "time_cell": "A10",
+      "time_s": 93.367,
+      "frap_cell": "B10",
+      "normalized_frap": 0.640708205
+    },
+    {
+      "excel_row": 11,
+      "time_cell": "A11",
+      "time_s": 111.37,
+      "frap_cell": "B11",
+      "normalized_frap": 0.706768349
+    },
+    {
+      "excel_row": 12,
+      "time_cell": "A12",
+      "time_s": 129.372,
+      "frap_cell": "B12",
+      "normalized_frap": 0.760993887
+    },
+    {
+      "excel_row": 13,
+      "time_cell": "A13",
+      "time_s": 147.385,
+      "frap_cell": "B13",
+      "normalized_frap": 0.803000768
+    },
+    {
+      "excel_row": 14,
+      "time_cell": "A14",
+      "time_s": 165.361,
+      "frap_cell": "B14",
+      "normalized_frap": 0.831727201
+    },
+    {
+      "excel_row": 15,
+      "time_cell": "A15",
+      "time_s": 183.377,
+      "frap_cell": "B15",
+      "normalized_frap": 0.852127131
+    },
+    {
+      "excel_row": 16,
+      "time_cell": "A16",
+      "time_s": 201.365,
+      "frap_cell": "B16",
+      "normalized_frap": 0.875612385
+    },
+    {
+      "excel_row": 17,
+      "time_cell": "A17",
+      "time_s": 219.367,
+      "frap_cell": "B17",
+      "normalized_frap": 0.88439394
+    },
+    {
+      "excel_row": 18,
+      "time_cell": "A18",
+      "time_s": 237.369,
+      "frap_cell": "B18",
+      "normalized_frap": 0.894243741
+    },
+    {
+      "excel_row": 19,
+      "time_cell": "A19",
+      "time_s": 255.371,
+      "frap_cell": "B19",
+      "normalized_frap": 0.899546238
+    },
+    {
+      "excel_row": 20,
+      "time_cell": "A20",
+      "time_s": 273.483,
+      "frap_cell": "B20",
+      "normalized_frap": 0.909095897
+    },
+    {
+      "excel_row": 21,
+      "time_cell": "A21",
+      "time_s": 291.36,
+      "frap_cell": "B21",
+      "normalized_frap": 0.915344001
+    },
+    {
+      "excel_row": 22,
+      "time_cell": "A22",
+      "time_s": 309.362,
+      "frap_cell": "B22",
+      "normalized_frap": 0.925765038
+    }
+  ]
+}

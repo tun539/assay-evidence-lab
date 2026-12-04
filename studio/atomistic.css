@@ -1,0 +1,18 @@
+/* Atomistic Machine Learning & Eipgen 182-Model Workbench Styles */
+@import url('condensates.css');
+
+.atom-badge-sym {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #e6f0f8;
+  color: #0b4f82;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.atom-speed-bar {
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #0072B2, #009E73);
+}

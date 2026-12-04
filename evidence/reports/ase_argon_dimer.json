@@ -1,7 +1,7 @@
 {
   "schema": "ase-argon-dimer/1",
-  "ase_version": "3.26.0",
-  "numpy_version": "1.26.4",
+  "ase_version": "3.30.0",
+  "numpy_version": "2.3.5",
   "model_note": "Tests energy-force mathematical consistency for the chosen LJ benchmark parameters; physical agreement with real argon gas would require experimental scattering/spectroscopic data.",
   "cutoff_shift_note": "ASE LennardJones(smooth=False) applies a constant upward energy shift E_shift = 4*eps*((sig/rc)^12 - (sig/rc)^6) so V(rc)=0 while F(r) inside r < rc stays identical to unshifted LJ.",
   "sigma_angstrom": 3.4,
@@ -675,12 +675,12 @@
     },
     {
       "r": 6.443,
-      "energy": -0.0008140457263415788,
-      "f_ase_x": -0.0007927406680465701,
+      "energy": -0.0008140457263415787,
+      "f_ase_x": -0.00079274066804657,
       "f_fd_x": -0.000792740669647578,
-      "abs_err": 1.6010078462622146e-12,
+      "abs_err": 1.6010079546824318e-12,
       "f_fd_half_h": -0.0007927406684511609,
-      "abs_err_half_h": 4.0459074892446045e-13
+      "abs_err_half_h": 4.045908573446777e-13
     },
     {
       "r": 6.4876249999999995,

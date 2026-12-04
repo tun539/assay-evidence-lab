@@ -1,0 +1,157 @@
+{
+  "schema": "executed-notebooks-metrics/1",
+  "total_elapsed_s": 26.1,
+  "notebooks": [
+    {
+      "notebook": "TestSuite_Kanaan2020_LLPS155_PrimaryEvidence_Audit.ipynb",
+      "code_cells": 2,
+      "figures": 1,
+      "bytes": 435135,
+      "exported_metrics": {},
+      "elapsed_s": 3.61
+    },
+    {
+      "notebook": "TestSuite_PDE_Brownian_CahnHilliard_Biogenesis_Convergence.ipynb",
+      "code_cells": 2,
+      "figures": 1,
+      "bytes": 616771,
+      "exported_metrics": {},
+      "elapsed_s": 2.98
+    },
+    {
+      "notebook": "TestSuite_CryoEM_8AWT_PySCF_DFT_AtomisticForce_Parity.ipynb",
+      "code_cells": 2,
+      "figures": 1,
+      "bytes": 664804,
+      "exported_metrics": {},
+      "elapsed_s": 2.29
+    },
+    {
+      "notebook": "ML_LLPS_SequenceGrammar_PhaseDiagram_CalibratedGBDT.ipynb",
+      "code_cells": 2,
+      "figures": 1,
+      "bytes": 639939,
+      "exported_metrics": {
+        "ml5_auroc": 0.8989,
+        "ml5_baseline_auroc": 0.4375,
+        "ml5_brier": 0.1286,
+        "ml6_acc": 0.975,
+        "ml6_baseline_acc": 0.8562
+      },
+      "elapsed_s": 5.41
+    },
+    {
+      "notebook": "ML_Kernel_GAP_SOAP_Wigner_DeltaLearning_Suite.ipynb",
+      "code_cells": 2,
+      "figures": 2,
+      "bytes": 490356,
+      "exported_metrics": {
+        "ml7_mae_mev": 0.94,
+        "ml7_baseline_mev": 1.39,
+        "ml8_mae_mev": 69.94,
+        "ml8_baseline_mev": 79.8,
+        "ml8_ood_mahal": 11.36
+      },
+      "elapsed_s": 2.06
+    },
+    {
+      "notebook": "ML_Microscopy_Phasor_Deconvolution_Unmixing_Suite.ipynb",
+      "code_cells": 2,
+      "figures": 2,
+      "bytes": 442336,
+      "exported_metrics": {
+        "nuclear_perm_r": 0.7613,
+        "nuclear_perm_p": 0.0,
+        "phasor_unmix_rmse": 0.0228,
+        "wiener_dice": 0.9889
+      },
+      "elapsed_s": 1.43
+    },
+    {
+      "notebook": "DL_Equivariant_SchNet_PaiNN_MACE_ForceField_Suite.ipynb",
+      "code_cells": 2,
+      "figures": 2,
+      "bytes": 498288,
+      "exported_metrics": {
+        "dl5_sobolev_force_rmse": 0.0,
+        "dl5_baseline_force_rmse": 0.0378,
+        "dl6_verlet_drift": 7.1e-05,
+        "dl6_mace_nu3_sep": 0.1701
+      },
+      "elapsed_s": 2.97
+    },
+    {
+      "notebook": "DL_PINN_CahnHilliard_FokkerPlanck_DeepDFT_Suite.ipynb",
+      "code_cells": 2,
+      "figures": 2,
+      "bytes": 582182,
+      "exported_metrics": {
+        "dl7_param_err_pct": 0.1,
+        "dl8_density_r2": 0.8867,
+        "dl8_emle_pol_kcal": -0.382
+      },
+      "elapsed_s": 1.71
+    },
+    {
+      "notebook": "RL_ActiveFRAP_LaserBleach_OpticalTrap_Control_Suite.ipynb",
+      "code_cells": 2,
+      "figures": 2,
+      "bytes": 465703,
+      "exported_metrics": {
+        "rl5_logdet": 24.01,
+        "rl5_baseline_logdet": 20.74,
+        "rl6_se_tau": 0.0224,
+        "rl6_baseline_se_tau": 0.0333
+      },
+      "elapsed_s": 2.15
+    },
+    {
+      "notebook": "RL_EnhancedSampling_VES_AutoencoderCV_CoarseGrained_Suite.ipynb",
+      "code_cells": 2,
+      "figures": 2,
+      "bytes": 727844,
+      "exported_metrics": {
+        "rl7_crossings": 14,
+        "rl7_baseline_crossings": 1,
+        "rl7_pmf_rmse": 0.0033,
+        "rl8_reward": -0.11,
+        "rl8_baseline_reward": -48.476,
+        "rl8_violations": 0
+      },
+      "elapsed_s": 1.4
+    }
+  ],
+  "metrics": {
+    "ml5_auroc": 0.8989,
+    "ml5_baseline_auroc": 0.4375,
+    "ml5_brier": 0.1286,
+    "ml6_acc": 0.975,
+    "ml6_baseline_acc": 0.8562,
+    "ml7_mae_mev": 0.94,
+    "ml7_baseline_mev": 1.39,
+    "ml8_mae_mev": 69.94,
+    "ml8_baseline_mev": 79.8,
+    "ml8_ood_mahal": 11.36,
+    "nuclear_perm_r": 0.7613,
+    "nuclear_perm_p": 0.0,
+    "phasor_unmix_rmse": 0.0228,
+    "wiener_dice": 0.9889,
+    "dl5_sobolev_force_rmse": 0.0,
+    "dl5_baseline_force_rmse": 0.0378,
+    "dl6_verlet_drift": 7.1e-05,
+    "dl6_mace_nu3_sep": 0.1701,
+    "dl7_param_err_pct": 0.1,
+    "dl8_density_r2": 0.8867,
+    "dl8_emle_pol_kcal": -0.382,
+    "rl5_logdet": 24.01,
+    "rl5_baseline_logdet": 20.74,
+    "rl6_se_tau": 0.0224,
+    "rl6_baseline_se_tau": 0.0333,
+    "rl7_crossings": 14,
+    "rl7_baseline_crossings": 1,
+    "rl7_pmf_rmse": 0.0033,
+    "rl8_reward": -0.11,
+    "rl8_baseline_reward": -48.476,
+    "rl8_violations": 0
+  }
+}

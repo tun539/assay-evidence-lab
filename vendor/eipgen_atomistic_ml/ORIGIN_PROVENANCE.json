@@ -1,0 +1,15 @@
+{
+  "source_repo": "https://github.com/Eipgen/Atomistic-Machine-Learning-for-Computational-Chemistry",
+  "license": "MIT",
+  "upstream_commit_sha": "d02324bb92d161815f1f5e14d39fe2c5ff8e623f",
+  "cloned_utc": "2026-12-04T10:21:00Z",
+  "preserved_files": [
+    ".vscode/settings.json",
+    ".whitesource",
+    "LICENSE",
+    "README.md",
+    "compareinfo/compare.md",
+    "renovate.json",
+    "words-to-ignore.txt"
+  ]
+}

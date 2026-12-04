@@ -9,6 +9,8 @@ studio/ase-argon-data.js
 studio/prds/*.js
 studio/results.js
 studio/fold-catalog.js
+studio/condensates-catalog.js
+studio/atomistic-catalog.js
 studio/folds/
 ml/*.ipynb
 evidence/fixtures/
