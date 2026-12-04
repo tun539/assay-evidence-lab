@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Condensates, Imaging, Biogenesis &amp; Electronic DFT · Assay Evidence Studio</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="studio-ui.css">
+  <link rel="stylesheet" href="studio-nav.css">
+  <link rel="stylesheet" href="condensates.css">
+</head>
+<body>
+  <header class="studio-header" data-page="condensates.html" data-mission="condensates" data-methods="condensates" data-related-href="transport.html" data-related-label="3D transport &amp; SPT"></header>
+
+  <main class="con-wrap">
+    <section class="con-hero">
+      <div>
+        <div class="con-badge-row">
+          <span class="con-badge con-badge--exact">Xue et al. 2025 (155 Refs · PMC12647606)</span>
+          <span class="con-badge con-badge--exact">Kanaan 2020 Source Data SHA-256 Verified</span>
+          <span class="con-badge con-badge--model">PDB 8AWT (3.0 Å) + CPU PySCF RKS/PBE DFT</span>
+        </div>
+        <h1 id="workbench-heading">Condensates, Multiscale Imaging &amp; Molecular Transport Lab</h1>
+        <p class="con-subtitle">Audit how microscopy pixels, FRAP trajectories, Cahn–Hilliard fields, tri-layer nucleolar biogenesis, cryo-EM coordinates, and Kohn–Sham electron densities map to measurable physical parameters — with independent Python verification and full provenance.</p>
+      </div>
+      <div class="con-hero-actions">
+        <button id="con-save-btn" type="button" class="con-tab-btn active">Save to Evidence Workspace</button>
+        <button id="con-export-csv" type="button" class="con-tab-btn">Export FRAP / Ledger CSV</button>
+        <button id="share-link" type="button" class="con-tab-btn">Share Permalink</button>
+        <a class="con-tab-btn" href="https://colab.research.google.com/github/tun539/assay-evidence-lab/blob/main/ml/TestSuite_Kanaan2020_LLPS155_PrimaryEvidence_Audit.ipynb" target="_blank" rel="noopener">Open TestSuite Notebook</a>
+      </div>
+    </section>
+
+    <div id="save-status" role="status" aria-live="polite" style="font-size:12.5px;font-weight:600;color:var(--sw-accent,#1e5f4b);margin-bottom:10px">Loaded verified Kanaan 2020 Source Data (A10=93.367 s, B10=0.640708), 155/155 Xue refs, PDB 8AWT, and CPU PySCF water DFT.</div>
+
+    <section id="con-kpi-strip" class="kw-kpi-row" aria-label="Key quantitative indicators" style="margin-bottom:16px"></section>
+
+    <div class="con-mode-bar" role="tablist" aria-label="Multiscale condensates modes">
+      <button type="button" class="con-tab-btn active" data-mode="kanaan-frap" aria-selected="true">1 · Kanaan 2020 Fig 2b/2c &amp; FRAP</button>
+      <button type="button" class="con-tab-btn" data-mode="brownian-fp" aria-selected="false">2 · Brownian 4096 &amp; Fokker–Planck</button>
+      <button type="button" class="con-tab-btn" data-mode="cahn-hilliard" aria-selected="false">3 · Flory–Huggins &amp; Cahn–Hilliard</button>
+      <button type="button" class="con-tab-btn" data-mode="nucleolus" aria-selected="false">4 · Nucleolus FC/DFC/GC Biogenesis</button>
+      <button type="button" class="con-tab-btn" data-mode="cryoem-phasor-rheo" aria-selected="false">5 · 8AWT Cryo-EM, Phasor &amp; Maxwell</button>
+      <button type="button" class="con-tab-btn" data-mode="pyscf-dft" aria-selected="false">6 · PySCF DFT &amp; 3 Meanings of Density</button>
+    </div>
+
+    <div class="con-main-grid">
+      <aside class="con-card" aria-labelledby="con-controls-title">
+        <h2 id="con-controls-title">Experimental &amp; Physical Parameters</h2>
+        <div id="con-mode-provenance" class="con-badge-row"></div>
+        <p id="con-mode-summary" style="font-size:12.5px;line-height:1.45;margin:6px 0 10px;color:var(--sw-muted,#4d5f57)">Primary Source Data reanalysis of recombinant tau-GFP droplets (Kanaan et al. 2020 MOESM3_ESM.xlsx).</p>
+
+        <div class="con-ctrl-group">
+          <div class="con-ctrl-row">
+            <label for="con-frap-model">FRAP / Kinetic Model: <span id="con-frap-model-lbl">Double-Exponential</span></label>
+            <select id="con-frap-model">
+              <option value="double_exp">Double-Exponential (Fast + Slow, Best AICc)</option>
+              <option value="single_exp">Single-Exponential Baseline</option>
+              <option value="soumpasis">Soumpasis 2D Infinite Bessel Diffusion</option>
+              <option value="reaction">Reaction-Dominant Off-Rate (Sprague 2004)</option>
+              <option value="interface_prx">Interface Barrier + Diffusion (PRX Life 2026 / Taylor 2019)</option>
+            </select>
+          </div>
+          <div class="con-ctrl-row">
+            <label for="con-bleach-r">Bleach Radius w (µm): <span id="con-bleach-r-val">1.50</span></label>
+            <input id="con-bleach-r" type="range" min="0.5" max="3.0" step="0.1" value="1.5">
+          </div>
+          <div class="con-ctrl-row">
+            <label for="con-diff-d">Tracer Diffusivity D (µm²/s): <span id="con-diff-d-val">0.50</span></label>
+            <input id="con-diff-d" type="range" min="0.05" max="2.0" step="0.05" value="0.50">
+          </div>
+          <div class="con-ctrl-row">
+            <label for="con-chi">Flory–Huggins χ / Nucleolus Drive: <span id="con-chi-val">1.25</span></label>
+            <input id="con-chi" type="range" min="0.85" max="1.65" step="0.05" value="1.25">
+          </div>
+          <div class="con-ctrl-row">
+            <label for="con-phibar">Mean Volume Fraction φ̄: <span id="con-phibar-val">0.24</span></label>
+            <input id="con-phibar" type="range" min="0.08" max="0.55" step="0.02" value="0.24">
+          </div>
+          <div class="con-ctrl-row">
+            <label for="con-maxwell-tau">Maxwell Relaxation τ_M (s): <span id="con-maxwell-tau-val">2.40</span></label>
+            <input id="con-maxwell-tau" type="range" min="0.4" max="6.0" step="0.2" value="2.4">
+          </div>
+          <div class="con-ctrl-row">
+            <label for="con-phasor-f">Liquid-to-Solid Fraction f_liq: <span id="con-phasor-f-val">0.45</span></label>
+            <input id="con-phasor-f" type="range" min="0.0" max="1.0" step="0.05" value="0.45">
+          </div>
+          <div class="con-ctrl-row">
+            <label style="justify-content:flex-start;gap:8px;cursor:pointer">
+              <input id="con-actd-toggle" type="checkbox"> ActD Pol I Transcription Shutoff (Berry 2015)
+            </label>
+          </div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--sw-line,#dce3d6);margin:12px 0">
+        <h3>Mobile Fraction &amp; Custom CSV Upload</h3>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;font-size:11.5px">
+          <label>F_pre <input id="con-fpre" class="con-input" type="number" step="0.05" value="1.0"></label>
+          <label>F_0 <input id="con-f0" class="con-input" type="number" step="0.05" value="0.2"></label>
+          <label>F_inf <input id="con-finf" class="con-input" type="number" step="0.05" value="0.8"></label>
+        </div>
+        <div id="con-m-check-out" style="font-size:12px;font-weight:700;color:var(--sw-accent,#1e5f4b);margin-bottom:8px">M = (0.80 - 0.20) / (1.00 - 0.20) = 0.750 (Valid [0, 1])</div>
+        <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px" for="con-csv-upload">Upload local time,FRAP CSV (or paste):</label>
+        <input id="con-csv-upload" class="con-input" type="file" accept=".csv,.txt">
+        <button id="con-reset-kanaan" type="button" class="con-tab-btn" style="margin-top:8px;width:100%">Reset to Kanaan 2020 Source Data</button>
+      </aside>
+
+      <div class="con-viz-stack">
+        <section class="con-card" aria-label="Interactive 3D viewport">
+          <div class="con-stage-box">
+            <canvas id="con-canvas-3d" aria-label="3D interactive condensate, cryo-EM, and DFT electron density canvas"></canvas>
+          </div>
+          <div class="con-stage-overlay">
+            <span id="con-stage-caption">3D Tau-GFP droplet (210.73 µM mean, N=50 droplets) with bleach ROI recovery cylinder.</span>
+            <div style="display:flex;gap:8px;align-items:center">
+              <label style="font-size:12px">Progress <input id="con-time-slider" type="range" min="0.05" max="1.0" step="0.05" value="0.45" style="width:90px;vertical-align:middle"></label>
+              <button id="con-spin-btn" type="button" class="con-tab-btn">Auto-Spin: Off</button>
+            </div>
+          </div>
+          <div class="con-density-triptych" aria-label="Three Meanings of Density Comparison">
+            <div class="con-density-pill">
+              <strong>p(r, t) · Tracer PDF [1/µmᵈ]</strong>
+              Single-molecule propagator ∫p(r,t)dr = 1.0 (MSD = 2dDτ; N=4,096 4×SE verified).
+            </div>
+            <div class="con-density-pill">
+              <strong>φ(r, t) · Volume Fraction [0, 1]</strong>
+              Conserved Flory–Huggins / Cahn–Hilliard polymer order parameter (⟨φ⟩ = φ̄).
+            </div>
+            <div class="con-density-pill">
+              <strong>n(r) · Kohn–Sham Electron Density [e⁻/a₀³]</strong>
+              Real CPU PySCF RKS/PBE def2-SVP on H₂O (∫n(r)d³r = 10.000000 e⁻; BSSE ΔE = −4.46 kcal/mol).
+            </div>
+          </div>
+        </section>
+
+        <section class="con-card con-dual-charts" aria-label="Quantitative charts">
+          <div>
+            <h3 id="con-chart1-title">Kanaan 2020 Fig 2b FRAP vs Virtual Models (RMSE &amp; AICc)</h3>
+            <div class="con-svg-frame">
+              <svg id="con-curve-svg" viewBox="0 0 540 290" role="img" aria-label="Primary recovery or transport diagnostic plot"></svg>
+            </div>
+          </div>
+          <div>
+            <h3 id="con-chart2-title">Fig 2c Droplet Calibration / Phase Binodal / Density Diagnostics</h3>
+            <div class="con-svg-frame">
+              <svg id="con-phase-svg" viewBox="0 0 540 290" role="img" aria-label="Secondary calibration or thermodynamic diagnostic plot"></svg>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="con-card con-section" aria-labelledby="con-figs-title">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <div>
+          <h2 id="con-figs-title">Xue et al. (2025) 7-Figure Acceptance Map &amp; Open Hypotheses</h2>
+          <p style="margin:0;font-size:12.5px;color:var(--sw-muted,#4d5f57)">Every panel cross-checked across PMC12647606 &amp; Commun. Chem. (2025), separating primary data from qualitative illustration.</p>
+        </div>
+      </div>
+      <div id="con-fig-grid" class="con-fig-grid"></div>
+    </section>
+
+    <section class="con-card con-section" aria-labelledby="con-refs-title">
+      <h2 id="con-refs-title">Complete 155-Reference Review Audit + 28 Primary Extension Anchors (EXT-01..28)</h2>
+      <div class="con-filter-bar">
+        <input id="con-ref-search" class="con-input" type="search" placeholder="Search Ref ID, author, DOI, system, PMCID, or technique...">
+        <select id="con-ref-filter" class="con-input" style="max-width:260px">
+          <option value="all">All References (155 Review + 28 Extended)</option>
+          <option value="computed">Re-calculated / Independent Structural Checks</option>
+          <option value="figures">Review Figure Panel Citations (14 Refs)</option>
+          <option value="preprints">Preprint -&gt; Later Published Links (Refs 66, 139)</option>
+          <option value="extended">28 Extended Primary Citations (EXT-01..28)</option>
+        </select>
+        <span id="con-ref-count" style="font-size:12px;font-weight:700;color:var(--sw-accent,#1e5f4b)">Showing 183 records</span>
+      </div>
+      <div class="con-table-wrap" style="max-height:360px">
+        <table class="con-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Citation &amp; DOI</th>
+              <th>Type &amp; Review Link</th>
+              <th>Input Source Kind</th>
+              <th>Verification Level</th>
+              <th>Verifier / Note</th>
+            </tr>
+          </thead>
+          <tbody id="con-155-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="con-card con-section" aria-labelledby="con-tech-title">
+      <h2 id="con-tech-title">16-Technique Biophysical Calibration &amp; Confounder Matrix</h2>
+      <div class="con-table-wrap" style="max-height:320px">
+        <table class="con-table">
+          <thead>
+            <tr>
+              <th>Technique</th>
+              <th>Input Data &amp; Direct Signal</th>
+              <th>Space / Time Scale</th>
+              <th>Calibration &amp; Confounders</th>
+              <th>Companion Assay</th>
+            </tr>
+          </thead>
+          <tbody id="con-tech-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="con-card con-section" aria-labelledby="con-ledger-title">
+      <h2 id="con-ledger-title">7-Column Reproducibility Verification Ledger</h2>
+      <div class="con-table-wrap">
+        <table class="con-table">
+          <thead>
+            <tr>
+              <th>Study / Panel</th>
+              <th>Measured or Computed</th>
+              <th>File &amp; Command</th>
+              <th>Reference Result</th>
+              <th>Difference &amp; Unit</th>
+              <th>Certainty &amp; Provenance</th>
+              <th>Remaining Step / Blocker</th>
+            </tr>
+          </thead>
+          <tbody id="con-ledger-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="con-card" id="con-challenge" aria-labelledby="con-challenge-title">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <h2 id="con-challenge-title">Mechanistic &amp; Identifiability Self-Check</h2>
+        <span id="con-challenge-score" class="tr-score-pill">Score: 0 / 2</span>
+      </div>
+      <div id="con-challenge-grid" class="con-challenge-box"></div>
+      <p id="con-challenge-feedback" role="status" aria-live="polite" style="margin:10px 0 0;font-size:13px;font-weight:600">Select an answer in each card to verify conceptual mastery and attach score to Workspace exports.</p>
+    </section>
+  </main>
+
+  <script src="studio-config.js"></script>
+  <script src="studio-prefs.js"></script>
+  <script src="studio-nav.js"></script>
+  <script src="studio-ui.js"></script>
+  <script src="evidence-records.js"></script>
+  <script src="condensates-catalog.js"></script>
+  <script src="condensates-dft-data.js"></script>
+  <script src="condensates-primary-data.js"></script>
+  <script src="condensates-engine.js"></script>
+  <script src="condensates-3d.js"></script>
+  <script src="condensates-workbench.js"></script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atomistic ML &amp; Eipgen 182-Model Suite · Assay Evidence Studio</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="studio-ui.css">
+  <link rel="stylesheet" href="studio-nav.css">
+  <link rel="stylesheet" href="atomistic.css">
+</head>
+<body>
+  <header class="studio-header" data-page="atomistic.html" data-mission="atomistic" data-methods="atomistic" data-related-href="simulation.html" data-related-label="Simulation &amp; ML forces"></header>
+
+  <main class="con-wrap">
+    <section class="con-hero">
+      <div>
+        <div class="con-badge-row">
+          <span class="con-badge con-badge--exact">Eipgen MIT Catalog · 182 Entries Preserved</span>
+          <span class="con-badge con-badge--exact">cKDTree O(N log N) · 183.7× Measured Speedup</span>
+          <span class="con-badge con-badge--model">MACE ν=3, PaiNN, DimeNet, SchNet &lt; 2e-7 Ha/Å FD</span>
+        </div>
+        <h1 id="workbench-heading">Atomistic Machine Learning &amp; Equivariant Potential Suite</h1>
+        <p class="con-subtitle">Zero-omission reorganization and speed optimization of <em>Eipgen/Atomistic-Machine-Learning-for-Computational-Chemistry</em>: O(N log N) neighbor search, SO(3)/E(3) descriptors, exact analytical conservative forces, SQM Δ-learning, CGnet/AICG fibrogenesis, VES enhanced sampling &amp; EMLE QM/MM embedding.</p>
+      </div>
+      <div class="con-hero-actions">
+        <button id="atom-save-btn" type="button" class="con-tab-btn active">Save to Evidence Workspace</button>
+        <button id="atom-export-csv" type="button" class="con-tab-btn">Export Eipgen CSV</button>
+        <button id="share-link" type="button" class="con-tab-btn">Share Permalink</button>
+        <a class="con-tab-btn" href="https://colab.research.google.com/github/tun539/assay-evidence-lab/blob/main/ml/DL_Equivariant_SchNet_PaiNN_MACE_ForceField_Suite.ipynb" target="_blank" rel="noopener">Open Equivariant DL Notebook</a>
+      </div>
+    </section>
+
+    <div id="save-status" role="status" aria-live="polite" style="font-size:12.5px;font-weight:600;color:var(--sw-accent,#1e5f4b);margin-bottom:10px">Loaded 182 Eipgen catalog entries, CPU cKDTree benchmarks (183.7× at N=1,024), and analytical force parity reports.</div>
+
+    <section id="atom-kpi-strip" class="kw-kpi-row" aria-label="Atomistic ML quantitative KPIs" style="margin-bottom:16px"></section>
+
+    <div class="con-main-grid">
+      <aside class="con-card" aria-labelledby="atom-ctrl-title">
+        <h2 id="atom-ctrl-title">Local Environment &amp; Architecture Explorer</h2>
+        <div class="con-ctrl-group">
+          <div class="con-ctrl-row">
+            <label for="atom-pillar-sel">Eipgen Methodological Pillar:</label>
+            <select id="atom-pillar-sel">
+              <option value="all">All 6 Pillars (182 Models)</option>
+              <option value="electronic_dft_qmc">1 · Quantum Chemistry / ML-DFT / QMC</option>
+              <option value="force_fields">2 · Force Fields (Kernels, NNP, GNN, MACE)</option>
+              <option value="sqm_delta">3 · Semi-Empirical SQM + Δ-Learning</option>
+              <option value="coarse_grained">4 · Coarse-Grained (CGnet, AICG Fibrogenesis)</option>
+              <option value="enhanced_sampling">5 · Enhanced Sampling (VES-NN, mlcolvar)</option>
+              <option value="qmmm_embedding">6 · Hybrid QM/MM &amp; Polarizable EMLE</option>
+            </select>
+          </div>
+          <div class="con-ctrl-row">
+            <label for="atom-sep-slider">(H₂O)₂ O–O Separation (Å): <span id="atom-sep-val">2.87</span></label>
+            <input id="atom-sep-slider" type="range" min="2.35" max="5.20" step="0.05" value="2.87">
+          </div>
+          <div class="con-ctrl-row">
+            <label for="atom-rcut-slider">Cutoff Radius r_cut (Å): <span id="atom-rcut-val">4.80</span></label>
+            <input id="atom-rcut-slider" type="range" min="2.4" max="6.0" step="0.2" value="4.8">
+          </div>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--sw-line,#dce3d6);margin:12px 0">
+        <h3>Live Architecture Symmetries &amp; Complexity</h3>
+        <div id="atom-arch-readout" style="font-size:12.2px;line-height:1.5;color:var(--sw-muted,#4d5f57)">MACE ν=3 resolves 4-body tetrahedral clusters identically indistinguishable to 2-body ACSF; cKDTree reduces neighbor search to 6.01 ms at N=1,024.</div>
+      </aside>
+
+      <div class="con-viz-stack">
+        <section class="con-card" aria-label="3D equivariant atomistic graph">
+          <div class="con-stage-box">
+            <canvas id="atom-canvas-3d" aria-label="3D interactive atomistic message-passing and PaiNN vector canvas"></canvas>
+          </div>
+          <div class="con-stage-overlay">
+            <span id="atom-stage-caption">(H₂O)₂ Hydrogen-Bonded Dimer · Neighbor Cutoff Edges &amp; O(3) Equivariant PaiNN Message Vectors</span>
+            <button id="atom-spin-btn" type="button" class="con-tab-btn">Auto-Spin: On</button>
+          </div>
+        </section>
+
+        <section class="con-card con-dual-charts" aria-label="Speedup and polarization charts">
+          <div>
+            <h3>O(N log N) Neighbor Search &amp; Vectorization Speedup</h3>
+            <div class="con-svg-frame">
+              <svg id="atom-speed-svg" viewBox="0 0 540 290" role="img" aria-label="Atomistic ML neighbor-list wall-clock speedup chart"></svg>
+            </div>
+          </div>
+          <div>
+            <h3>EMLE QM/MM Induced Polarization &amp; Body-Order Separation</h3>
+            <div class="con-svg-frame">
+              <svg id="atom-field-svg" viewBox="0 0 540 290" role="img" aria-label="EMLE induced polarization curve over H-bond distance"></svg>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="con-card con-section" aria-labelledby="atom-catalog-title">
+      <h2 id="atom-catalog-title">Complete Reorganized Eipgen Atomistic-ML Taxonomy (Zero Omissions)</h2>
+      <div class="con-filter-bar">
+        <input id="atom-search" class="con-input" type="search" placeholder="Filter by model name (MACE, SchNet, PaiNN, DeePMD, EHM-ML, AICG, VES, EMLE...)">
+        <span id="atom-count-lbl" style="font-size:12px;font-weight:700;color:var(--sw-accent,#1e5f4b)">Showing 182 models</span>
+      </div>
+      <div class="con-table-wrap" style="max-height:380px">
+        <table class="con-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Model &amp; Upstream Link</th>
+              <th>Domain / Pillar</th>
+              <th>Symmetry &amp; Scaling</th>
+              <th>Local Python Module &amp; Description</th>
+            </tr>
+          </thead>
+          <tbody id="atom-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="con-card" id="atom-challenge" aria-labelledby="atom-challenge-title">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <h2 id="atom-challenge-title">Equivariance, Conservative Forces &amp; Optimization Check</h2>
+        <span id="atom-challenge-score" class="tr-score-pill">Score: 0 / 2</span>
+      </div>
+      <div id="atom-challenge-grid" class="con-challenge-box"></div>
+      <p id="atom-challenge-feedback" role="status" aria-live="polite" style="margin:10px 0 0;font-size:13px;font-weight:600">Select an answer in each card to verify understanding and attach score to Workspace exports.</p>
+    </section>
+  </main>
+
+  <script src="studio-config.js"></script>
+  <script src="studio-prefs.js"></script>
+  <script src="studio-nav.js"></script>
+  <script src="studio-ui.js"></script>
+  <script src="evidence-records.js"></script>
+  <script src="atomistic-catalog.js"></script>
+  <script src="atomistic-engine.js"></script>
+  <script src="atomistic-workbench.js"></script>
+</body>
+</html>

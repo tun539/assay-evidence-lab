@@ -1,6 +1,6 @@
 {
   "schema": "pymatgen-crystal-parity/1",
-  "pymatgen_version": "2024.8.9",
+  "pymatgen_version": "2026.10.24",
   "formula": "Ar",
   "conventional_sites": 4,
   "spacegroup_symbol": "Fm-3m",

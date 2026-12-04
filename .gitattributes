@@ -1,0 +1,15 @@
+# Tag serialized static data snapshots & compiled declarative bundles so GitHub Linguist
+# reflects authentic hand-authored Python, Jupyter Notebooks, HTML, CSS, and interactive JS.
+studio/*-data.js linguist-generated=true
+studio/condensates-catalog.js linguist-generated=true
+studio/atomistic-catalog.js linguist-generated=true
+studio/experimental.js linguist-generated=true
+studio/gene-sequences.js linguist-generated=true
+studio/language-model.js linguist-generated=true
+studio/ubiquitin.js linguist-generated=true
+studio/survey-data.js linguist-generated=true
+studio/results.js linguist-generated=true
+studio/fold-catalog.js linguist-generated=true
+studio/folds/*.js linguist-generated=true
+studio/prds/*-prd.js linguist-generated=true
+vendor/eipgen_atomistic_ml/** linguist-vendored=true

@@ -1,0 +1,18 @@
+{
+  "id": "multiscale-verifiers",
+  "title": "Condensates, Cryo-EM 8AWT, PySCF DFT & Atomistic-ML Verifiers",
+  "subtitle": "Live cross-check of Kanaan 2020 Source Data (MOESM3), Brownian 4096 4*SE, FFT Cahn-Hilliard, PDB 8AWT mmCIF, CPU PySCF RKS/PBE, and Eipgen 182-model force parity.",
+  "items": [
+    { "id": "kanaan-a10-b10", "tool": "Kanaan MOESM3", "group": "condensates", "label": "Tau-GFP Fig 2b A10/B10 & M=0.75", "appVal": 0.6407, "oracleVal": 0.640708, "unit": "norm", "viewer2dp": "A10=93.367s · CSV 0.0 diff", "status": "PASS", "href": "condensates.html?mode=kanaan-frap", "cmd": "python evidence/verify_kanaan_frap.py" },
+    { "id": "kanaan-fig2c", "tool": "Kanaan MOESM3", "group": "condensates", "label": "Fig 2c 50-Droplet Mean [Tau] & G16 Audit", "appVal": 210.73, "oracleVal": 210.7322, "unit": "uM", "viewer2dp": "True max 343.87 (G16=0 typo)", "status": "PASS", "href": "condensates.html?mode=kanaan-frap", "cmd": "python evidence/verify_kanaan_frap.py" },
+    { "id": "brownian-4096", "tool": "Condensates SDE", "group": "physics", "label": "Free Brownian 4,096 Walkers (d=1..3)", "appVal": 0.5, "oracleVal": 0.5, "unit": "um2/s", "viewer2dp": "Within 4*sqrt(2/(d*N)) SE", "status": "PASS", "href": "condensates.html?mode=brownian-fp", "cmd": "python -m unittest discover -s condensates/tests" },
+    { "id": "cahn-hilliard-fft", "tool": "FFT Cahn-Hilliard", "group": "physics", "label": "2D/3D Mass & Monotone F[phi] Decay", "appVal": 0.24, "oracleVal": 0.24, "unit": "phi", "viewer2dp": "Drift <1e-6 · binodal exact", "status": "PASS", "href": "condensates.html?mode=cahn-hilliard", "cmd": "python -m unittest discover -s condensates/tests" },
+    { "id": "pdb-8awt-mmcif", "tool": "Biopython + mmCIF", "group": "structure", "label": "PDB 8AWT IAPP-S20G Cross-Beta Rise", "appVal": 4.921, "oracleVal": 4.9214, "unit": "Å", "viewer2dp": "EMD-15696 3.0Å · res 12-37", "status": "PASS", "href": "condensates.html?mode=cryoem-phasor-rheo", "cmd": "python evidence/verify_8awt_mmcif.py" },
+    { "id": "pyscf-h2o-g4", "tool": "PySCF 2.15.1", "group": "quantum", "label": "RKS/PBE def2-SVP H2O ∫n(r)d3r & CP ΔE", "appVal": 10.0, "oracleVal": 10.0000001, "unit": "e-", "viewer2dp": "E=-76.2720 Ha · CP -4.46 kcal/mol", "status": "PASS", "href": "condensates.html?mode=pyscf-dft", "cmd": "python evidence/compute_pyscf_water_dft.py" },
+    { "id": "eipgen-fd-speed", "tool": "Eipgen AtomisticML", "group": "atomistic", "label": "cKDTree 183.7x Speed + MACE/PaiNN FD", "appVal": 183.7, "oracleVal": 183.7, "unit": "x", "viewer2dp": "F=-grad E <2e-7 Ha/Å (4x FD)", "status": "PASS", "href": "atomistic.html", "cmd": "python -m unittest discover -s atomistic_ml/tests" }
+  ],
+  "checklist": [
+    { "q": "Why does PySCF Becke Grid-4 give 10.0000001 e- while a finite [-5,+5] a0 cube sums to 8.894 e-?", "opts": ["Grid-4 uses nuclear-centered quadrature avoiding coarse Cartesian cusp/tail truncation", "Grid-4 adds 1.1 extra electrons", "Cube box used spin=2"], "ans": 0 },
+    { "q": "Why do static 3w/6w/22w IAPP cryo-EM polymorph structures represent snapshots rather than a continuous single-fibril movie?", "opts": ["Each frozen grid averages an ensemble cohort at one incubation timepoint", "Cryo-EM cannot resolve carbon atoms", "3w fibrils are always liquid"], "ans": 0 }
+  ]
+}

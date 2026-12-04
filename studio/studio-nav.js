@@ -153,7 +153,9 @@
     const resources = [
       ['structure.html', '3D molecular studio (18 models)'],
       ['dna.html', '3D gene & DNA lab (10 genes)'],
-      ['training.html', 'BioAI Training & RL Foundry (12 trains)'],
+      ['training.html', 'BioAI Training & RL Foundry (24 trains)'],
+      ['condensates.html', 'Condensates, FRAP & PySCF DFT lab'],
+      ['atomistic.html', 'Atomistic ML & Eipgen 182-model lab'],
       ['molecular.html', 'Molecular learning lab (molML)'],
       ['kinetics.html', 'Kinetics & OOD workbench (6 models)'],
       ['practical.html', 'Enzyme kinetics practical (CSV)'],

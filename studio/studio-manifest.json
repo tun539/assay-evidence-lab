@@ -6,14 +6,17 @@
     "js": ["studio/studio-ui.js", "studio/studio-prd-engine.js", "studio/studio-nav.js", "studio/studio-prefs.js", "studio/evidence-records.js"]
   },
   "declarativePrds": [
-    { "id": "scientific-verifiers", "spec": "studio/prds/scientific-verifiers.prd.json", "compiled": "studio/prds/scientific-verifiers-prd.js", "compiler": "scripts/compile_prd_lab.py", "mountPage": "studio/methods.html#verified-prd" }
+    { "id": "scientific-verifiers", "spec": "studio/prds/scientific-verifiers.prd.json", "compiled": "studio/prds/scientific-verifiers-prd.js", "compiler": "scripts/compile_prd_lab.py", "mountPage": "studio/methods.html#verified-prd" },
+    { "id": "multiscale-verifiers", "spec": "studio/prds/multiscale-verifiers.prd.json", "compiled": "studio/prds/multiscale-verifiers-prd.js", "compiler": "scripts/compile_prd_lab.py", "mountPage": "studio/methods.html#verified-prd" }
   ],
   "labs": [
     { "id": "home", "page": "studio/index.html", "title": "Landing & Workspace Map" },
     { "id": "practical", "page": "studio/practical.html", "title": "Enzyme Kinetics Practical", "script": "studio/practical.js" },
     { "id": "kinetics", "page": "studio/kinetics.html", "title": "Enzyme Kinetics 6-Model Workbench", "script": "studio/kinetics.js" },
     { "id": "research", "page": "studio/research.html", "title": "Cytology Calibration & Ranking Benchmark", "script": "studio/research.js", "verify": "research/verify.py" },
-    { "id": "training", "page": "studio/training.html", "title": "BioAI Training & RL Foundry (12 Runs)", "script": "studio/training.js", "verify": "ml/verify_notebooks.py" },
+    { "id": "training", "page": "studio/training.html", "title": "BioAI Training & RL Foundry (24 Runs)", "script": "studio/training.js", "verify": "ml/verify_notebooks.py" },
+    { "id": "condensates", "page": "studio/condensates.html", "title": "Condensates, Imaging, Biogenesis & PySCF DFT", "script": "studio/condensates-workbench.js", "verify": ["evidence/verify_kanaan_frap.py", "evidence/verify_8awt_mmcif.py", "evidence/compute_pyscf_water_dft.py"] },
+    { "id": "atomistic", "page": "studio/atomistic.html", "title": "Atomistic ML & Eipgen 182-Model Suite", "script": "studio/atomistic-workbench.js", "verify": "atomistic_ml/tests/test_atomistic_ml.py" },
     { "id": "structure", "page": "studio/structure.html", "title": "3D Molecular Structure Studio", "script": "studio/structure.js", "verify": "evidence/verify_1ubq_biopython.py" },
     { "id": "molecular", "page": "studio/molecular.html", "title": "Quantum & Ligand-Pocket Viewer", "script": "studio/molecular.js" },
     { "id": "simulation", "page": "studio/simulation.html", "title": "MD Force Fields & ASE Argon Benchmark", "script": "studio/simulation-workbench.js", "verify": ["evidence/check_simulation.py", "evidence/check_ase_argon.py"] },
@@ -32,17 +35,34 @@
   "notebooks": [
     "ml/BioAI_PyTorch_ML_RL_Suite.ipynb",
     "ml/ClassicalML_Calibration_Omics_Suite.ipynb",
+    "ml/DL_Equivariant_SchNet_PaiNN_MACE_ForceField_Suite.ipynb",
+    "ml/DL_PINN_CahnHilliard_FokkerPlanck_DeepDFT_Suite.ipynb",
     "ml/DeepLearning_BioStructures_Physics_Suite.ipynb",
+    "ml/ML_Kernel_GAP_SOAP_Wigner_DeltaLearning_Suite.ipynb",
+    "ml/ML_LLPS_SequenceGrammar_PhaseDiagram_CalibratedGBDT.ipynb",
+    "ml/ML_Microscopy_Phasor_Deconvolution_Unmixing_Suite.ipynb",
     "ml/MolecularLearning.ipynb",
     "ml/MultilingualTraining.ipynb",
-    "ml/ReinforcementLearning_ActiveBioAI_Suite.ipynb"
+    "ml/RL_ActiveFRAP_LaserBleach_OpticalTrap_Control_Suite.ipynb",
+    "ml/RL_EnhancedSampling_VES_AutoencoderCV_CoarseGrained_Suite.ipynb",
+    "ml/ReinforcementLearning_ActiveBioAI_Suite.ipynb",
+    "ml/TestSuite_CryoEM_8AWT_PySCF_DFT_AtomisticForce_Parity.ipynb",
+    "ml/TestSuite_Kanaan2020_LLPS155_PrimaryEvidence_Audit.ipynb",
+    "ml/TestSuite_PDE_Brownian_CahnHilliard_Biogenesis_Convergence.ipynb"
   ],
   "scientificVerifiers": [
     { "name": "1UBQ Biopython Audit", "cmd": "python evidence/verify_1ubq_biopython.py", "report": "evidence/reports/1ubq_audit.json" },
     { "name": "ASE Ar2 Force Verification", "cmd": "python evidence/check_ase_argon.py", "report": "evidence/reports/ase_argon_dimer.json" },
     { "name": "pymatgen FCC Crystal Parity", "cmd": "python evidence/check_pymatgen_crystal.py", "report": "evidence/reports/pymatgen_fcc_argon.json" },
     { "name": "PyBaMM SPM vs DFN Battery Audit", "cmd": "python evidence/check_pybamm_battery.py", "report": "evidence/reports/pybamm_discharge_audit.json" },
-    { "name": "Evidence Unit Tests", "cmd": "python -m unittest discover -s evidence", "suite": "evidence/test_biopython_and_ase.py + evidence/test_multi_stack.py" },
+    { "name": "LLPS 155+28 Reference Audit", "cmd": "python scripts/build_llps_catalog.py --check", "report": "evidence/reports/llps_155_audit.json" },
+    { "name": "Kanaan 2020 Source Data FRAP Audit", "cmd": "python evidence/verify_kanaan_frap.py", "report": "evidence/reports/kanaan_2020_frap_audit.json" },
+    { "name": "PDB 8AWT / EMD-15696 Cryo-EM Check", "cmd": "python evidence/verify_8awt_mmcif.py", "report": "evidence/reports/pdb_8awt_cryoem_audit.json" },
+    { "name": "PySCF RKS/PBE H2O & Dimer DFT", "cmd": "python evidence/compute_pyscf_water_dft.py", "report": "evidence/reports/pyscf_water_dft_audit.json" },
+    { "name": "Condensates PDE & Brownian Suite", "cmd": "python -m unittest discover -s condensates/tests", "suite": "condensates/tests/test_condensates_physics.py" },
+    { "name": "Atomistic ML cKDTree & MACE Suite", "cmd": "python -m unittest discover -s atomistic_ml/tests", "report": "evidence/reports/atomistic_ml_speed_benchmark.json" },
+    { "name": "Repo Additive & Language Share Guard", "cmd": "python scripts/verify_repo_metrics.py", "report": "evidence/reports/notebook_ml_dl_rl_metrics.json" },
+    { "name": "Evidence Unit Tests", "cmd": "python -m unittest discover -s evidence", "suite": "evidence/test_biopython_and_ase.py + evidence/test_multi_stack.py + evidence/test_condensates_and_dft.py" },
     { "name": "Original Simulation Metrics", "cmd": "python evidence/check_simulation.py <export.json>", "schema": "scientific-simulation/1" }
   ]
 }

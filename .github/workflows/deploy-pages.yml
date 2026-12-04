@@ -42,6 +42,8 @@ jobs:
           node studio/test-audit.cjs
           node studio/test-expression.cjs
           node studio/test-evidence-records.cjs
+          node studio/test-condensates.cjs
+          node studio/test-atomistic.cjs
           node studio/test-studio-config.cjs
           node studio/test-studio-pages.cjs
           node studio/test-studio-dom.cjs
@@ -64,11 +66,18 @@ jobs:
           if [ -n "$CHROME_BIN" ]; then
             CHROME_PATH="$CHROME_BIN" python evidence/verify_1ubq_biopython.py
           fi
+          python scripts/build_llps_catalog.py --check
+          python evidence/verify_kanaan_frap.py
+          python evidence/verify_8awt_mmcif.py
+          python evidence/compute_pyscf_water_dft.py
           python -m unittest discover -s kinetics
           python -m unittest discover -s evidence
+          python -m unittest discover -s condensates/tests
+          python -m unittest discover -s atomistic_ml/tests
           python NucleusAudit/verify.py
           python research/verify.py
           python ml/verify_notebooks.py
+          python scripts/verify_repo_metrics.py
 
       - name: Verify site build, offline ZIP, and headless Chrome pixel/WebGL2 audit
         run: |

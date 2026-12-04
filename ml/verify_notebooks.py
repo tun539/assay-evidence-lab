@@ -71,14 +71,19 @@ def verify_golub_and_kinetics_baseline() -> None:
 
 def main() -> None:
     notebooks = sorted(ML_DIR.glob("*.ipynb"))
-    assert len(notebooks) >= 3, f"Expected >= 3 notebooks in {ML_DIR}, found {len(notebooks)}"
+    assert len(notebooks) >= 16, f"Expected >= 16 notebooks in {ML_DIR}, found {len(notebooks)}"
     total_cells = 0
+    executed_with_outputs = 0
     for nb_path in notebooks:
         n_code = check_notebook(nb_path)
         total_cells += n_code
+        doc = json.loads(nb_path.read_text(encoding="utf-8"))
+        if any(c.get("outputs") for c in doc.get("cells", []) if c.get("cell_type") == "code"):
+            executed_with_outputs += 1
         print(f"OK {nb_path.name}: {n_code} valid Python code cells")
+    assert executed_with_outputs >= 10, f"Expected >= 10 executed notebooks with outputs, found {executed_with_outputs}"
     verify_golub_and_kinetics_baseline()
-    print(f"Verified {len(notebooks)} Jupyter notebooks ({total_cells} AST-valid code cells).")
+    print(f"Verified {len(notebooks)} Jupyter notebooks ({total_cells} AST-valid code cells, {executed_with_outputs} with captured outputs).")
 
 
 if __name__ == "__main__":
