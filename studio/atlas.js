@@ -187,6 +187,21 @@
       correct: 0,
       reason: 'Higher body-order ACE/MACE invariants capture 3-body and 4-body angular geometry while preserving E(3) symmetry.',
     },
+    {
+      id: 'llps',
+      cat: 'physics',
+      meta: 'LLPS · 12 Constructs · 4-Pane Slice',
+      name: 'Inside the condensate · LLPS & Maturation',
+      nameVi: 'Bên trong giọt ngưng tụ · Tách pha LLPS & FRAP',
+      short: 'Inside Condensate',
+      href: 'llps.html',
+      task: 'Compare Tau 2N4R vs MTBR control across the Flory–Huggins binodal, drag scanline y₀ to inspect the FRAP kymograph, and inspect HP1a N&B/RICS interfacial barriers.',
+      taskVi: 'Đối chiếu Tau 2N4R với đối chứng MTBR trên đường binodal Flory–Huggins, kéo lát quét y₀ trên giản đồ FRAP và kiểm tra rào khuếch tán biên N&B/RICS.',
+      question: 'What happens at the phase boundary of HP1a heterochromatin droplets in Strom et al. (2017)?',
+      options: ['N&B oligomeric variance peaks (~2.06) while RICS diffusion collapses (~0.10 μm²/s)', 'Diffusion accelerates linearly faster inside droplets than in dilute buffer'],
+      correct: 0,
+      reason: 'Strom et al. (2017) demonstrated sharp boundary variance peaks coinciding with >10× diffusive slowdowns across maturing interfaces.',
+    },
   ];
 
   // Keep backwards compatibility if hash targets `#practical`

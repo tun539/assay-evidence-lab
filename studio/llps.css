@@ -1,0 +1,19 @@
+/* LLPS & Condensate Workbench Extensions (reuses studio-ui.css + tomography.css) */
+.lp-domain-bar { display: flex; width: 100%; height: 18px; border-radius: 999px; overflow: hidden; border: 1px solid #cad9cf; margin: 7px 0 4px; background: #eef4f0; }
+.lp-domain-seg { display: flex; align-items: center; justify-content: center; font: 700 10px/1 monospace; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; }
+.lp-domain-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11.5px; color: var(--tw-muted); margin-bottom: 4px; }
+.lp-domain-legend span { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+.lp-domain-dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+
+.lp-slice-guide { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; margin: 0 0 14px; }
+.lp-slice-card { background: var(--tw-surface); border: 1px solid var(--tw-border); border-top: 3px solid var(--tw-accent); border-radius: 11px; padding: 10px 12px; font-size: 12.6px; line-height: 1.45; }
+.lp-slice-card h3 { margin: 0 0 4px; font: 700 13px/1.25 Georgia, serif; color: #10352b; }
+.lp-slice-card p { margin: 0; color: var(--tw-muted); }
+
+.lp-orbit-active { background: #1f7a68 !important; color: #ffffff !important; border-color: #1f7a68 !important; }
+.lp-report-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tw-spec-meta, .tw-main, .tw-card { min-width: 0; }
+.tw-spec-chip { white-space: normal; max-width: 100%; overflow-wrap: anywhere; }
+
+@media (max-width: 1080px) { .lp-slice-guide { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .lp-slice-guide { grid-template-columns: 1fr; } }

@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Inside the condensate: interactive Liquid-Liquid Phase Separation (LLPS) workbench solving Flory-Huggins coexistence, Tau 2N4R/P301L/AT8 CDC, HP1a Ostwald coarsening, N&amp;B/RICS boundary barriers, and FRAP maturation across 12 biological constructs.">
+<title>Inside the condensate · LLPS &amp; Maturation Workbench · Assay Evidence Studio</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="studio-ui.css">
+<link rel="stylesheet" href="studio-nav.css">
+<link rel="stylesheet" href="tomography.css">
+<link rel="stylesheet" href="llps.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="studio-header" data-page="llps.html" data-mission="llps" data-methods="llps" data-related-href="tomography.html" data-related-label="Inside the specimen (Cryo-ET) →">
+  <a class="studio-brand" href="index.html"><span class="studio-brand-mark" aria-hidden="true">∿</span><span>Assay Evidence Studio</span></a>
+</header>
+
+<main id="main" class="tw-main">
+  <!-- Executive Header (Identical visual hierarchy to tomography.html) -->
+  <div class="tw-topbar">
+    <div class="tw-title-wrap">
+      <p class="tw-eyebrow">Flory–Huggins LLPS · 12 Biological Constructs · Confocal Slices · FRAP · N&amp;B / RICS</p>
+      <h1>Inside the condensate</h1>
+      <p class="tw-subtitle">Inspect how intrinsically disordered and multivalent proteins undergo liquid–liquid phase separation (<code>binodal</code>/<code>spinodal</code>), slow diffusion along condensate interfaces (<code>N&amp;B</code>/<code>RICS</code>), ripen via Ostwald scaling (<code>τ = −1.51</code>), and age into viscoelastic gels, pathogenic Tau oligomers, or amyloid starbursts.</p>
+    </div>
+    <div class="tw-top-actions">
+      <div class="tw-seg" role="group" aria-label="Audience explanation depth">
+        <button type="button" data-audience="explorer" aria-pressed="false">Explorer</button>
+        <button type="button" data-audience="student" aria-pressed="true">Student</button>
+        <button type="button" data-audience="researcher" aria-pressed="false">Researcher</button>
+      </div>
+      <button id="toggle-cb" class="tw-btn" type="button" aria-pressed="false">Okabe–Ito</button>
+      <button id="export-json" class="tw-btn" type="button">Export JSON</button>
+      <button id="export-csv" class="tw-btn" type="button">Export CSV</button>
+      <button id="export-mlflow" class="tw-btn" type="button">MLflow / UC JSON</button>
+      <button id="save-evidence" class="tw-btn primary" type="button">Save to workspace</button>
+    </div>
+  </div>
+  <p id="save-status" role="status" style="margin:0 0 10px;font-size:13px;font-weight:600;color:#14532d"></p>
+
+  <!-- Construct Selection, Polypeptide Architecture & Biological Context -->
+  <section class="tw-card" aria-labelledby="identity">
+    <div class="tw-specimen-grid">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="tw-field">
+          <label for="specimen">Biomolecular condensate system (12 constructs)</label>
+          <select id="specimen"></select>
+        </div>
+        <div class="tw-field">
+          <label for="preset-protocol">Literature perturbation preset</label>
+          <select id="preset-protocol">
+            <option value="baseline" selected>Baseline physiological LLPS (1 h)</option>
+            <option value="aged_4h">Aged incubation (4 h · viscoelastic arrest)</option>
+            <option value="aged_16h">Extended maturation (16 h · fibers/oligomers)</option>
+            <option value="thermal_37">Thermal dissolution shift (37 °C)</option>
+            <option value="high_salt">High ionic strength screening (500 mM NaCl)</option>
+            <option value="hexanediol">Hydrophobic perturbation (+5% 1,6-Hexanediol)</option>
+          </select>
+        </div>
+      </div>
+      <div class="tw-spec-meta">
+        <h2 id="identity">Full-length Human Tau (2N4R) · 441 aa</h2>
+        <div id="domain-bar" class="lp-domain-bar" aria-label="Protein domain architecture"></div>
+        <div id="domain-legend" class="lp-domain-legend"></div>
+        <p id="biology"></p>
+        <p id="question" class="tw-spec-question"></p>
+        <div class="tw-spec-foot">
+          <span id="measurement" class="tw-spec-chip"></span>
+          <span id="disease-chip" class="tw-spec-chip" style="background:#eef5f9;color:#0c4a6e"></span>
+          <span id="sources"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Phase Physics & Confocal Slice Controls -->
+  <section class="tw-card" aria-label="Thermodynamic buffer, aging, and confocal slicing controls">
+    <div class="tw-controls-grid">
+      <div class="tw-field">
+        <label for="temp-c">Temperature T (°C · UCST/LCST)</label>
+        <select id="temp-c">
+          <option value="15">15 °C (Deep cooling)</option>
+          <option value="22" selected>22 °C (Room / Embryo)</option>
+          <option value="30">30 °C (Mild heating)</option>
+          <option value="37">37 °C (Physiological / HP1a melts)</option>
+          <option value="42">42 °C (Heat shock)</option>
+        </select>
+      </div>
+      <div class="tw-field">
+        <label for="salt-mm">Ionic strength [NaCl] (mM)</label>
+        <select id="salt-mm">
+          <option value="25">25 mM (Low salt · strong coacervation)</option>
+          <option value="50">50 mM (HP1a standard · Strom 2017)</option>
+          <option value="150" selected>150 mM (Physiological · Kanaan 2020)</option>
+          <option value="300">300 mM (Moderate electrostatic screen)</option>
+          <option value="500">500 mM (0.5 M NaCl dissolution)</option>
+        </select>
+      </div>
+      <div class="tw-field">
+        <label for="peg-pct">Crowder % w/v PEG-3000</label>
+        <select id="peg-pct">
+          <option value="0">0% PEG (Uncrowded buffer)</option>
+          <option value="5">5% PEG (Mild crowding)</option>
+          <option value="10" selected>10% PEG-3000 (Kanaan standard)</option>
+          <option value="15">15% PEG (High crowding · SNCA)</option>
+        </select>
+      </div>
+      <div class="tw-field">
+        <label for="hex-pct">Aliphatic perturbation (1,6-Hexanediol)</label>
+        <select id="hex-pct">
+          <option value="0" selected>0% (Unperturbed condensate)</option>
+          <option value="2.5">2.5% (Partial hydrophobic disruption)</option>
+          <option value="5">5.0% (Standard Hex probe)</option>
+          <option value="10">10.0% (Strom 2017 survival test)</option>
+        </select>
+      </div>
+      <div class="tw-field">
+        <label for="age-preset">Incubation maturation regime</label>
+        <select id="age-preset">
+          <option value="0.25">0.25 h (Fresh nascent liquid)</option>
+          <option value="1" selected>1 h (Early FRAP baseline)</option>
+          <option value="4">4 h (Solidification / TOC1+)</option>
+          <option value="8">8 h (FUS starburst / gelation)</option>
+          <option value="24">24 h (Extended aging)</option>
+          <option value="48">48 h (Perinuclear arrest)</option>
+        </select>
+      </div>
+      <div class="tw-field">
+        <label for="grid-size">Confocal slice matrix (8 × 8 μm)</label>
+        <select id="grid-size">
+          <option value="64" selected>64 × 64 (0.125 μm/px)</option>
+          <option value="96">96 × 96 (0.083 μm/px)</option>
+        </select>
+      </div>
+      <div class="tw-field">
+        <label for="seed">Nucleation random seed</label>
+        <input id="seed" type="number" min="1" max="999999" step="1" value="42">
+      </div>
+      <div class="tw-field">
+        <label for="workspace-metric">Workspace metric capture</label>
+        <select id="workspace-metric">
+          <option value="enrichment" selected>Intra-Droplet Enrichment Ratio (×)</option>
+          <option value="csat">Saturation Concentration c_sat (μM)</option>
+          <option value="immobile">FRAP Immobile Fraction (%)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="tw-sliders-grid">
+      <div class="tw-field">
+        <div class="tw-slider-head"><label for="slice">Confocal slice height z</label><output id="slice-out">0.00 μm</output></div>
+        <input id="slice" type="range" min="-80" max="80" step="2" value="0">
+      </div>
+      <div class="tw-field">
+        <div class="tw-slider-head"><label for="scanline">FRAP scanline y₀</label><output id="scanline-out">Row 32 (0.00 μm)</output></div>
+        <input id="scanline" type="range" min="0" max="63" step="1" value="32">
+      </div>
+      <div class="tw-field">
+        <div class="tw-slider-head"><label for="c0-slider">Bulk concentration [C₀]</label><output id="c0-out">2.00 μM</output></div>
+        <input id="c0-slider" type="range" min="0.2" max="20.0" step="0.1" value="2.0">
+      </div>
+      <div class="tw-field">
+        <div class="tw-slider-head"><label for="age-slider">Incubation age t_age</label><output id="age-out">1.0 h</output></div>
+        <input id="age-slider" type="range" min="0.1" max="48.0" step="0.1" value="1.0">
+      </div>
+    </div>
+
+    <div class="tw-toggles-bar">
+      <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">
+        <label class="tw-check"><input id="show-corona" type="checkbox" checked> Highlight 3D z-plane intersection rings &amp; fibrils</label>
+        <label class="tw-check"><input id="auto-orbit" type="checkbox"> Auto-orbit 3D volume</label>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <button id="play-z" class="tw-btn" type="button">▶ Sweep Z-stack</button>
+        <button id="play-age" class="tw-btn" type="button">▶ Age 0→8 h</button>
+        <button id="reset-view" class="tw-btn" type="button">Reset 3D view</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6-Card Live Telemetry KPI Strip -->
+  <section class="tw-kpi-grid" aria-label="Thermodynamic and kinetic condensate telemetry">
+    <div class="tw-kpi">
+      <span class="tw-kpi-label">Critical c_sat (CDC)</span>
+      <span id="kpi-csat" class="tw-kpi-val">—</span>
+      <span id="kpi-csat-sub" class="tw-kpi-sub">χ_eff vs χ_c —</span>
+    </div>
+    <div class="tw-kpi">
+      <span class="tw-kpi-label">Dense [C] &amp; Enrichment</span>
+      <span id="kpi-enrich" class="tw-kpi-val">—</span>
+      <span id="kpi-enrich-sub" class="tw-kpi-sub">[C_dense] —</span>
+    </div>
+    <div class="tw-kpi">
+      <span class="tw-kpi-label">FRAP Immobile &amp; t₁/₂</span>
+      <span id="kpi-frap" class="tw-kpi-val">—</span>
+      <span id="kpi-frap-sub" class="tw-kpi-sub">Mobile —</span>
+    </div>
+    <div class="tw-kpi">
+      <span class="tw-kpi-label">Boundary N&amp;B / RICS D</span>
+      <span id="kpi-rics" class="tw-kpi-val">—</span>
+      <span id="kpi-rics-sub" class="tw-kpi-sub">Interface vs core —</span>
+    </div>
+    <div class="tw-kpi">
+      <span class="tw-kpi-label">Slice Area &amp; Coarsening</span>
+      <span id="kpi-area" class="tw-kpi-val">—</span>
+      <span id="kpi-area-sub" class="tw-kpi-sub">Ostwald τ —</span>
+    </div>
+    <div class="tw-kpi">
+      <span class="tw-kpi-label">Phase &amp; Pathology State</span>
+      <span id="kpi-verdict" class="tw-verdict good">Nucleation &amp; Growth</span>
+      <span id="kpi-verdict-sub" class="tw-kpi-sub">TNT2/TOC1 —</span>
+    </div>
+  </section>
+
+  <!-- 4-Pane Synchronized LLPS Confocal, Kymograph & Maturation Stage -->
+  <section class="tw-imaging-stage" aria-label="Synchronized 3D condensate slab, fresh slice, FRAP kymograph, and aged or interfacial slice">
+    <div class="tw-stage-bar">
+      <strong id="metrics">Synchronized 3D Condensate, Confocal Slice &amp; FRAP Kymograph Stage</strong>
+      <div class="tw-stage-controls">
+        <label for="colormap">Colormap</label>
+        <select id="colormap">
+          <option value="viridis" selected>Viridis Fluorescence</option>
+          <option value="cryo">Cryo-Ice Cyan</option>
+          <option value="magma">Magma Thermal</option>
+          <option value="gray">Grayscale Confocal</option>
+        </select>
+        <div class="tw-mini-pills" role="group" aria-label="Pane 4 slice display mode">
+          <button type="button" data-pane4-mode="aged" aria-pressed="true">Aged / Perturbed</button>
+          <button type="button" data-pane4-mode="diff" aria-pressed="false">Signed Δ (Aged − Fresh)</button>
+          <button type="button" data-pane4-mode="boundary" aria-pressed="false">N&amp;B Border &amp; Contour</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tw-panes">
+      <figure class="tw-pane">
+        <div class="tw-pane-head"><span>1 · 3D Droplets &amp; Slab z</span><span id="vol-tag" class="tw-pane-tag">Orbit / Keys</span></div>
+        <canvas id="volume" width="320" height="320" tabindex="0" aria-label="Rotatable 3D condensate droplets cut by interactive z-plane"></canvas>
+        <figcaption>Translucent gold slab shows plane <em>z</em>; intersected equators glow gold while matured or fibrillar cores render in rose/amber.</figcaption>
+      </figure>
+      <figure class="tw-pane">
+        <div class="tw-pane-head"><span>2 · Fresh Slice C(u, v)</span><span id="fresh-tag" class="tw-pane-tag">64 × 64</span></div>
+        <canvas id="fresh-slice" width="256" height="256" aria-label="2D fresh condensate slice with interactive FRAP scanline"></canvas>
+        <figcaption>Click or drag vertically to move dashed scanline <em>y₀</em> across bulk solution, phase borders, and dense droplet interiors.</figcaption>
+      </figure>
+      <figure class="tw-pane">
+        <div class="tw-pane-head"><span>3 · FRAP Kymograph I(u, t)</span><span id="kymo-tag" class="tw-pane-tag">0 → 320 s</span></div>
+        <canvas id="kymograph" width="256" height="256" aria-label="Space vs time post-bleach FRAP recovery kymograph along scanline y0"></canvas>
+        <figcaption>Rows follow scanline position <em>u</em>; columns track post-bleach time <em>t</em> (0–320 s). Mature cores leave persistent dark scars.</figcaption>
+      </figure>
+      <figure class="tw-pane">
+        <div class="tw-pane-head"><span id="pane4-head-title">4 · Aged Slice</span><span id="pane4-tag" class="tw-pane-tag">t = 1.0 h</span></div>
+        <canvas id="aged-slice" width="256" height="256" aria-label="Aged, delta difference, or interfacial N&amp;B variance cross-section"></canvas>
+        <figcaption id="pane4-caption">Toggle Signed Δ to isolate starburst fiber growth / compaction vs 1,6-hexanediol extraction, or inspect N&amp;B boundary rings.</figcaption>
+      </figure>
+    </div>
+    <p id="stage-readout" class="tw-stage-readout">Hover any slice pixel or kymograph column to inspect physical μm coordinates, local protein concentration (μM), FRAP recovery %, and interfacial N&amp;B variance.</p>
+  </section>
+
+  <!-- 4-Pane Scientific Slice Decoder -->
+  <section class="lp-slice-guide" aria-label="Scientific explanation of each confocal slice and kymograph pane">
+    <div class="lp-slice-card">
+      <h3>Pane 1 · Stereological z-Sectioning</h3>
+      <p>Real confocal and EM planes sample only a thin optical/cryo slab <em>z</em>. Sweeping <em>z</em> shows why small spheres drop out off-equator while equatorial chord radius <em>r(z) = √(R² − Δz²)</em> governs apparent area % in Kanaan et al. (2020).</p>
+    </div>
+    <div class="lp-slice-card">
+      <h3>Pane 2 · Cahn–Hilliard Cross-Section</h3>
+      <p>Pixels inside equilibrium droplets hold dense-phase concentration <em>[C_dense]</em> (up to ~211 μM for Tau 2N4R, ~285× over <em>c_sat</em>) separated from dilute phase <em>[c_sat]</em> by a nanometer-scale diffuse interface <em>tanh((r−R)/ξ)</em>.</p>
+    </div>
+    <div class="lp-slice-card">
+      <h3>Pane 3 · Scanline FRAP Kymograph</h3>
+      <p>Slices along <em>y₀</em> unroll 0→320 s post-bleach recovery in time. Notice fast bulk fill-in vs boundary kinetic lag (Strom 2017) vs permanent unrecovered dark cores in aged Tau (4 h · 69.5% imm) or FUS G156E starbursts.</p>
+    </div>
+    <div class="lp-slice-card">
+      <h3>Pane 4 · Maturation, Δ &amp; N&amp;B Ring</h3>
+      <p>Compares aged/perturbed slice against fresh equilibrium. In <strong>N&amp;B Border</strong> mode, bright rings visualize the Strom et al. (2017) variance spike (2.06 oligomers) where RICS diffusivity drops to 0.10 μm²/s.</p>
+    </div>
+  </section>
+
+  <!-- Dual-Stage Multi-Graph Analytical Suite (8 Synchronized Views) -->
+  <section class="tw-dual-grid" aria-label="Thermodynamic, FRAP, interfacial, and maturation diagnostics">
+    <div class="tw-stage-card">
+      <div class="tw-tabs" role="tablist" aria-label="Phase diagram, FRAP, scanline, and CDC plots">
+        <button class="tw-tab" role="tab" type="button" data-ltab="binodal" aria-selected="true">Binodal &amp; Spinodal</button>
+        <button class="tw-tab" role="tab" type="button" data-ltab="frap" aria-selected="false">FRAP Curves (0–320 s)</button>
+        <button class="tw-tab" role="tab" type="button" data-ltab="profile" aria-selected="false">1D Scanline Profile</button>
+        <button class="tw-tab" role="tab" type="button" data-ltab="cdc" aria-selected="false">Kanaan CDC Linear</button>
+      </div>
+      <div class="tw-plot-head">
+        <h3 id="left-plot-title">Flory–Huggins Coexistence Binodal &amp; Spinodal Phase Diagram</h3>
+        <button id="export-left-svg" class="tw-btn" type="button" style="min-height:30px;padding:3px 9px;font-size:11.5px">Export SVG</button>
+      </div>
+      <div class="tw-plot-wrap">
+        <svg id="left-svg" viewBox="0 0 580 310" role="img" aria-label="Left LLPS phase diagram and FRAP chart"></svg>
+      </div>
+      <div id="left-explain" class="tw-explain"></div>
+    </div>
+
+    <div class="tw-stage-card">
+      <div class="tw-tabs" role="tablist" aria-label="Boundary N&amp;B/RICS, Ostwald scaling, aging trajectory, and construct comparison">
+        <button class="tw-tab" role="tab" type="button" data-rtab="interface" aria-selected="true">Boundary N&amp;B &amp; RICS</button>
+        <button class="tw-tab" role="tab" type="button" data-rtab="coarsen" aria-selected="false">Ostwald P(A) ~ A^-1.51</button>
+        <button class="tw-tab" role="tab" type="button" data-rtab="aging" aria-selected="false">Aging &amp; Pathology</button>
+        <button class="tw-tab" role="tab" type="button" data-rtab="pareto" aria-selected="false">12-Construct Map</button>
+      </div>
+      <div class="tw-plot-head">
+        <h3 id="right-plot-title">Interfacial N&amp;B Variance Peak &amp; RICS Diffusion Barrier</h3>
+        <button id="export-right-svg" class="tw-btn" type="button" style="min-height:30px;padding:3px 9px;font-size:11.5px">Export SVG</button>
+      </div>
+      <div class="tw-plot-wrap">
+        <svg id="right-svg" viewBox="0 0 580 310" role="img" aria-label="Right LLPS interfacial and maturation chart"></svg>
+      </div>
+      <div id="right-explain" class="tw-explain"></div>
+    </div>
+  </section>
+
+  <!-- 12-Construct Quantitative Benchmark Table + Self-Check & Report Bridge -->
+  <section class="tw-dual-grid" aria-label="Interactive 12-construct table and self-check rubric">
+    <div class="tw-stage-card">
+      <div class="tw-plot-head" style="flex-wrap:wrap">
+        <h2 style="margin:0;font:650 18px/1.2 Georgia,serif">12-Construct LLPS Quantitative Benchmark</h2>
+        <span class="tw-spec-chip">Click any row to load construct</span>
+      </div>
+      <div class="tw-table-wrap">
+        <table class="tw-board-table" style="font-size:12px">
+          <thead>
+            <tr>
+              <th>Construct</th>
+              <th>Gene / UniProt</th>
+              <th>c_sat (μM) ↓</th>
+              <th>Enrich ↑</th>
+              <th>1h → 4h Imm %</th>
+              <th>Border D (μm²/s)</th>
+              <th>Regime</th>
+            </tr>
+          </thead>
+          <tbody id="construct-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tw-stage-card">
+      <div class="tw-plot-head" style="flex-wrap:wrap">
+        <h2 style="margin:0;font:650 18px/1.2 Georgia,serif">LLPS Scientific Reasoning Checkpoints &amp; Reports</h2>
+        <span id="llps-score-pill" class="tr-score-pill">Score 0 / 4</span>
+      </div>
+      <div id="llps-challenge" class="tr-challenge-grid"></div>
+      <div id="llps-feedback" class="tw-explain" style="margin-top:8px"></div>
+      <div class="tw-actions-footer">
+        <a class="tw-btn" href="workspace.html">Open Evidence Workspace →</a>
+        <a class="tw-btn" href="condensates.html">Multiscale Condensates &amp; DFT →</a>
+        <a class="tw-btn" href="structure.html">3D Structure Studio →</a>
+        <a class="tw-btn" href="methods.html#llps">Equations, Python Oracle &amp; References →</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="evidence-records.js"></script>
+<script src="studio-ui.js"></script>
+<script src="llps-engine.js"></script>
+<script src="llps-workbench.js"></script>
+<script src="studio-nav.js"></script>
+</body>
+</html>

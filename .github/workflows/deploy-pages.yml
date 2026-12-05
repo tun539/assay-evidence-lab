@@ -38,6 +38,7 @@ jobs:
           node studio/test-fit.cjs
           node studio/test-simulation.cjs
           node studio/test-tomography.cjs
+          node studio/test-llps.cjs
           node studio/test-transport.cjs
           node studio/test-audit.cjs
           node studio/test-expression.cjs
@@ -62,6 +63,7 @@ jobs:
           python evidence/check_ase_argon.py
           python evidence/check_pymatgen_crystal.py
           python evidence/check_pybamm_battery.py
+          python evidence/check_llps.py
           CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
           if [ -n "$CHROME_BIN" ]; then
             CHROME_PATH="$CHROME_BIN" python evidence/verify_1ubq_biopython.py

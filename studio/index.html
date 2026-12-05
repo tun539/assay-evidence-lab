@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Assay Evidence Studio: 15 interactive bio-AI labs across 21 browser pages for LLPS condensates, PySCF DFT, Eipgen 182 atomistic ML models, AlphaFold Server 3D complexes, 24 DL/RL/ML trainings, Cryo-ET tomography, and SHA-256 signed packets.">
+<meta name="description" content="Assay Evidence Studio: 16 interactive bio-AI labs across 22 browser pages for LLPS condensates, confocal FRAP kymographs, PySCF DFT, Eipgen 182 atomistic ML models, AlphaFold Server 3D complexes, 24 DL/RL/ML trainings, Cryo-ET tomography, and SHA-256 signed packets.">
 <meta name="theme-color" content="#18493c">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Assay Evidence Studio · BioAI, 3D Structures &amp; Evidence Bench">
-<meta property="og:description" content="21 browser-native workbenches for condensates, PySCF DFT, Eipgen atomistic ML, WebGL2 3D proteins, KEGG DNA, 24 ML/DL/RL trainings, Cryo-ET, OOD kinetics, and signed packets.">
+<meta property="og:description" content="22 browser-native workbenches for LLPS condensates, PySCF DFT, Eipgen atomistic ML, WebGL2 3D proteins, KEGG DNA, 24 ML/DL/RL trainings, Cryo-ET, OOD kinetics, and signed packets.">
 <title>Assay Evidence Studio · Scientific model &amp; 3D molecular explorer</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="studio-ui.css">
@@ -174,15 +174,16 @@ a:hover{text-decoration-thickness:2px}
     <a class="hero-link secondary" href="kinetics.html">Kinetics &amp; OOD</a>
     <a class="hero-link secondary" href="simulation.html">Simulation &amp; BioEmu</a>
     <a class="hero-link secondary" href="tomography.html">Cryo-ET Tomography</a>
+    <a class="hero-link secondary" href="llps.html">Inside Condensate · LLPS</a>
     <a class="hero-link secondary" href="transport.html">3D SPT Transport</a>
     <a class="hero-link secondary" href="audit.html">Cellpose &amp; AF Audit</a>
-    <a class="hero-link secondary" href="atlas.html">3D Atlas (13 stations)</a>
+    <a class="hero-link secondary" href="atlas.html">3D Atlas (14 stations)</a>
     <button type="button" class="hero-tool-btn" id="home-tour">Guided Tour</button>
     <button type="button" class="hero-tool-btn" id="home-glossary">Glossary (?)</button>
     <a id="offline-download" href="assay-evidence-studio.zip" download>Download offline ZIP</a>
   </div>
   <div id="workspace-banner" class="workspace-banner" aria-label="Evidence workspace status">
-    <p id="workspace-banner-text"><strong>Evidence workspace:</strong> Capture runs and self-checks from any of the 14 quantitative labs, compare compatible results with side-by-side SVG charts, and export SHA-256 signed JSON, Markdown, or CSV packets.</p>
+    <p id="workspace-banner-text"><strong>Evidence workspace:</strong> Capture runs and self-checks from any of the 15 quantitative labs, compare compatible results with side-by-side SVG charts, and export SHA-256 signed JSON, Markdown, or CSV packets.</p>
     <div class="workspace-banner-actions">
       <a href="workspace.html">Open workspace</a>
       <button id="home-load-sample" type="button">Try sample comparison</button>
@@ -254,7 +255,7 @@ a:hover{text-decoration-thickness:2px}
   <div class="section-head">
     <div>
       <h2 id="audience-title">Designed for every audience</h2>
-      <p id="audience-sub">Pick your scientific depth (Explorer, Student, Biologist, Researcher), toggle EN / VI, enable Okabe–Ito colorblind palettes, or switch high-contrast and reduced-motion modes across all 21 pages.</p>
+      <p id="audience-sub">Pick your scientific depth (Explorer, Student, Biologist, Researcher), toggle EN / VI, enable Okabe–Ito colorblind palettes, or switch high-contrast and reduced-motion modes across all 22 pages.</p>
     </div>
   </div>
   <div class="audience-grid">
@@ -348,7 +349,7 @@ a:hover{text-decoration-thickness:2px}
 </section>
 
 <section class="labs" aria-labelledby="labs-title">
-  <h2 id="labs-title">Explore all 15 scientific labs</h2>
+  <h2 id="labs-title">Explore all 16 scientific labs</h2>
   <ul id="lab-grid" class="lab-grid">
     <li><a href="structure.html"><strong>3D Molecular &amp; Gene Structure Studio</strong><span>AlphaFold-style 3D cartoon workbench with PDB 8AW3, 10 KEGG gene folds, real PAE maps, audience modes, and local .PDB upload.</span><span class="lab-tag">Saves to workspace</span></a></li>
     <li><a href="dna.html"><strong>3D Gene &amp; DNA Lab (10 genes)</strong><span>Explore 10 KEGG genes in shaded 3D duplexes, jump from any codon straight into its AlphaFold residue, export FASTA, and assemble reads.</span></a></li>
@@ -463,7 +464,7 @@ if (location.protocol==='file:' || ['localhost','127.0.0.1','[::1]'].includes(lo
     document.getElementById('pipe-title').textContent = vi ? 'Quy trình khám phá Bio-AI liên thông 6 bước' : 'End-to-End Connected Scientific Workflow';
     document.getElementById('audience-title').textContent = vi ? 'Thiết kế đa đối tượng & Trợ năng toàn diện' : 'Designed for every audience';
     document.getElementById('cosmos-title').textContent = vi ? 'Bộ sưu tập mẫu phân tử & gen 3D chọn lọc' : 'Featured 3D Molecular & Gene Specimens';
-    document.getElementById('labs-title').textContent = vi ? 'Khám phá toàn bộ 15 phòng thí nghiệm' : 'Explore all 15 scientific labs';
+    document.getElementById('labs-title').textContent = vi ? 'Khám phá toàn bộ 16 phòng thí nghiệm' : 'Explore all 16 scientific labs';
     document.getElementById('home-tour').textContent = vi ? 'Hướng dẫn tương tác' : 'Guided Tour';
     document.getElementById('home-glossary').textContent = vi ? 'Thuật ngữ (?)' : 'Glossary (?)';
   }
