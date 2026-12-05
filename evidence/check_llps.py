@@ -682,6 +682,11 @@ def evaluate_construct(
 
 def evaluate_cahn_hilliard_trajectory() -> dict:
     """Run real 2D FFT semi-implicit Eyre Cahn-Hilliard coarsening trajectory (N=20, chi=1.25)."""
+    import sys
+    from pathlib import Path
+    repo_root = str(Path(__file__).resolve().parents[1])
+    if repo_root not in sys.path:
+        sys.path.insert(0, repo_root)
     from condensates.flory_huggins_ch import cahn_hilliard_2d_fft
 
     snapshots = []
