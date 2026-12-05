@@ -8,7 +8,7 @@ const E = require('./llps-engine.js');
 const pyBenchmarkPath = path.resolve(__dirname, '..', 'evidence', 'reports', 'llps_benchmark.json');
 const pyReport = JSON.parse(fs.readFileSync(pyBenchmarkPath, 'utf8'));
 
-assert.equal(E.SPECS.length, pyReport.construct_count, 'JS and Python must expose the exact same 12 LLPS constructs');
+assert.equal(E.SPECS.length, pyReport.construct_count, 'JS and Python must expose the exact same 15 LLPS constructs');
 
 // 1. Cross-language Flory-Huggins parity against SciPy brentq report
 for (const pyRow of pyReport.constructs_1h) {
@@ -29,6 +29,21 @@ const hp1a = E.getSpecById('HP1A_DROME');
 assert.ok(E.evaluateThermodynamics(hp1a, { tempC: 22, saltMM: 50 }).enrichment > 100);
 assert.equal(E.evaluateThermodynamics(hp1a, { tempC: 37, saltMM: 50 }).enrichment, 1.0);
 assert.equal(E.evaluateThermodynamics(hp1a, { tempC: 22, saltMM: 500 }).enrichment, 1.0);
+
+// 2b. Ribeiro (2019) Hydration-water ATP hydrotrope & Mogk (2018) 10-20 pN chaperone rescue + SwitchesDeck
+const ddx4 = E.getSpecById('DDX4_NTERM');
+assert.equal(E.evaluateThermodynamics(ddx4, { ageH: 1.0 }).water_vol_pct, 73.0);
+assert.equal(E.evaluateThermodynamics(ddx4, { ageH: 1.0, atpMm: 10.0 }).phaseSeparated, false);
+const tau = E.getSpecById('TAU_2N4R');
+const tauAged4h = E.evaluateThermodynamics(tau, { ageH: 4.0, chaperone: 'none' });
+const tauPull15 = E.evaluateThermodynamics(tau, { ageH: 4.0, chaperone: 'hsp70_hsp110' });
+assert.equal(tauPull15.pullingForcePN, 15.0);
+assert.ok(tauPull15.fracImmobile < tauAged4h.fracImmobile * 0.5, 'Hsp70+Hsp110 must reduce 4h immobile fraction by >50%');
+
+const deck = require('./switches-deck.js');
+assert.equal(deck.computeSchwarzTraj(16.0, 0.0).committed, false, 'Pre-R drop at 16.0h must stay quiesced');
+assert.equal(deck.computeSchwarzTraj(17.5, 0.0).committed, true, 'Post-R drop at 17.5h must commit to S-phase');
+assert.ok(deck.solveUprPoint(200).activePct > deck.solveUprPoint(0).activePct, 'HSP47 must boost active IRE1a signaling');
 
 // 3. Confocal 3D + 2D slice + FRAP kymograph sanity
 const simWT = E.simulateExperiment({ specimenId: 'TAU_2N4R', N: 64, z: 0, scanY: 32, ageH: 1.0, seed: 42 });

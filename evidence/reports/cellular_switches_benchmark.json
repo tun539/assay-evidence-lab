@@ -1,0 +1,317 @@
+{
+  "schema": "assay-cellular-switches/1",
+  "verdict": "PASS",
+  "schwarz_2018_cdk_switch": {
+    "model": "Schwarz et al. (2018) Mol. Cell 69:253-264 7-ODE Rb-E2F Bistable Switch",
+    "published_hdhb_threshold_serum": {
+      "mean": 0.84,
+      "sd": 0.08,
+      "accuracy": 0.96,
+      "cell_age_accuracy": 0.61
+    },
+    "published_hdhb_threshold_mek_i": {
+      "mean": 0.68,
+      "sd": 0.1,
+      "mek_inhibitor_uM": 0.5
+    },
+    "ce_steady_high_serum": 0.22881,
+    "serum_withdrawal_threshold": 0.7952,
+    "mek_inhibition_threshold": 0.6818,
+    "no_feedback_ce_35h": 0.00177,
+    "serum_drop_detail": {
+      "s_drop": 0.0,
+      "threshold_cdk": 0.7952,
+      "last_off": {
+        "t_drop_h": 16.875,
+        "cdk_at_drop": 0.7732,
+        "ce_45h": 0.0,
+        "committed": false
+      },
+      "first_on": {
+        "t_drop_h": 17.0,
+        "cdk_at_drop": 0.8171,
+        "ce_45h": 0.22719,
+        "committed": true
+      },
+      "scan": [
+        {
+          "t_drop_h": 15.0,
+          "cdk_at_drop": 0.5846,
+          "ce_45h": 0.0,
+          "committed": false
+        },
+        {
+          "t_drop_h": 15.5,
+          "cdk_at_drop": 0.6043,
+          "ce_45h": 0.0,
+          "committed": false
+        },
+        {
+          "t_drop_h": 16.0,
+          "cdk_at_drop": 0.6351,
+          "ce_45h": 0.0,
+          "committed": false
+        },
+        {
+          "t_drop_h": 16.5,
+          "cdk_at_drop": 0.6906,
+          "ce_45h": 0.0,
+          "committed": false
+        },
+        {
+          "t_drop_h": 17.0,
+          "cdk_at_drop": 0.8171,
+          "ce_45h": 0.22719,
+          "committed": true
+        },
+        {
+          "t_drop_h": 17.5,
+          "cdk_at_drop": 1.1045,
+          "ce_45h": 0.22719,
+          "committed": true
+        },
+        {
+          "t_drop_h": 18.0,
+          "cdk_at_drop": 1.3972,
+          "ce_45h": 0.22719,
+          "committed": true
+        }
+      ]
+    },
+    "mek_drop_detail": {
+      "s_drop": 0.28,
+      "threshold_cdk": 0.6818,
+      "last_off": {
+        "t_drop_h": 16.375,
+        "cdk_at_drop": 0.6729,
+        "ce_45h": 0.00959,
+        "committed": false
+      },
+      "first_on": {
+        "t_drop_h": 16.5,
+        "cdk_at_drop": 0.6906,
+        "ce_45h": 0.12447,
+        "committed": true
+      },
+      "scan": [
+        {
+          "t_drop_h": 15.0,
+          "cdk_at_drop": 0.5846,
+          "ce_45h": 0.00493,
+          "committed": false
+        },
+        {
+          "t_drop_h": 15.5,
+          "cdk_at_drop": 0.6043,
+          "ce_45h": 0.00552,
+          "committed": false
+        },
+        {
+          "t_drop_h": 16.0,
+          "cdk_at_drop": 0.6351,
+          "ce_45h": 0.00663,
+          "committed": false
+        },
+        {
+          "t_drop_h": 16.5,
+          "cdk_at_drop": 0.6906,
+          "ce_45h": 0.12447,
+          "committed": true
+        },
+        {
+          "t_drop_h": 17.0,
+          "cdk_at_drop": 0.8171,
+          "ce_45h": 0.22865,
+          "committed": true
+        },
+        {
+          "t_drop_h": 17.5,
+          "cdk_at_drop": 1.1045,
+          "ce_45h": 0.22865,
+          "committed": true
+        },
+        {
+          "t_drop_h": 18.0,
+          "cdk_at_drop": 1.3972,
+          "ce_45h": 0.22865,
+          "committed": true
+        }
+      ]
+    }
+  },
+  "sepulveda_2018_upr_uprosome": {
+    "model": "Sepulveda et al. (2018) Mol. Cell 69:238-252 ER UPRosome",
+    "hsp47_kinetic_kd_nM": 72.3,
+    "hsp47_spr_kd_nM": 74.9,
+    "hsp47_mst_kd_nM": 73.2,
+    "bip_displacement_fold_mst": 3.06,
+    "ire1_oligomer_stabilization_fold": 2.08,
+    "titration": [
+      {
+        "hsp47_tot_nM": 0.0,
+        "ire1_free_nM": 43.37,
+        "bip_bound_pct": 78.31,
+        "hsp47_bound_pct": 0.0,
+        "kd_dimer_eff_nM": 2038.0,
+        "active_ire1_signaling_pct": 5.73
+      },
+      {
+        "hsp47_tot_nM": 25.0,
+        "ire1_free_nM": 40.24,
+        "bip_bound_pct": 75.51,
+        "hsp47_bound_pct": 4.37,
+        "kd_dimer_eff_nM": 1798.1,
+        "active_ire1_signaling_pct": 7.22
+      },
+      {
+        "hsp47_tot_nM": 75.0,
+        "ire1_free_nM": 35.15,
+        "bip_bound_pct": 70.44,
+        "hsp47_bound_pct": 11.98,
+        "kd_dimer_eff_nM": 1543.1,
+        "active_ire1_signaling_pct": 9.86
+      },
+      {
+        "hsp47_tot_nM": 150.0,
+        "ire1_free_nM": 29.55,
+        "bip_bound_pct": 64.01,
+        "hsp47_bound_pct": 21.22,
+        "kd_dimer_eff_nM": 1364.2,
+        "active_ire1_signaling_pct": 13.1
+      },
+      {
+        "hsp47_tot_nM": 200.0,
+        "ire1_free_nM": 26.72,
+        "bip_bound_pct": 60.34,
+        "hsp47_bound_pct": 26.29,
+        "kd_dimer_eff_nM": 1297.2,
+        "active_ire1_signaling_pct": 14.87
+      },
+      {
+        "hsp47_tot_nM": 350.0,
+        "ire1_free_nM": 20.8,
+        "bip_bound_pct": 51.57,
+        "hsp47_bound_pct": 38.03,
+        "kd_dimer_eff_nM": 1188.6,
+        "active_ire1_signaling_pct": 18.89
+      },
+      {
+        "hsp47_tot_nM": 500.0,
+        "ire1_free_nM": 17.06,
+        "bip_bound_pct": 45.09,
+        "hsp47_bound_pct": 46.38,
+        "kd_dimer_eff_nM": 1135.7,
+        "active_ire1_signaling_pct": 21.65
+      }
+    ]
+  },
+  "leon_ortiz_2018_htrec": {
+    "model": "Leon-Ortiz et al. (2018) Mol. Cell 69:292-305 mIn1 Ht-REC & 30x WGS",
+    "rtel1_fold_vs_wt": 27.3,
+    "him6_fold_vs_wt": 110.7,
+    "msh2_rtel1_suppression_fold": 5.29,
+    "fisher_p_rtel1_vs_wt": 4.05e-13,
+    "fisher_p_msh2_rescue": 3.2e-05,
+    "mouse_30x_wgs_sv_counts": {
+      "wt_total": 34,
+      "rtel1_ko_total": 214,
+      "sv_p_value": 0.004,
+      "del_gt_100kb_p": 0.007
+    },
+    "genotypes": [
+      {
+        "genotype": "WT",
+        "rate_pct": 0.06,
+        "n": 3175,
+        "pathway": "Baseline"
+      },
+      {
+        "genotype": "rtel-1",
+        "rate_pct": 1.64,
+        "n": 2625,
+        "pathway": "Helicase Antagonist"
+      },
+      {
+        "genotype": "him-6 (BLM)",
+        "rate_pct": 6.64,
+        "n": 949,
+        "pathway": "Helicase Antagonist"
+      },
+      {
+        "genotype": "brc-1 (BRCA1)",
+        "rate_pct": 1.92,
+        "n": 1925,
+        "pathway": "HR Branch"
+      },
+      {
+        "genotype": "lig-4",
+        "rate_pct": 0.52,
+        "n": 1200,
+        "pathway": "c-NHEJ"
+      },
+      {
+        "genotype": "rtel-1;lig-4",
+        "rate_pct": 2.72,
+        "n": 1100,
+        "pathway": "Double (NHEJ+RTEL1)"
+      },
+      {
+        "genotype": "polq-1",
+        "rate_pct": 0.35,
+        "n": 1200,
+        "pathway": "MMEJ"
+      },
+      {
+        "genotype": "rtel-1;polq-1",
+        "rate_pct": 3.0,
+        "n": 1100,
+        "pathway": "Double (MMEJ+RTEL1)"
+      },
+      {
+        "genotype": "msh-2;rtel-1",
+        "rate_pct": 0.31,
+        "n": 1600,
+        "pathway": "MMR Rescue (MSH2)"
+      },
+      {
+        "genotype": "msh-2;brc-1",
+        "rate_pct": 0.11,
+        "n": 1800,
+        "pathway": "MMR Rescue (MSH2)"
+      },
+      {
+        "genotype": "rtel-1;mlh-1",
+        "rate_pct": 6.27,
+        "n": 900,
+        "pathway": "MutL-a Synthetic Hyper-REC"
+      },
+      {
+        "genotype": "mlh-1;him-6",
+        "rate_pct": 12.59,
+        "n": 750,
+        "pathway": "MutL-a + BLM Hyper-REC"
+      }
+    ]
+  },
+  "dunlap_2018_clock_idr": {
+    "frq_phosphosites": ">100 processive CSPs vs degradation TSPs",
+    "repressive_complex_MDa": 1.9,
+    "repressive_subunits": 30,
+    "cry1_mutants": {
+      "S261A": "Arrhythmic (loss of CSP)",
+      "S243D": "Short period",
+      "S261D_Y432D": "Stable but invisible TSP decoupling"
+    }
+  },
+  "jee_2018_ago2_slicer": {
+    "mir451_mechanism": "Dicer-independent pre-mir-451 Ago2 loop cleavage + PARN 3' trimming",
+    "mir486_mechanism": "Dicer-dependent perfectly paired highest-GC duplex (~10 nt star-strand cleavage unblocking Pten/Foxo1)",
+    "erythroblast_specificity": "Conserved Ago2-only expression avoids dominant-negative Ago1/3/4 duplex arrest"
+  },
+  "zhang_2018_spark_reporter": {
+    "scaffold": "HOTag3 (hexamer) + HOTag6 (tetramer)",
+    "droplet_onset_s": 20.0,
+    "imaging_cadence_s": 10.0,
+    "rapamycin_split_min": 2.0
+  }
+}

@@ -156,12 +156,90 @@
     });
   }
 
+  function ensureExtendedControls() {
+    const presetSel = get('preset-protocol');
+    if (presetSel && !presetSel.querySelector('option[value="atp_hydrotrope"]')) {
+      [
+        ['atp_hydrotrope', 'Ribeiro 2019 · 10 mM ATP Hydrotrope'],
+        ['acid_dormancy', 'Ribeiro 2019 · pH 6.4 Dormancy LSPT'],
+        ['chaperone_rescue', 'Mogk 2018 · Hsp70+Hsp110 (15 pN Rescue)'],
+      ].forEach(([val, txt]) => {
+        const o = document.createElement('option');
+        o.value = val;
+        o.textContent = txt;
+        presetSel.appendChild(o);
+      });
+    }
+    const hexEl = get('hex-pct');
+    if (hexEl && !get('atp-mm')) {
+      const hexField = hexEl.parentElement;
+      const grid = hexField ? hexField.parentElement : null;
+      if (grid) {
+        const makeInputField = (id, labelTxt, min, max, step, val) => {
+          const wrap = document.createElement('div');
+          wrap.className = hexField.className || 'tw-field';
+          const lbl = document.createElement('label');
+          lbl.setAttribute('for', id);
+          lbl.textContent = labelTxt;
+          const inp = document.createElement('input');
+          inp.id = id; inp.type = 'number'; inp.min = min; inp.max = max; inp.step = step; inp.value = val;
+          wrap.append(lbl, inp);
+          grid.appendChild(wrap);
+        };
+        makeInputField('atp-mm', 'ATP Hydrotrope (mM)', '0', '12', '1', '0');
+        makeInputField('ph-val', 'Cytosolic pH (Dormancy)', '6.0', '7.6', '0.1', '7.4');
+        const cWrap = document.createElement('div');
+        cWrap.className = hexField.className || 'tw-field';
+        const cLbl = document.createElement('label');
+        cLbl.setAttribute('for', 'chaperone-sys');
+        cLbl.textContent = 'Chaperone Disaggregation';
+        const cSel = document.createElement('select');
+        cSel.id = 'chaperone-sys';
+        [
+          ['none', 'None (Unsupervised Aging)'],
+          ['shsp', 'sHsp (HSPB1/B5 Shell)'],
+          ['hsp70_hsp110', 'Hsp70+DNAJB1+Hsp110 (15 pN)'],
+          ['hsp70_hsp104', 'Hsp70+Hsp104 (32 pN AAA+)'],
+        ].forEach(([v, t]) => {
+          const o = document.createElement('option'); o.value = v; o.textContent = t; cSel.appendChild(o);
+        });
+        cWrap.append(cLbl, cSel);
+        grid.appendChild(cWrap);
+      }
+    }
+    const lRef = document.querySelector('[data-ltab="cdc"]');
+    if (lRef && lRef.parentElement && !document.querySelector('[data-ltab="hydration"]')) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = lRef.className;
+      b.dataset.ltab = 'hydration';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', 'false');
+      b.textContent = 'Hydration ΔH/TΔS';
+      lRef.parentElement.appendChild(b);
+    }
+    const rRef = document.querySelector('[data-rtab="compare"]');
+    if (rRef && rRef.parentElement && !document.querySelector('[data-rtab="chaperone"]')) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = rRef.className;
+      b.dataset.rtab = 'chaperone';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', 'false');
+      b.textContent = 'Chaperone 15 pN';
+      rRef.parentElement.appendChild(b);
+    }
+  }
+
   function applySpecDefaults(spec) {
     get('temp-c').value = String(spec.temp_ref_C);
     get('salt-mm').value = String(spec.salt_ref_mM);
     get('peg-pct').value = String(spec.peg_ref_pct);
     get('c0-slider').value = String(spec.default_c0_uM);
     get('hex-pct').value = '0';
+    if (get('atp-mm')) get('atp-mm').value = '0';
+    if (get('ph-val')) get('ph-val').value = '7.4';
+    if (get('chaperone-sys')) get('chaperone-sys').value = 'none';
   }
 
   function readConfigFromUI() {
@@ -183,6 +261,9 @@
       saltMM: Number(get('salt-mm').value) || 150,
       pegPct: Number(get('peg-pct').value) || 10,
       hexPct: Number(get('hex-pct').value) || 0,
+      atpMm: get('atp-mm') ? Number(get('atp-mm').value) || 0 : 0,
+      phVal: get('ph-val') ? Number(get('ph-val').value) || 7.4 : 7.4,
+      chaperone: get('chaperone-sys') ? get('chaperone-sys').value || 'none' : 'none',
       seed: Math.max(1, Number(get('seed').value) || 42),
     };
   }
@@ -453,14 +534,16 @@
     get('kpi-csat-sub').textContent = `χ_eff ${t.chiEff.toFixed(3)} vs χ_c ${t.chiC.toFixed(3)}`;
 
     get('kpi-enrich').textContent = t.phaseSeparated ? `${t.enrichment.toFixed(0)}×` : '1.0×';
-    get('kpi-enrich-sub').textContent = `[C_dense] ${t.cdenseUM.toFixed(1)} μM`;
+    get('kpi-enrich-sub').textContent = `[C_dense] ${t.cdenseUM.toFixed(1)} μM · ΔG ${t.dG_demix_kJ.toFixed(2)} kJ/mol`;
 
     const mobPct = (1.0 - t.fracImmobile) * 100.0;
     get('kpi-frap').textContent = `${(t.fracImmobile * 100).toFixed(1)}% imm`;
-    get('kpi-frap-sub').textContent = `Mobile ${mobPct.toFixed(1)}% · t½ ${t.tHalfS.toFixed(1)} s`;
+    get('kpi-frap-sub').textContent = t.pullingForcePN > 0
+      ? `Mobile ${mobPct.toFixed(1)}% · Pull ${t.pullingForcePN.toFixed(0)} pN`
+      : `Mobile ${mobPct.toFixed(1)}% · t½ ${t.tHalfS.toFixed(1)} s`;
 
     get('kpi-rics').textContent = `${t.ricsBorder.toFixed(2)} μm²/s`;
-    get('kpi-rics-sub').textContent = `N&B border ${t.nbBorder.toFixed(2)} (core D ${t.ricsInside.toFixed(2)})`;
+    get('kpi-rics-sub').textContent = `N&B ${t.nbBorder.toFixed(2)} · H₂O ${t.water_vol_pct.toFixed(0)}% (${t.shell_A.toFixed(0)} Å)`;
 
     get('kpi-area').textContent = `${r.areaPct.toFixed(1)}% FOV`;
     get('kpi-area-sub').textContent = `τ = ${r.spec.coarsen_tau.toFixed(2)} · dense f ${(t.denseFraction * 100).toFixed(1)}%`;
@@ -584,6 +667,28 @@
       svgEl(svg, 'polyline', { points: pAged.join(' '), fill: 'none', stroke: colB, 'stroke-width': 2.0, 'stroke-dasharray': '4 3' });
       svgEl(svg, 'text', { x: box.padL + 10, y: box.padT + 18, fill: colA, 'font-size': 11.5, 'font-weight': 700 }, 'Green/Blue: Fresh Slice C(u) · Orange dashed: Aged C_aged(u)');
       expEl.innerHTML = `<strong>Line-Scan Section:</strong> Plateaus mark droplets intersected at slab <em>z</em> along horizontal scanline <em>y₀ = ${r.cfg.scanY}</em>; steep <em>tanh</em> edges coincide directly with the N&amp;B/RICS boundary rings.`;
+    } else if (state.leftTab === 'hydration') {
+      titleEl.textContent = 'Ribeiro et al. (2019) Hydration-Water Entropy (−TΔS_H2O) vs ΔH_demix';
+      drawAxes(svg, box, 'Thermodynamic Driving Term', 'Free Energy Contribution (kJ/mol)',
+        [[0.18, 'ΔH_demix'], [0.48, '−TΔS_H2O'], [0.78, 'ΔG_demix']],
+        [[0.15, '-5'], [0.55, '0'], [0.9, '+4']]);
+      const yZero = box.padT + (1 - 0.55) * ph;
+      const yScale = v => yZero - (v / 9.0) * ph;
+      svgEl(svg, 'line', { x1: box.padL, y1: yZero, x2: box.W - box.padR, y2: yZero, stroke: '#64748b', 'stroke-width': 1.2 });
+      [
+        ['Enthalpy ΔH', r.thermo.dH_demix_kJ, colB],
+        ['Water Entropy −TΔS', r.thermo.minus_TdS_H2O_kJ, colA],
+        ['Net ΔG_demix', r.thermo.dG_demix_kJ, colC],
+      ].forEach(([lbl, val, color], i) => {
+        const bx = box.padL + 58 + i * 142;
+        const yV = yScale(Math.max(-5, Math.min(4, val)));
+        const top = Math.min(yV, yZero);
+        const h = Math.max(4, Math.abs(yV - yZero));
+        svgEl(svg, 'rect', { x: bx, y: top, width: 76, height: h, rx: 5, fill: color });
+        svgEl(svg, 'text', { x: bx + 38, y: val < 0 ? top + h + 13 : top - 5, 'text-anchor': 'middle', fill: '#12332b', 'font-size': 11, 'font-weight': 700 }, `${val.toFixed(2)} kJ`);
+        svgEl(svg, 'text', { x: bx + 38, y: box.padT + 18, 'text-anchor': 'middle', fill: color, 'font-size': 11, 'font-weight': 700 }, lbl);
+      });
+      expEl.innerHTML = `<strong>Hydration-Water Driving Force:</strong> Ordered surface water release drives demixing even when ΔH is unfavorable (<code>SNCA +2.4 kJ/mol</code>, <code>DDX4 73 v/v% H₂O</code>). Extended hydration shell spans <code>${r.thermo.shell_A.toFixed(1)} Å</code>; ATP hydrotropy (<code>${r.cfg.atpMm.toFixed(1)} mM</code>) shields surface water and shifts ΔG_demix upward.`;
     } else {
       titleEl.textContent = 'Kanaan et al. (2020) Critical Droplet Concentration (CDC) Linear Thresholds';
       drawAxes(svg, box, 'Total Protein Concentration [C₀] (μM)', 'Droplet Area Coverage (%)');
@@ -666,8 +771,27 @@
       poly('thsPct', '#dc2626', '2 2');
       svgEl(svg, 'text', { x: box.padL + 10, y: box.padT + 18, fill: colA, 'font-size': 11.2, 'font-weight': 700 }, 'Green/Blue: FRAP Mobile % · Orange: TOC1 Oligomer · Purple: TNT2 PAD · Red: ThS Amyloid');
       expEl.innerHTML = `<strong>Liquid-to-Pathology Trajectory:</strong> Notice the fundamental mechanistic split: <strong>Tau 2N4R/P301L</strong> gains toxic <code>TNT2</code> (aa 7–12) &amp; <code>TOC1</code> conformations without turning ThS-positive (Kanaan 2020), whereas <strong>FUS G156E</strong> &amp; <strong>SNCA</strong> advance to ThS+ cross-β fibrils (Xue 2025).`;
+    } else if (state.rightTab === 'chaperone') {
+      titleEl.textContent = 'Mogk, Bukau & Kampinga (2018) Chaperone Disaggregation & Force Spectrum';
+      drawAxes(svg, box, 'Proteostasis Intervention Tier', '4 h Immobile / Solidified Core (%)',
+        [[0.15, 'Aged'], [0.40, 'sHsp'], [0.65, 'Hsp70+110'], [0.88, 'Hsp104']],
+        [[0.2, '20%'], [0.5, '50%'], [0.8, '80%']]);
+      [
+        ['None (Aged 4h)', E.evaluateThermodynamics(r.spec, { ...r.cfg, ageH: 4.0, chaperone: 'none' }).fracImmobile * 100, '#b85627', '0 pN'],
+        ['sHsp Holdase', E.evaluateThermodynamics(r.spec, { ...r.cfg, ageH: 4.0, chaperone: 'shsp' }).fracImmobile * 100, '#d97706', 'Shell'],
+        ['Hsp70+Hsp110', E.evaluateThermodynamics(r.spec, { ...r.cfg, ageH: 4.0, chaperone: 'hsp70_hsp110' }).fracImmobile * 100, colA, '10-20 pN'],
+        ['Hsp104+Hsp70', E.evaluateThermodynamics(r.spec, { ...r.cfg, ageH: 4.0, chaperone: 'hsp70_hsp104' }).fracImmobile * 100, colC, '6 A Pore'],
+      ].forEach(([lbl, pct, col, note], i) => {
+        const bx = box.padL + 42 + i * 118;
+        const h = Math.max(4, (Math.min(98, pct) / 100) * ph);
+        const y = box.padT + ph - h;
+        svgEl(svg, 'rect', { x: bx, y, width: 72, height: h, rx: 5, fill: col });
+        svgEl(svg, 'text', { x: bx + 36, y: y - 5, 'text-anchor': 'middle', fill: '#12332b', 'font-size': 11, 'font-weight': 700 }, `${pct.toFixed(1)}% (${note})`);
+        svgEl(svg, 'text', { x: bx + 36, y: box.padT + ph + 15, 'text-anchor': 'middle', fill: '#355449', 'font-size': 10 }, lbl);
+      });
+      expEl.innerHTML = `<strong>Entropic Pulling vs AAA+ Threading:</strong> Metazoans lack <code>Hsp104</code>; instead <code>HSPA8 + DNAJB1 + HSPH1</code> generates <strong>10–20 pN</strong> entropic pulling forces to depolymerize and fragment Tau/α-synuclein condensates &amp; fibrils back into liquid exchange.`;
     } else {
-      titleEl.textContent = '12-Construct Phase Propensity vs 4 h Viscoelastic Arrest';
+      titleEl.textContent = `${E.SPECS.length}-Construct Phase Propensity vs 4 h Viscoelastic Arrest`;
       drawAxes(svg, box, 'Critical Saturation Threshold c_sat (μM)', '4 h FRAP Immobile Fraction (%)');
       const xMap = c => box.padL + (Math.min(2.5, Number.isFinite(c) ? c : 2.4) / 2.6) * pw;
       const yMap = imm => box.padT + (1 - imm) * ph;
@@ -922,6 +1046,9 @@
       else if (p === 'thermal_37') { get('temp-c').value = '37'; }
       else if (p === 'high_salt') { get('salt-mm').value = '500'; }
       else if (p === 'hexanediol') { get('hex-pct').value = '5'; }
+      else if (p === 'atp_hydrotrope') { if (get('atp-mm')) get('atp-mm').value = '10'; }
+      else if (p === 'acid_dormancy') { if (get('ph-val')) get('ph-val').value = '6.4'; }
+      else if (p === 'chaperone_rescue') { get('age-preset').value = '4'; get('age-slider').value = '4'; if (get('chaperone-sys')) get('chaperone-sys').value = 'hsp70_hsp110'; }
       else { get('age-preset').value = '1'; get('age-slider').value = '1'; }
       run();
     });
@@ -931,8 +1058,9 @@
       run();
     });
 
-    ['temp-c', 'salt-mm', 'peg-pct', 'hex-pct', 'grid-size', 'seed', 'slice', 'scanline', 'c0-slider', 'age-slider', 'show-corona'].forEach(id => {
-      get(id).addEventListener('input', run);
+    ['temp-c', 'salt-mm', 'peg-pct', 'hex-pct', 'atp-mm', 'ph-val', 'chaperone-sys', 'grid-size', 'seed', 'slice', 'scanline', 'c0-slider', 'age-slider', 'show-corona'].forEach(id => {
+      const el = get(id);
+      if (el) el.addEventListener('input', run);
     });
 
     get('colormap').addEventListener('change', () => { state.colormap = get('colormap').value; renderFourPanes(); });
@@ -1113,9 +1241,11 @@
     });
   }
 
+  ensureExtendedControls();
   populateConstructMenu();
   applySpecDefaults(E.getSpecById('TAU_2N4R'));
   setupInteractions();
   renderCheckpoints();
   run();
+  if (typeof SwitchesDeck !== 'undefined') SwitchesDeck.mount('switches-deck-host');
 })();

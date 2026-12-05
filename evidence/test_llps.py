@@ -46,6 +46,23 @@ class TestLlpsOracle(unittest.TestCase):
         self.assertEqual(ml_doc["schema"], "databricks-mlflow-llps/1")
         self.assertIn("tau_2n4r_csat_uM", ml_doc["mlflow_run"]["metrics"])
 
+    def test_ribeiro_hydration_and_mogk_chaperone_rescue(self) -> None:
+        ddx4 = next(s for s in llps.SPECS if s["id"] == "DDX4_NTERM")
+        base_ddx4 = llps.evaluate_construct(ddx4, age_h=1.0)
+        atp_ddx4 = llps.evaluate_construct(ddx4, age_h=1.0, atp_mM=10.0)
+        self.assertEqual(base_ddx4["water_vol_pct"], 73.0)
+        self.assertLess(base_ddx4["dG_demix_kJ"], 0.0)
+        self.assertGreater(base_ddx4["enrichment"], 10.0)
+        self.assertEqual(atp_ddx4["phase_regime"], "Sub-critical Homogeneous")
+
+        tau = next(s for s in llps.SPECS if s["id"] == "TAU_2N4R")
+        aged = llps.evaluate_construct(tau, age_h=4.0, chaperone="none")
+        rescued = llps.evaluate_construct(tau, age_h=4.0, chaperone="hsp70_hsp110")
+        aaa_rescued = llps.evaluate_construct(tau, age_h=4.0, chaperone="hsp70_hsp104")
+        self.assertAlmostEqual(rescued["chaperone_force_pN"], 15.0)
+        self.assertLess(rescued["frap_immobile_frac"], aged["frap_immobile_frac"] * 0.5)
+        self.assertLess(aaa_rescued["frap_immobile_frac"], rescued["frap_immobile_frac"])
+
 
 if __name__ == "__main__":
     unittest.main()

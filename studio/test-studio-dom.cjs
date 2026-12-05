@@ -889,7 +889,8 @@ for (const page of htmlFiles) {
   assert.ok(llps.doc.querySelectorAll('canvas').filter(c => (c._draws || 0) > 0).length >= 4, 'llps.html: expected 4 condensate/slice/kymograph canvases drawn');
   assert.ok(llps.doc.querySelectorAll('svg').filter(s => s.innerHTML.trim().length > 20).length >= 2, 'llps.html: expected binodal & N&B/RICS SVGs rendered');
   assert.notEqual(llps.doc.getElementById('kpi-csat').textContent.trim(), '—', 'llps.html: #kpi-csat remained unhydrated');
-  assert.equal(llps.doc.getElementById('construct-table-body').children.length, 12, 'llps.html: expected 12 construct rows in benchmark table');
+  assert.equal(llps.doc.getElementById('construct-table-body').children.length, 15, 'llps.html: expected 15 construct rows in benchmark table');
+  assert.ok(llps.doc.getElementById('switches-deck'), 'llps.html: expected mounted SwitchesDeck cellular switches module');
   llps.doc.getElementById('save-evidence').click();
   assert.ok(llps.doc.getElementById('save-status').textContent.includes('Evidence Workspace'), 'llps.html: save-evidence failed');
 }

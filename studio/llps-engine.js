@@ -499,17 +499,183 @@
     return { phi_dil: phi1, phi_dense: phi2, phi_s1, phi_s2, muResidual };
   }
 
+  SPECS.push(
+    {
+      id: 'DDX4_NTERM',
+      group: 'Physiological Hydration & Clock Signaling',
+      optionLabel: 'DDX4-N1 (Ribeiro 2019 · Q9NQI0 · 73 v/v% H₂O)',
+      title: 'Human DDX4 N-Terminal IDR Coacervate (Ribeiro et al. 2019 · Q9NQI0)',
+      biology: 'Cation–π & block-charge nuage helicase IDR whose demixing is propelled by hydration-water release entropy (ΔS_H2O = +7.5 J mol⁻¹ K⁻¹; 73 v/v% H₂O) across an ~10 Å extended hydration shell and reversibly dissolved by ATP hydrotropy.',
+      question: 'Why does ΔS_H2O > 0 offset small ΔH_demix ≈ −1 kJ/mol at 50 mM NaCl, and how does 10 mM ATP dissolve droplets?',
+      measurement: '73 v/v% droplet water · ΔH ≈ −1.0 kJ/mol · −TΔS_H2O ≈ −2.21 kJ/mol (Ribeiro et al. 2019; Patel et al. 2017)',
+      diseaseNote: 'Hydration-entropy UCST coacervate; sensitive to ATP hydrotrope, arginine methylation & >200 mM NaCl',
+      gene: 'DDX4-N1',
+      uniprot: 'Q9NQI0',
+      ensembl: 'ENSG00000152670',
+      lengthAa: 236,
+      N: 72.0,
+      chi_base: 0.7220,
+      c_ref_uM: 520.0,
+      thermo_mode: 'ucst',
+      temp_ref_C: 22.0,
+      salt_ref_mM: 50.0,
+      peg_ref_pct: 0.0,
+      default_c0_uM: 25.0,
+      imm_1h: 0.038,
+      t_half_1h: 4.5,
+      imm_4h: 0.075,
+      t_half_4h: 6.2,
+      nb_border: 1.48,
+      rics_outside: 2.35,
+      rics_border: 0.54,
+      rics_inside: 1.42,
+      ths_propensity: 0.01,
+      oligomer_propensity: 0.06,
+      hex_resist_aged: 0.08,
+      coarsen_tau: -1.52,
+      pathogenic_marker: 'Hydration-Entropy Coacervate (73 v/v% H₂O · Ribeiro 2019)',
+      domains: [
+        { start: 1, end: 132, color: '#0ea5e9', label: 'FG / RG Cation–π Patches (1–132)' },
+        { start: 133, end: 236, color: '#14b8a6', label: 'Acidic / Basic Block Spacer (133–236)' },
+      ],
+      sources: [
+        { label: 'UniProt Q9NQI0', url: 'https://www.uniprot.org/uniprotkb/Q9NQI0' },
+        { label: 'Ribeiro et al. (2019) Nat. Rev. Chem.', url: 'https://doi.org/10.1038/s41570-019-0120-4' },
+      ],
+    },
+    {
+      id: 'SPARK_PKA',
+      group: 'Physiological Hydration & Clock Signaling',
+      optionLabel: 'SPARK HOTag3/6 PKA Reporter (Zhang 2018 · ~20 s Onset)',
+      title: 'Multivalent SPARK PKA Kinase Phase-Separation Reporter (Zhang et al. 2018)',
+      biology: 'Engineered coiled-coil multivalent kinase reporter fusing homo-oligomeric HOTag3 (hexamer) and HOTag6 (tetramer) with PKA phosphorylation motif and FHA1 binder, forming high-contrast droplets within ~20 s upon isoprenaline stimulation.',
+      question: 'How does multivalent 6-mer × 4-mer switching convert subtle PKA/ERK kinase phosphorylation into rapid, reversible fluorescence puncta?',
+      measurement: 'Droplet nucleation onset ~20 s (10 s/frame live imaging; <2 min rapamycin FKBP/FRB) (Zhang et al. 2018)',
+      diseaseNote: 'Reversible optogenetic/kinase phase switch in living cells & Drosophila metamorphosis',
+      gene: 'HOTag3/6-PKA',
+      uniprot: 'Q9Y6R1',
+      ensembl: 'ENSG00000167483',
+      lengthAa: 186,
+      N: 68.0,
+      chi_base: 0.7310,
+      c_ref_uM: 490.0,
+      thermo_mode: 'lcst',
+      temp_ref_C: 37.0,
+      salt_ref_mM: 150.0,
+      peg_ref_pct: 0.0,
+      default_c0_uM: 8.0,
+      imm_1h: 0.062,
+      t_half_1h: 7.8,
+      imm_4h: 0.110,
+      t_half_4h: 10.4,
+      nb_border: 1.56,
+      rics_outside: 2.28,
+      rics_border: 0.36,
+      rics_inside: 1.24,
+      ths_propensity: 0.01,
+      oligomer_propensity: 0.08,
+      hex_resist_aged: 0.10,
+      coarsen_tau: -1.50,
+      pathogenic_marker: 'SPARK Kinase Phase Reporter (~20 s Onset · Zhang 2018)',
+      domains: [
+        { start: 1, end: 68, color: '#8b5cf6', label: 'HOTag3 Hexamer (1–68)' },
+        { start: 69, end: 132, color: '#f59e0b', label: 'PKA Motif + EGFP Linker (69–132)' },
+        { start: 133, end: 186, color: '#0ea5e9', label: 'HOTag6 Tetramer (133–186)' },
+      ],
+      sources: [
+        { label: 'Zhang et al. (2018) Cell 173', url: 'https://doi.org/10.1016/j.molcel.2017.12.008' },
+      ],
+    },
+    {
+      id: 'FRQ_CRY1_CLOCK',
+      group: 'Physiological Hydration & Clock Signaling',
+      optionLabel: 'FRQ / CRY1 Circadian IDR (Dunlap 2018 · >100 CSPs)',
+      title: 'Circadian FRQ–FRH / CRY1 IDR Phosphoswitching Complex (Dunlap & Loros 2018)',
+      biology: 'Disordered circadian clock core containing >100 progressive Clock-Signaling Phosphorylation (CSP) sitesstabilized by helicase "nanny" FRH inside a 30-polypeptide 1.9-MDa complex, regulating transcriptional affinity even when FWD-1 proteasomal turnover (TSP) is blocked.',
+      question: 'Why does FRQ/CRY1 continue circadian phase switching in fwd-1 knockout cells via CSPs independent of mass turnover (TSPs)?',
+      measurement: '>100 FRQ phosphosites · 1.9 MDa 30-subunit repressive assembly · CRY1–p300 BMAL1 competition (Dunlap 2018)',
+      diseaseNote: 'CSP (conformation/activity) vs TSP (ubiquitin turnover) IDR electrostatic tuning across 24 h period',
+      gene: 'FRQ/CRY1',
+      uniprot: 'P19970',
+      ensembl: 'ENSG00000008405',
+      lengthAa: 989,
+      N: 108.0,
+      chi_base: 0.7010,
+      c_ref_uM: 610.0,
+      thermo_mode: 'ucst',
+      temp_ref_C: 25.0,
+      salt_ref_mM: 150.0,
+      peg_ref_pct: 5.0,
+      default_c0_uM: 4.0,
+      imm_1h: 0.095,
+      t_half_1h: 11.4,
+      imm_4h: 0.240,
+      t_half_4h: 17.6,
+      nb_border: 1.66,
+      rics_outside: 2.08,
+      rics_border: 0.28,
+      rics_inside: 1.05,
+      ths_propensity: 0.03,
+      oligomer_propensity: 0.12,
+      hex_resist_aged: 0.18,
+      coarsen_tau: -1.48,
+      pathogenic_marker: 'Circadian CSP vs TSP IDR Switch (>100 Sites · Dunlap 2018)',
+      domains: [
+        { start: 1, end: 420, color: '#0ea5e9', label: 'N-IDR CSP Clusters (1–420)' },
+        { start: 421, end: 690, color: '#0b7a5c', label: 'FRH / CK1a Binding Core (421–690)' },
+        { start: 691, end: 989, color: '#d97706', label: 'C-IDR PEST / TSP Region (691–989)' },
+      ],
+      sources: [
+        { label: 'UniProt P19970', url: 'https://www.uniprot.org/uniprotkb/P19970' },
+        { label: 'Dunlap & Loros (2018) Mol. Cell 69', url: 'https://doi.org/10.1016/j.molcel.2017.11.028' },
+      ],
+    }
+  );
+
+  const HYDRATION_META = {
+    TAU_2N4R: { dH_demix_kJ: -1.4, dS_h2o_J_molK: 6.8, water_vol_pct: 70.0, shell_A: 12.0 },
+    TAU_P301L: { dH_demix_kJ: -1.8, dS_h2o_J_molK: 7.1, water_vol_pct: 67.0, shell_A: 13.0 },
+    TAU_AT8: { dH_demix_kJ: -1.6, dS_h2o_J_molK: 6.9, water_vol_pct: 68.5, shell_A: 12.5 },
+    TAU_NTMT: { dH_demix_kJ: -1.2, dS_h2o_J_molK: 6.4, water_vol_pct: 71.0, shell_A: 11.5 },
+    TAU_MTBR: { dH_demix_kJ: 0.6, dS_h2o_J_molK: 1.2, water_vol_pct: 94.0, shell_A: 4.5 },
+    HP1A_DROME: { dH_demix_kJ: -1.9, dS_h2o_J_molK: 5.9, water_vol_pct: 68.0, shell_A: 10.5 },
+    CBX5_HUMAN: { dH_demix_kJ: -1.7, dS_h2o_J_molK: 5.7, water_vol_pct: 69.0, shell_A: 10.0 },
+    FUS_G156E: { dH_demix_kJ: -2.3, dS_h2o_J_molK: 8.9, water_vol_pct: 64.0, shell_A: 14.0 },
+    TDP43_LCD: { dH_demix_kJ: -2.1, dS_h2o_J_molK: 8.2, water_vol_pct: 65.0, shell_A: 13.5 },
+    HNRNPA1_RAC: { dH_demix_kJ: -1.9, dS_h2o_J_molK: 7.8, water_vol_pct: 66.5, shell_A: 12.5 },
+    SNCA_SYN: { dH_demix_kJ: 2.4, dS_h2o_J_molK: 15.2, water_vol_pct: 63.0, shell_A: 11.0 },
+    MED1_BRD4_SE: { dH_demix_kJ: 1.5, dS_h2o_J_molK: 12.4, water_vol_pct: 71.5, shell_A: 9.5 },
+    DDX4_NTERM: { dH_demix_kJ: -1.0, dS_h2o_J_molK: 7.5, water_vol_pct: 73.0, shell_A: 10.0 },
+    SPARK_PKA: { dH_demix_kJ: 1.8, dS_h2o_J_molK: 16.4, water_vol_pct: 66.0, shell_A: 8.0 },
+    FRQ_CRY1_CLOCK: { dH_demix_kJ: -1.6, dS_h2o_J_molK: 8.2, water_vol_pct: 69.0, shell_A: 12.0 },
+  };
+
+  const CHAPERONE_MODES = {
+    none: { label: 'None (Unsupervised Aging)', force_pN: 0.0, imm_scale: 1.0, t_half_scale: 1.0, chi_shift: 0.0 },
+    shsp: { label: 'sHsp (HSPB1/B5 12-48mer Shell)', force_pN: 0.0, imm_scale: 0.72, t_half_scale: 0.88, chi_shift: -0.004 },
+    hsp70_hsp110: { label: 'Hsp70 + DNAJB1 + Hsp110 (Entropic Pull)', force_pN: 15.0, imm_scale: 0.42, t_half_scale: 0.58, chi_shift: -0.012 },
+    hsp70_hsp104: { label: 'Hsp70 + Hsp104/ClpB (6 A AAA+ Thread)', force_pN: 32.0, imm_scale: 0.18, t_half_scale: 0.36, chi_shift: -0.022 },
+  };
+
   function effectiveChi(spec, cfg) {
     const temp = cfg.tempC ?? spec.temp_ref_C;
     const salt = cfg.saltMM ?? spec.salt_ref_mM;
     const peg = cfg.pegPct ?? spec.peg_ref_pct;
     const hex = cfg.hexPct ?? 0.0;
+    const atp = Math.max(0.0, cfg.atpMm ?? 0.0);
+    const ph = cfg.phVal ?? 7.4;
+    const chapKey = cfg.chaperone || 'none';
+    const chapShift = (CHAPERONE_MODES[chapKey] || CHAPERONE_MODES.none).chi_shift;
+    const acidBoost = ph < 7.2 ? 0.032 * Math.max(0.0, 7.2 - ph) : 0.0;
     const tSign = spec.thermo_mode === 'ucst' ? 1.0 : -1.0;
     const dChi =
       tSign * 0.0085 * (spec.temp_ref_C - temp)
       + 0.0055 * (peg - spec.peg_ref_pct)
       - 0.00032 * (salt - spec.salt_ref_mM)
-      - 0.024 * hex;
+      - 0.024 * hex
+      - 0.011 * atp
+      + acidBoost
+      + chapShift;
     return Math.max(0.35, spec.chi_base + dChi);
   }
 
@@ -523,6 +689,17 @@
     const c0 = cfg.c0UM ?? spec.default_c0_uM;
     const ageH = cfg.ageH ?? 1.0;
     const hexPct = cfg.hexPct ?? 0.0;
+    const atpMm = Math.max(0.0, cfg.atpMm ?? 0.0);
+    const phVal = cfg.phVal ?? 7.4;
+    const chapKey = cfg.chaperone || 'none';
+    const chap = CHAPERONE_MODES[chapKey] || CHAPERONE_MODES.none;
+    const hyd = HYDRATION_META[spec.id] || { dH_demix_kJ: -1.5, dS_h2o_J_molK: 7.5, water_vol_pct: 68.0, shell_A: 10.0 };
+    const tempVal = cfg.tempC ?? spec.temp_ref_C;
+    const tempK = 273.15 + tempVal;
+    const dH_demix_kJ = hyd.dH_demix_kJ + 0.08 * atpMm;
+    const minus_TdS_H2O_kJ = -(tempK * hyd.dS_h2o_J_molK) / 1000.0 + 0.14 * atpMm;
+    const dG_demix_kJ = dH_demix_kJ + minus_TdS_H2O_kJ;
+
     const phi0 = c0 / spec.c_ref_uM;
     const binodal = solveBinodal(spec.N, chiEff);
 
@@ -532,14 +709,17 @@
     const baseImm = ageH < 1.0
       ? spec.imm_1h * Math.max(0, ageH)
       : spec.imm_1h + w14 * (spec.imm_4h - spec.imm_1h) + (1 - Math.exp(-lateAge)) * (1 - spec.imm_4h) * (spec.hex_resist_aged > 0.3 ? 0.35 : 0.10);
-    const fracImmobile = Math.min(0.96, baseImm);
-    const tHalfS = ageH < 1.0
+    const acidImm = phVal < 6.8 ? Math.min(0.95, baseImm + 0.22 * (6.8 - phVal)) : baseImm;
+    const fracImmobile = Math.min(0.96, acidImm);
+    const baseTHalf = ageH < 1.0
       ? Math.max(2.5, spec.t_half_1h * (0.4 + 0.6 * ageH))
       : spec.t_half_1h + w14 * (spec.t_half_4h - spec.t_half_1h) + lateAge * (spec.hex_resist_aged > 0.5 ? 6.0 : 1.0);
+    const tHalfS = Math.max(2.0, baseTHalf * chap.t_half_scale);
 
-    // Hexanediol softens weakly mature shells while cross-linked cores partially survive
+    // Hexanediol softens weakly mature shells while Mogk (2018) chaperones disaggregate solid cores
     const hexSurvive = Math.max(0.08, spec.hex_resist_aged * Math.min(1.0, ageH / 4.0));
-    const effectiveImm = Math.max(0.02, fracImmobile * (1.0 - (1.0 - hexSurvive) * Math.min(1.0, hexPct / 8.0)));
+    const afterHex = fracImmobile * (1.0 - (1.0 - hexSurvive) * Math.min(1.0, hexPct / 8.0));
+    const effectiveImm = Math.max(0.02, afterHex * chap.imm_scale);
 
     if (!binodal) {
       return {
@@ -551,6 +731,9 @@
         fracImmobile: effectiveImm, tHalfS,
         nbBorder: 1.0, ricsOutside: spec.rics_outside, ricsBorder: spec.rics_outside, ricsInside: spec.rics_outside,
         tnt2Signal: 0.04, toc1Signal: 0.02, thsSignal: 0.0,
+        dH_demix_kJ, minus_TdS_H2O_kJ, dG_demix_kJ,
+        water_vol_pct: hyd.water_vol_pct, shell_A: hyd.shell_A,
+        pullingForcePN: chap.force_pN, chaperoneId: chapKey, chaperoneLabel: chap.label,
       };
     }
 
@@ -585,6 +768,9 @@
       ricsBorder: phaseSeparated ? spec.rics_border : spec.rics_outside,
       ricsInside: phaseSeparated ? spec.rics_inside : spec.rics_outside,
       tnt2Signal, toc1Signal, thsSignal,
+      dH_demix_kJ, minus_TdS_H2O_kJ, dG_demix_kJ,
+      water_vol_pct: hyd.water_vol_pct, shell_A: hyd.shell_A,
+      pullingForcePN: chap.force_pN, chaperoneId: chapKey, chaperoneLabel: chap.label,
     };
   }
 
@@ -630,6 +816,9 @@
       saltMM: rawCfg.saltMM !== undefined ? Number(rawCfg.saltMM) : spec.salt_ref_mM,
       pegPct: rawCfg.pegPct !== undefined ? Number(rawCfg.pegPct) : spec.peg_ref_pct,
       hexPct: rawCfg.hexPct !== undefined ? Number(rawCfg.hexPct) : 0.0,
+      atpMm: rawCfg.atpMm !== undefined ? Number(rawCfg.atpMm) : 0.0,
+      phVal: rawCfg.phVal !== undefined ? Number(rawCfg.phVal) : 7.4,
+      chaperone: rawCfg.chaperone || 'none',
       seed: Math.max(1, Number(rawCfg.seed) || 42),
     };
 
@@ -704,7 +893,9 @@
 
         const cPixUM = thermo.csatUM + maxOcc * (thermo.cdenseUM - thermo.csatUM);
         const freshNorm = 0.06 + 0.84 * maxOcc;
-        const agedGain = maxOcc * (0.14 * thermo.fracImmobile - 0.16 * Math.min(1.0, cfg.hexPct / 6.0)) + 0.42 * starburst;
+        const rescueClear = thermo.pullingForcePN > 0 ? Math.min(0.24, 0.007 * thermo.pullingForcePN) : 0.0;
+        const atpClear = 0.022 * Math.min(8.0, cfg.atpMm || 0);
+        const agedGain = maxOcc * (0.14 * thermo.fracImmobile - 0.16 * Math.min(1.0, cfg.hexPct / 6.0) - rescueClear - atpClear) + 0.42 * starburst * (thermo.pullingForcePN > 10 ? 0.32 : 1.0);
         const agedNorm = Math.max(0.02, Math.min(1.0, freshNorm + agedGain));
 
         sliceFresh[idx] = freshNorm;

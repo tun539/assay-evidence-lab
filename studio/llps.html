@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Inside the condensate: interactive Liquid-Liquid Phase Separation (LLPS) workbench solving Flory-Huggins coexistence, Tau 2N4R/P301L/AT8 CDC, HP1a Ostwald coarsening, N&amp;B/RICS boundary barriers, and FRAP maturation across 12 biological constructs.">
+<meta name="description" content="Inside the condensate: interactive Liquid-Liquid Phase Separation (LLPS) workbench solving Flory-Huggins coexistence, Tau 2N4R/P301L/AT8 CDC, HP1a Ostwald coarsening, Ribeiro hydration entropy, Mogk 10-20 pN chaperone disaggregation, and Schwarz/UPRosome/Ht-REC switches across 15 biological constructs.">
 <title>Inside the condensate · LLPS &amp; Maturation Workbench · Assay Evidence Studio</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="studio-ui.css">
@@ -21,7 +21,7 @@
   <!-- Executive Header (Identical visual hierarchy to tomography.html) -->
   <div class="tw-topbar">
     <div class="tw-title-wrap">
-      <p class="tw-eyebrow">Flory–Huggins LLPS · 12 Biological Constructs · Confocal Slices · FRAP · N&amp;B / RICS</p>
+      <p class="tw-eyebrow">Flory–Huggins LLPS · 15 Biological Constructs · Hydration ΔS_H2O · Chaperone Disaggregation · Cellular Switches</p>
       <h1>Inside the condensate</h1>
       <p class="tw-subtitle">Inspect how intrinsically disordered and multivalent proteins undergo liquid–liquid phase separation (<code>binodal</code>/<code>spinodal</code>), slow diffusion along condensate interfaces (<code>N&amp;B</code>/<code>RICS</code>), ripen via Ostwald scaling (<code>τ = −1.51</code>), and age into viscoelastic gels, pathogenic Tau oligomers, or amyloid starbursts.</p>
     </div>
@@ -45,7 +45,7 @@
     <div class="tw-specimen-grid">
       <div style="display:flex;flex-direction:column;gap:10px">
         <div class="tw-field">
-          <label for="specimen">Biomolecular condensate system (12 constructs)</label>
+          <label for="specimen">Biomolecular condensate system (15 constructs)</label>
           <select id="specimen"></select>
         </div>
         <div class="tw-field">
@@ -316,11 +316,11 @@
     </div>
   </section>
 
-  <!-- 12-Construct Quantitative Benchmark Table + Self-Check & Report Bridge -->
-  <section class="tw-dual-grid" aria-label="Interactive 12-construct table and self-check rubric">
+  <!-- 15-Construct Quantitative Benchmark Table + Self-Check & Report Bridge -->
+  <section class="tw-dual-grid" aria-label="Interactive 15-construct table and self-check rubric">
     <div class="tw-stage-card">
       <div class="tw-plot-head" style="flex-wrap:wrap">
-        <h2 style="margin:0;font:650 18px/1.2 Georgia,serif">12-Construct LLPS Quantitative Benchmark</h2>
+        <h2 style="margin:0;font:650 18px/1.2 Georgia,serif">15-Construct LLPS Quantitative Benchmark</h2>
         <span class="tw-spec-chip">Click any row to load construct</span>
       </div>
       <div class="tw-table-wrap">
@@ -356,10 +356,14 @@
       </div>
     </div>
   </section>
+  <div id="switches-deck-host" style="margin-top:16px"></div>
 </main>
 
 <script src="evidence-records.js"></script>
 <script src="studio-ui.js"></script>
+<script src="studio-prd-engine.js"></script>
+<script src="prds/cellular-switches-prd.js"></script>
+<script src="switches-deck.js"></script>
 <script src="llps-engine.js"></script>
 <script src="llps-workbench.js"></script>
 <script src="studio-nav.js"></script>
