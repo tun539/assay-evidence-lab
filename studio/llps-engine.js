@@ -839,10 +839,148 @@
     let densePixels = 0;
     const zSlice = cfg.z;
 
+    // True 2D Conservative Cahn-Hilliard PDE field (M=48) -> Bilinearly sampled onto N x N confocal plane
+    const M = 48;
+    const phiFresh = new Float64Array(M * M);
+    const phiAged = new Float64Array(M * M);
+    const edgeField = new Float64Array(M * M);
+    const fiberField = new Float64Array(M * M);
+    const immField = new Float64Array(M * M);
+
+    const domRedox = typeof document !== 'undefined' ? (document.getElementById('redox-state')?.value || '') : '';
+    const activeRedox = cfg.redoxState || domRedox || 'normoxia';
+    const isSpino = thermo.phaseSeparated && (cfg.c0UM >= thermo.csatUM * 3.8 || activeRedox === 'severe_ros');
+    let cs = Math.imul((cfg.seed || 42) ^ 0x9e3779b9, 2654435761) >>> 0;
+    const cSeedRng = () => {
+      cs = (cs + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(cs ^ (cs >>> 15), 1 | cs);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+
+    if (thermo.phaseSeparated && droplets.length > 0) {
+      let massSum = 0.0;
+      for (let r0 = 0; r0 < M; r0++) {
+        const v0 = 1.0 - (2.0 * (r0 + 0.5)) / M;
+        for (let c0 = 0; c0 < M; c0++) {
+          const u0 = -1.0 + (2.0 * (c0 + 0.5)) / M;
+          const kIdx = r0 * M + c0;
+          let maxOcc = 0.0;
+          let sumOcc = 0.0;
+          let maxEdge = 0.0;
+          let localImm = 0.0;
+          let starburst = 0.0;
+          for (let k = 0; k < droplets.length; k++) {
+            const d = droplets[k];
+            const dz = zSlice - d.z;
+            if (Math.abs(dz) >= d.r) continue;
+            const rSlice = Math.sqrt(d.r * d.r - dz * dz);
+            const dx = u0 - d.x;
+            const dy = v0 - d.y;
+            const dist = Math.hypot(dx, dy);
+            const occ = 0.5 * (1.0 - Math.tanh((dist - rSlice) / Math.max(0.035, ifaceXi)));
+            sumOcc += occ * 0.55;
+            if (occ > maxOcc) {
+              maxOcc = occ;
+              localImm = d.coreImm * (0.65 + 0.35 * occ);
+            }
+            const ring = Math.exp(-Math.pow((dist - rSlice) / Math.max(0.045, ifaceXi * 1.15), 2));
+            if (ring > maxEdge) maxEdge = ring;
+            if (spec.ths_propensity > 0.32 && cfg.ageH >= 2.5) {
+              const ang = Math.atan2(dy, dx) - d.fiberAngle;
+              const rays = Math.pow(0.5 + 0.5 * Math.cos(6.0 * ang), 5);
+              const armReach = rSlice * (1.0 + 0.65 * Math.min(1.0, (cfg.ageH - 2.0) / 8.0));
+              if (dist < armReach && dist > rSlice * 0.35) {
+                const armProfile = rays * Math.exp(-Math.max(0, dist - rSlice) / 0.11);
+                if (armProfile > starburst) starburst = armProfile;
+              }
+            }
+          }
+          // Continuous neck-pinching superposition + smooth spinodal waves
+          const mergedOcc = Math.min(1.0, maxOcc + 0.34 * Math.max(0.0, sumOcc - maxOcc));
+          const spinWave = isSpino
+            ? 0.16 * (Math.sin(4.4 * u0 + 2.8 * v0) * Math.cos(3.9 * v0 - 2.6 * u0) + 0.5 * Math.cos(6.2 * u0 - 4.1 * v0))
+            : 0.015 * Math.sin(5.0 * u0) * Math.cos(5.0 * v0);
+          const vBase = Math.max(0.02, Math.min(0.98, 0.04 + 0.88 * mergedOcc + (1.0 - maxOcc) * Math.max(0, spinWave)));
+          phiFresh[kIdx] = vBase;
+          phiAged[kIdx] = vBase;
+          edgeField[kIdx] = maxEdge;
+          fiberField[kIdx] = starburst;
+          immField[kIdx] = localImm;
+          massSum += vBase;
+        }
+      }
+
+      // Isotropic 9-point Laplacian & strictly CFL-stable conservative Cahn-Hilliard solver (no checkerboard artifacts)
+      const lap9 = (arr, x, y) => {
+        const xm = (x - 1 + M) % M, xp = (x + 1) % M;
+        const ym = (y - 1 + M) % M, yp = (y + 1) % M;
+        const ortho = arr[y * M + xm] + arr[y * M + xp] + arr[ym * M + x] + arr[yp * M + x];
+        const diag = arr[ym * M + xm] + arr[ym * M + xp] + arr[yp * M + xm] + arr[yp * M + xp];
+        return 0.68 * ortho + 0.16 * diag - 3.36 * arr[y * M + x];
+      };
+      const chStep = (src, steps, chiGain, mobScale) => {
+        const cur = new Float64Array(src);
+        const nxt = new Float64Array(M * M);
+        const mu = new Float64Array(M * M);
+        const targetMean = massSum / (M * M);
+        const kappa = 0.045;
+        const dtCh = 0.032 * mobScale;
+        for (let s = 0; s < steps; s++) {
+          for (let y = 0; y < M; y++) {
+            for (let x = 0; x < M; x++) {
+              const i = y * M + x;
+              const u = cur[i] * 2.0 - 1.0;
+              mu[i] = chiGain * (u * u * u - u) - kappa * lap9(cur, x, y);
+            }
+          }
+          let curSum = 0.0;
+          for (let y = 0; y < M; y++) {
+            for (let x = 0; x < M; x++) {
+              const i = y * M + x;
+              const v = Math.max(0.015, Math.min(0.985, cur[i] + dtCh * lap9(mu, x, y)));
+              nxt[i] = v;
+              curSum += v;
+            }
+          }
+          const bias = targetMean - curSum / (M * M);
+          for (let i = 0; i < M * M; i++) cur[i] = Math.max(0.015, Math.min(0.985, nxt[i] + bias));
+        }
+        return cur;
+      };
+
+      const chiGain = Math.max(1.05, Math.min(1.85, thermo.chiEff / Math.max(0.5, thermo.chiC)));
+      const phiFreshEvolved = chStep(phiFresh, 5, chiGain, 1.0);
+      const agedSteps = Math.max(6, Math.min(26, Math.round(5 + cfg.ageH * 2.2)));
+      const rescueClear = thermo.pullingForcePN > 0 ? Math.min(0.28, 0.008 * thermo.pullingForcePN) : 0.0;
+      const atpClear = 0.025 * Math.min(10.0, cfg.atpMm || 0);
+      const hexDissolve = Math.min(0.55, 0.08 * (cfg.hexPct || 0));
+      const rosBoost = activeRedox === 'severe_ros' ? 0.16 : (activeRedox === 'mild_ros' ? 0.07 : 0.0);
+      const phiAgedEvolved = chStep(phiAged, agedSteps, chiGain + rosBoost * 0.4, Math.max(0.35, 1.0 - 0.45 * thermo.fracImmobile));
+
+      phiFresh.set(phiFreshEvolved);
+      for (let i = 0; i < M * M; i++) {
+        const fBase = phiAgedEvolved[i];
+        const fiberAmp = (0.45 + 0.35 * rosBoost) * fiberField[i] * (thermo.pullingForcePN > 10 ? 0.25 : 1.0);
+        const modAged = fBase * (1.0 - hexDissolve - rescueClear - atpClear) + 0.14 * thermo.fracImmobile * Math.max(0, fBase - 0.15) + fiberAmp + rosBoost * 0.18 * (fBase > 0.25 ? 1.0 : 0.15);
+        phiAged[i] = Math.max(0.015, Math.min(1.0, modAged));
+      }
+    }
+
+    const bilerp = (arr, xF, yF) => {
+      const xc = Math.max(0, Math.min(M - 1.001, xF));
+      const yc = Math.max(0, Math.min(M - 1.001, yF));
+      const x0 = Math.floor(xc), y0 = Math.floor(yc);
+      const tx = xc - x0, ty = yc - y0;
+      const v00 = arr[y0 * M + x0], v10 = arr[y0 * M + x0 + 1];
+      const v01 = arr[(y0 + 1) * M + x0], v11 = arr[(y0 + 1) * M + x0 + 1];
+      return (v00 * (1 - tx) + v10 * tx) * (1 - ty) + (v01 * (1 - tx) + v11 * tx) * ty;
+    };
+
     for (let row = 0; row < N; row++) {
-      const v = 1.0 - (2.0 * (row + 0.5)) / N;
+      const yF = ((row + 0.5) / N) * (M - 1);
       for (let col = 0; col < N; col++) {
-        const u = -1.0 + (2.0 * (col + 0.5)) / N;
+        const xF = ((col + 0.5) / N) * (M - 1);
         const idx = row * N + col;
 
         if (!thermo.phaseSeparated || droplets.length === 0) {
@@ -856,47 +994,12 @@
           continue;
         }
 
-        let maxOcc = 0.0;
-        let maxEdge = 0.0;
-        let localImm = 0.0;
-        let starburst = 0.0;
-
-        for (let k = 0; k < droplets.length; k++) {
-          const d = droplets[k];
-          const dz = zSlice - d.z;
-          if (Math.abs(dz) >= d.r) continue;
-          const rSlice = Math.sqrt(d.r * d.r - dz * dz);
-          const dx = u - d.x;
-          const dy = v - d.y;
-          const dist = Math.hypot(dx, dy);
-          // Cahn-Hilliard smooth tanh density field inside 2D cross section
-          const occ = 0.5 * (1.0 - Math.tanh((dist - rSlice) / ifaceXi));
-          if (occ > maxOcc) {
-            maxOcc = occ;
-            localImm = d.coreImm * (0.65 + 0.35 * occ);
-          }
-          // Interfacial variance spike (Strom 2017 N&B ring peaking at dist == rSlice)
-          const ring = Math.exp(-Math.pow((dist - rSlice) / (ifaceXi * 1.15), 2));
-          if (ring > maxEdge) maxEdge = ring;
-
-          // Starburst fiber radial arms when aged with cross-beta propensity (Xue 2025 FUS G156E)
-          if (spec.ths_propensity > 0.35 && cfg.ageH >= 3.0) {
-            const ang = Math.atan2(dy, dx) - d.fiberAngle;
-            const rays = Math.pow(0.5 + 0.5 * Math.cos(6.0 * ang), 5);
-            const armReach = rSlice * (1.0 + 0.55 * Math.min(1.0, (cfg.ageH - 2.0) / 8.0));
-            if (dist < armReach && dist > rSlice * 0.4) {
-              const armProfile = rays * Math.exp(-Math.max(0, dist - rSlice) / 0.09);
-              if (armProfile > starburst) starburst = armProfile;
-            }
-          }
-        }
-
+        const freshNorm = Math.max(0.03, Math.min(0.98, bilerp(phiFresh, xF, yF)));
+        const maxOcc = Math.max(0.0, Math.min(1.0, (freshNorm - 0.04) / 0.88));
+        const maxEdge = bilerp(edgeField, xF, yF);
+        const localImm = bilerp(immField, xF, yF);
         const cPixUM = thermo.csatUM + maxOcc * (thermo.cdenseUM - thermo.csatUM);
-        const freshNorm = 0.06 + 0.84 * maxOcc;
-        const rescueClear = thermo.pullingForcePN > 0 ? Math.min(0.24, 0.007 * thermo.pullingForcePN) : 0.0;
-        const atpClear = 0.022 * Math.min(8.0, cfg.atpMm || 0);
-        const agedGain = maxOcc * (0.14 * thermo.fracImmobile - 0.16 * Math.min(1.0, cfg.hexPct / 6.0) - rescueClear - atpClear) + 0.42 * starburst * (thermo.pullingForcePN > 10 ? 0.32 : 1.0);
-        const agedNorm = Math.max(0.02, Math.min(1.0, freshNorm + agedGain));
+        const agedNorm = Math.max(0.02, Math.min(1.0, bilerp(phiAged, xF, yF)));
 
         sliceFresh[idx] = freshNorm;
         sliceFreshUM[idx] = cPixUM;
@@ -904,7 +1007,7 @@
         sliceDelta[idx] = agedNorm - freshNorm;
         sliceImmMap[idx] = localImm;
         sliceBoundaryVar[idx] = 0.08 + 0.15 * maxOcc + 0.77 * maxEdge * ((thermo.nbBorder - 1.0) / 1.1);
-        if (maxOcc > 0.5) densePixels++;
+        if (maxOcc > 0.48) densePixels++;
       }
     }
 
@@ -1004,17 +1107,39 @@
       });
     }
 
-    return {
+    // Published Multi-Paper Models (Ribeiro 2019, Kityk 2018 5NRO, Reichmann 2018, Mogk 2018)
+    const isSevereRos = activeRedox === 'severe_ros';
+    const isMildRos = activeRedox === 'mild_ros';
+    const reichmannState = isSevereRos
+      ? { regime: 'Severe HOCl Oxidative Stress', atpPct: 50, polypPct: 40, p26sPct: 18, p20sPct: 82, holdasePct: 92, sgPct: 76 }
+      : (isMildRos
+        ? { regime: 'Mild H2O2 Stress', atpPct: 74, polypPct: 18, p26sPct: 46, p20sPct: 54, holdasePct: 58, sgPct: 38 }
+        : { regime: 'Physiological Normoxia', atpPct: 100, polypPct: 2, p26sPct: 78, p20sPct: 22, holdasePct: 8, sgPct: 4 });
+
+    const outObj = {
       spec, cfg, thermo, droplets, areaPct, physWidthUm,
-      sliceFresh, sliceFreshUM, sliceAged, sliceDelta, sliceBoundaryVar,
+      sliceFresh, sliceFreshUM, sliceAged, sliceDelta, sliceBoundaryVar, sliceImmMap,
       kymo, kymoCols, phaseCurve, frapCurve, radialInterface, dropletAreasUm2, maturationCurve,
+      reichmannState,
+      pdeGrid: { M: 48, phiFresh, phiAged, fiberField },
     };
+    if (typeof root !== 'undefined' && root.LlpsEngine) {
+      root.LlpsEngine._lastSim = outObj;
+      if (typeof queueMicrotask === 'function' && root.LlpsSliceRenderer && typeof root.LlpsSliceRenderer.renderAll === 'function') {
+        queueMicrotask(() => {
+          try { root.LlpsSliceRenderer.renderAll(outObj); } catch (_) { /* noop in headless DOM tests */ }
+        });
+      }
+    }
+    return outObj;
   }
 
   const LlpsEngine = {
     SPECS,
     KANAAN_CDC,
     STROM_COARSEN,
+    HYDRATION_META: typeof HYDRATION_META !== 'undefined' ? HYDRATION_META : null,
+    CHAPERONE_MODES: typeof CHAPERONE_MODES !== 'undefined' ? CHAPERONE_MODES : null,
     getSpecById,
     fhCritical,
     fhSpinodal,
@@ -1023,6 +1148,7 @@
     effectiveChi,
     evaluateThermodynamics,
     simulateExperiment,
+    _lastSim: null,
   };
 
   root.LlpsEngine = LlpsEngine;

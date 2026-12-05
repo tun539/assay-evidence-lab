@@ -1025,6 +1025,436 @@
       "chaperone_force_pN": 32.0
     }
   },
+  "cahn_hilliard_2d_fft": {
+    "grid": "64x64",
+    "n_p": 20.0,
+    "chi": 1.25,
+    "phi_bar": 0.28,
+    "snapshots": [
+      {
+        "steps": 20,
+        "t_dimless": 0.8,
+        "free_energy": -0.9395,
+        "mass_drift": 1.1102230246251565e-16,
+        "r_dom_final": 2.783
+      },
+      {
+        "steps": 80,
+        "t_dimless": 3.2,
+        "free_energy": -0.946,
+        "mass_drift": 1.1102230246251565e-16,
+        "r_dom_final": 3.2707
+      },
+      {
+        "steps": 200,
+        "t_dimless": 8.0,
+        "free_energy": -1.1224,
+        "mass_drift": 1.1102230246251565e-16,
+        "r_dom_final": 3.3207
+      }
+    ]
+  },
+  "proteostasis_and_papers": {
+    "ribeiro_fig1a": [
+      {
+        "state": "Free IDPs",
+        "coord": 0.1,
+        "G_wt": 0.0,
+        "G_mut": 0.0
+      },
+      {
+        "state": "Nucl. barrier",
+        "coord": 0.3,
+        "G_wt": 4.2,
+        "G_mut": 2.6
+      },
+      {
+        "state": "Droplet (LLPS)",
+        "coord": 0.5,
+        "G_wt": -2.4,
+        "G_mut": -3.1
+      },
+      {
+        "state": "LSPT barrier",
+        "coord": 0.72,
+        "G_wt": 3.5,
+        "G_mut": 1.1
+      },
+      {
+        "state": "LSPT (cross-beta)",
+        "coord": 0.92,
+        "G_wt": -4.6,
+        "G_mut": -6.2
+      }
+    ],
+    "ribeiro_fig1b": [
+      {
+        "state": "Unfolded",
+        "pathway": "Intramolecular",
+        "G_kBT": 3.4
+      },
+      {
+        "state": "Folded",
+        "pathway": "Intramolecular",
+        "G_kBT": -3.2
+      },
+      {
+        "state": "Partially folded",
+        "pathway": "Intramolecular",
+        "G_kBT": 0.4
+      },
+      {
+        "state": "Oligomers",
+        "pathway": "Intermolecular",
+        "G_kBT": -1.8
+      },
+      {
+        "state": "Amorphous agg.",
+        "pathway": "Intermolecular",
+        "G_kBT": -2.1
+      },
+      {
+        "state": "Amyloid fibrils",
+        "pathway": "Intermolecular",
+        "G_kBT": -5.8
+      }
+    ],
+    "kityk_5nro_atpase": {
+      "DnaK_wt_basal_s1": 0.0007,
+      "DnaK_wt": {
+        "basal_x": 1.0,
+        "sigma32_1uM_x": 3.7,
+        "dnaJ_50nM_x": 11.7,
+        "both_x": 23.0,
+        "both_s1": 0.0161
+      },
+      "DnaK_Q378A": {
+        "basal_x": 1.0,
+        "sigma32_1uM_x": 2.9,
+        "dnaJ_50nM_x": 3.0,
+        "both_x": 5.0
+      },
+      "DnaK_D477A": {
+        "basal_x": 1.0,
+        "dnaJ_or_sigma32_x": 1.7,
+        "both_x": 5.3,
+        "substrate_kd_loss_fold": 2.3
+      },
+      "DnaK_M404A": {
+        "substrate_kd_loss_fold": 2.8,
+        "retains_jd_synergy": true
+      },
+      "HSPA8_human_hdj1": {
+        "WT_rel": 1.0,
+        "E218A_rel": 0.14,
+        "Q376A_rel": 0.22,
+        "D479A_rel": 0.19
+      }
+    },
+    "kityk_luciferase_refold": {
+      "time_min": [
+        0.0,
+        5.0,
+        10.0,
+        15.0,
+        20.0,
+        25.0,
+        30.0,
+        35.0,
+        40.0,
+        45.0,
+        50.0,
+        55.0,
+        60.0
+      ],
+      "wt_pct": [
+        0.0,
+        23.58,
+        40.03,
+        51.51,
+        59.52,
+        65.11,
+        69.0,
+        71.72,
+        73.62,
+        74.95,
+        75.87,
+        76.51,
+        76.96
+      ],
+      "q378a_pct": [
+        0.0,
+        5.11,
+        9.37,
+        12.93,
+        15.91,
+        18.4,
+        20.47,
+        22.21,
+        23.66,
+        24.87,
+        25.88,
+        26.72,
+        27.42
+      ],
+      "d477a_pct": [
+        0.0,
+        3.24,
+        6.04,
+        8.47,
+        10.56,
+        12.38,
+        13.95,
+        15.3,
+        16.48,
+        17.49,
+        18.37,
+        19.13,
+        19.79
+      ]
+    },
+    "reichmann_2018_oxstress": [
+      {
+        "regime": "Normoxia",
+        "atp_pct": 100.0,
+        "polyp_atp_pct": 2.0,
+        "proteasome_26s_pct": 78.0,
+        "proteasome_20s_i20s_pct": 22.0,
+        "hsp33_get3_prx_active_pct": 8.0,
+        "sg_fraction_pct": 4.0
+      },
+      {
+        "regime": "Mild H2O2",
+        "atp_pct": 74.0,
+        "polyp_atp_pct": 18.0,
+        "proteasome_26s_pct": 46.0,
+        "proteasome_20s_i20s_pct": 54.0,
+        "hsp33_get3_prx_active_pct": 58.0,
+        "sg_fraction_pct": 38.0
+      },
+      {
+        "regime": "Severe HOCl ROS",
+        "atp_pct": 50.0,
+        "polyp_atp_pct": 40.0,
+        "proteasome_26s_pct": 18.0,
+        "proteasome_20s_i20s_pct": 82.0,
+        "hsp33_get3_prx_active_pct": 92.0,
+        "sg_fraction_pct": 76.0
+      }
+    ],
+    "mogk_2018_compartments": [
+      {
+        "stage": "Nascent & Intermediates",
+        "scale": "1-15 nm",
+        "species": [
+          "Ribosome nascent",
+          "Cleaved fragments",
+          "Misfolded",
+          "Unfolded"
+        ]
+      },
+      {
+        "stage": "Aggregates",
+        "scale": "20-200 nm",
+        "species": [
+          "Amyloids w/o disordered surface",
+          "Amyloids w/ disordered surface",
+          "Disordered aggregates"
+        ]
+      },
+      {
+        "stage": "Inclusions",
+        "scale": ">= 2 um",
+        "species": [
+          "Amyloidogenic inclusion",
+          "Sequestrosome"
+        ]
+      },
+      {
+        "stage": "Clearance Fates",
+        "scale": "0.5-4+ um",
+        "species": [
+          "Hsp70/DnaJ/Hsp110 Disaggregation -> Native / 26S",
+          "Autophagy (0.5-1 um) + V-ATPase lysosome",
+          "Exophers (>= 4 um)"
+        ]
+      }
+    ],
+    "avci_shemesh_reset": {
+      "erad_l_der1_half_min": 18.0,
+      "erad_m_dfm1_half_min": 14.0,
+      "dfm1_delta_hrd1_aneuploidy_chr": "Chr II",
+      "germline_msp_gld1_vatpase_atp_adp_drop_pct": 34.0
+    },
+    "leon_ortiz_fig125": {
+      "fig1b_pct_htrec": {
+        "WT": 0.06,
+        "rtel1": 1.64,
+        "lig4": 0.52,
+        "rtel1_lig4": 2.72,
+        "polq1": 0.35,
+        "rtel1_polq1": 3.0
+      },
+      "fig1c_rtel1_sterility_pct": {
+        "Parental_n185": 50.6,
+        "Recomb_n35": 97.1
+      },
+      "fig2a_pct_htrec": {
+        "WT": 0.06,
+        "rtel1": 1.64,
+        "him6_BLM": 6.64,
+        "dog1_FANCJ": 0.05,
+        "rcq5": 0.06,
+        "brc1": 1.92
+      },
+      "fig2_sterility_pct": {
+        "him6_parental_n33": 3.03,
+        "him6_recomb_n54": 100.0,
+        "brc1_parental_n39": 10.3,
+        "brc1_recomb_n36": 72.2
+      },
+      "fig2f_dapi_bins": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "fig2f_dapi_wt": [
+        0,
+        0,
+        2,
+        96,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fig2f_dapi_rtel1": [
+        0,
+        0,
+        2,
+        98,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fig2f_dapi_syp2": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        9,
+        20,
+        29,
+        36
+      ],
+      "fig2f_dapi_rtel1_syp2": [
+        0,
+        0,
+        0,
+        0,
+        3,
+        2,
+        5,
+        11,
+        41,
+        38
+      ],
+      "fig2g_dapi_him6": [
+        0,
+        0,
+        0,
+        13,
+        35,
+        35,
+        10,
+        7,
+        0,
+        0
+      ],
+      "fig2g_dapi_him6_syp2": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        6,
+        24,
+        68
+      ],
+      "fig5a_embryonic_viability_pct": {
+        "WT": 99.6,
+        "msh2": 98.1,
+        "rtel1": 98.4,
+        "rtel1_msh2": 97.3,
+        "mus81_rtel1": 0.0,
+        "rcq5_rtel1": 0.0
+      },
+      "fig5b_chr5_chr3_map_cM": {
+        "chr5_dpy11_unc42": {
+          "WT": 2.08,
+          "msh2": 2.48,
+          "rtel1": 5.29,
+          "msh2_rtel1": 3.56
+        },
+        "chr3_dpy17_unc36": {
+          "WT": 1.13,
+          "msh2": 1.4,
+          "rtel1": 3.85,
+          "msh2_rtel1": 1.54
+        }
+      },
+      "fig5de_telomere_loss_fragility_pct": {
+        "loss_minus_Cre": [
+          0.8,
+          2.3,
+          0.7
+        ],
+        "loss_plus_Cre": [
+          5.6,
+          6.6,
+          5.5
+        ],
+        "fragile_minus_Cre": [
+          3.3,
+          4.1,
+          4.1
+        ],
+        "fragile_plus_Cre": [
+          8.8,
+          10.4,
+          9.8
+        ]
+      },
+      "fig5g_combing_idu_kb_min": {
+        "minus_Cre": [
+          1.49,
+          1.42,
+          1.61
+        ],
+        "plus_Cre": [
+          0.99,
+          0.94,
+          0.9
+        ]
+      }
+    }
+  },
   "max_chemical_potential_residual_kBT": 1.2079226507921703e-13,
   "verdict": "PASS"
 }
