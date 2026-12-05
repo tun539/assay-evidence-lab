@@ -14,6 +14,16 @@
 .lp-report-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .tw-spec-meta, .tw-main, .tw-card { min-width: 0; }
 .tw-spec-chip { white-space: normal; max-width: 100%; overflow-wrap: anywhere; }
+.tw-pane canvas { image-rendering: auto; }
+.lp-stage-select { background: #10313c; color: #ecf7f4; border: 1px solid #356674; border-radius: 7px; padding: 4px 8px; font-size: 12px; max-width: 245px; }
 
 @media (max-width: 1080px) { .lp-slice-guide { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) {
+  .tw-dual-grid > *, .tw-stage-card, #switches-deck, #switches-deck * { min-width: 0; max-width: 100%; }
+  .tw-dual-grid > *, .tw-stage-card { overflow-x: hidden; }
+  #switches-deck > div[style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
+  .tw-board-table { width: 100%; table-layout: fixed; }
+  .tw-board-table th, .tw-board-table td { padding: 4px 3px; font-size: 10px; white-space: normal; overflow-wrap: anywhere; }
+  .lp-stage-select, #sd-subfig { max-width: 100%; width: 100%; }
+}
 @media (max-width: 560px) { .lp-slice-guide { grid-template-columns: 1fr; } }

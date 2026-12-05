@@ -217,8 +217,20 @@
   <!-- 4-Pane Synchronized LLPS Confocal, Kymograph & Maturation Stage -->
   <section class="tw-imaging-stage" aria-label="Synchronized 3D condensate slab, fresh slice, FRAP kymograph, and aged or interfacial slice">
     <div class="tw-stage-bar">
-      <strong id="metrics">Synchronized 3D Condensate, Confocal Slice &amp; FRAP Kymograph Stage</strong>
+      <strong id="metrics">Synchronized 3D Condensate, HiDPI Cahn–Hilliard Slice &amp; Proteostasis Stage</strong>
       <div class="tw-stage-controls">
+        <label for="slice-visual-mode">Cross-Section Layer</label>
+        <select id="slice-visual-mode" class="lp-stage-select">
+          <option value="confocal" selected>Confocal &amp; Cahn–Hilliard PDE (512 px)</option>
+          <option value="hydration">Ribeiro (2019) Hydration &amp; RNA Slice</option>
+          <option value="proteostasis">Mogk/Reichmann (2018) Proteostasis Slice</option>
+        </select>
+        <label for="redox-state">Redox / ATP</label>
+        <select id="redox-state" class="lp-stage-select">
+          <option value="normoxia" selected>Normoxia (100% ATP · 26S)</option>
+          <option value="mild_ros">Mild H₂O₂ (74% ATP · Prx/Get3)</option>
+          <option value="severe_ros">Severe HOCl (-50% ATP · +40% polyP · 20S · SG)</option>
+        </select>
         <label for="colormap">Colormap</label>
         <select id="colormap">
           <option value="viridis" selected>Viridis Fluorescence</option>
@@ -237,23 +249,23 @@
     <div class="tw-panes">
       <figure class="tw-pane">
         <div class="tw-pane-head"><span>1 · 3D Droplets &amp; Slab z</span><span id="vol-tag" class="tw-pane-tag">Orbit / Keys</span></div>
-        <canvas id="volume" width="320" height="320" tabindex="0" aria-label="Rotatable 3D condensate droplets cut by interactive z-plane"></canvas>
+        <canvas id="volume" width="520" height="520" tabindex="0" aria-label="Rotatable 3D condensate droplets cut by interactive z-plane"></canvas>
         <figcaption>Translucent gold slab shows plane <em>z</em>; intersected equators glow gold while matured or fibrillar cores render in rose/amber.</figcaption>
       </figure>
       <figure class="tw-pane">
-        <div class="tw-pane-head"><span>2 · Fresh Slice C(u, v)</span><span id="fresh-tag" class="tw-pane-tag">64 × 64</span></div>
-        <canvas id="fresh-slice" width="256" height="256" aria-label="2D fresh condensate slice with interactive FRAP scanline"></canvas>
+        <div class="tw-pane-head"><span>2 · Fresh / Dilute Slice</span><span id="fresh-tag" class="tw-pane-tag">512 px HiDPI</span></div>
+        <canvas id="fresh-slice" width="512" height="512" aria-label="2D high-resolution condensate or molecular hydration cross-section"></canvas>
         <figcaption>Click or drag vertically to move dashed scanline <em>y₀</em> across bulk solution, phase borders, and dense droplet interiors.</figcaption>
       </figure>
       <figure class="tw-pane">
         <div class="tw-pane-head"><span>3 · FRAP Kymograph I(u, t)</span><span id="kymo-tag" class="tw-pane-tag">0 → 320 s</span></div>
-        <canvas id="kymograph" width="256" height="256" aria-label="Space vs time post-bleach FRAP recovery kymograph along scanline y0"></canvas>
+        <canvas id="kymograph" width="512" height="512" aria-label="Space vs time post-bleach FRAP recovery kymograph along scanline y0"></canvas>
         <figcaption>Rows follow scanline position <em>u</em>; columns track post-bleach time <em>t</em> (0–320 s). Mature cores leave persistent dark scars.</figcaption>
       </figure>
       <figure class="tw-pane">
-        <div class="tw-pane-head"><span id="pane4-head-title">4 · Aged Slice</span><span id="pane4-tag" class="tw-pane-tag">t = 1.0 h</span></div>
-        <canvas id="aged-slice" width="256" height="256" aria-label="Aged, delta difference, or interfacial N&amp;B variance cross-section"></canvas>
-        <figcaption id="pane4-caption">Toggle Signed Δ to isolate starburst fiber growth / compaction vs 1,6-hexanediol extraction, or inspect N&amp;B boundary rings.</figcaption>
+        <div class="tw-pane-head"><span id="pane4-head-title">4 · Aged / Proteostasis Slice</span><span id="pane4-tag" class="tw-pane-tag">t = 1.0 h</span></div>
+        <canvas id="aged-slice" width="512" height="512" aria-label="Aged, delta difference, hydration coacervate, or proteostasis cross-section"></canvas>
+        <figcaption id="pane4-caption">Toggle Signed Δ to isolate starburst fiber growth / compaction vs 1,6-hexanediol extraction, or switch to Hydration / Proteostasis slice layers.</figcaption>
       </figure>
     </div>
     <p id="stage-readout" class="tw-stage-readout">Hover any slice pixel or kymograph column to inspect physical μm coordinates, local protein concentration (μM), FRAP recovery %, and interfacial N&amp;B variance.</p>
@@ -303,7 +315,7 @@
         <button class="tw-tab" role="tab" type="button" data-rtab="interface" aria-selected="true">Boundary N&amp;B &amp; RICS</button>
         <button class="tw-tab" role="tab" type="button" data-rtab="coarsen" aria-selected="false">Ostwald P(A) ~ A^-1.51</button>
         <button class="tw-tab" role="tab" type="button" data-rtab="aging" aria-selected="false">Aging &amp; Pathology</button>
-        <button class="tw-tab" role="tab" type="button" data-rtab="pareto" aria-selected="false">12-Construct Map</button>
+        <button class="tw-tab" role="tab" type="button" data-rtab="pareto" aria-selected="false">15-Construct Map</button>
       </div>
       <div class="tw-plot-head">
         <h3 id="right-plot-title">Interfacial N&amp;B Variance Peak &amp; RICS Diffusion Barrier</h3>
@@ -363,8 +375,10 @@
 <script src="studio-ui.js"></script>
 <script src="studio-prd-engine.js"></script>
 <script src="prds/cellular-switches-prd.js"></script>
+<script src="llps-figures.js"></script>
 <script src="switches-deck.js"></script>
 <script src="llps-engine.js"></script>
+<script src="llps-slice-renderer.js"></script>
 <script src="llps-workbench.js"></script>
 <script src="studio-nav.js"></script>
 </body>

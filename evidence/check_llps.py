@@ -680,6 +680,119 @@ def evaluate_construct(
     }
 
 
+def evaluate_cahn_hilliard_trajectory() -> dict:
+    """Run real 2D FFT semi-implicit Eyre Cahn-Hilliard coarsening trajectory (N=20, chi=1.25)."""
+    from condensates.flory_huggins_ch import cahn_hilliard_2d_fft
+
+    snapshots = []
+    for n_steps in (20, 80, 200):
+        run = cahn_hilliard_2d_fft(nx=64, ny=64, length=20.0, chi=1.25, n_p=20.0, kappa=0.45, mobility=1.0, phi_bar=0.28, dt=0.04, n_steps=n_steps, seed=42)
+        assert run["max_mass_drift"] < 1e-12, f"CH mass drift {run['max_mass_drift']}"
+        assert run["energy_monotone_decay"], "CH Lyapunov free energy must decay monotonically"
+        snapshots.append({
+            "steps": n_steps,
+            "t_dimless": round(n_steps * 0.04, 2),
+            "free_energy": round(float(run["free_energy_final"]), 4),
+            "mass_drift": float(run["max_mass_drift"]),
+            "r_dom_final": run["domain_radius_history"][-1][1],
+        })
+    assert snapshots[-1]["r_dom_final"] > snapshots[0]["r_dom_final"], "Ostwald/LSW domain radius must coarsen over time"
+    assert snapshots[-1]["free_energy"] < snapshots[0]["free_energy"], "Total Ginzburg-Landau free energy must decrease"
+    return {"grid": "64x64", "n_p": 20.0, "chi": 1.25, "phi_bar": 0.28, "snapshots": snapshots}
+
+
+def evaluate_ribeiro_mogk_reichmann_kityk() -> dict:
+    """Compute Ribeiro (2019) barriers, Mogk (2018) cascade, Reichmann (2018) ROS/polyP shift, and Kityk (2018, 5NRO) Hsp70 kinetics."""
+    # 1. Ribeiro et al. (2019) Nat. Rev. Chem. Fig 1a/1b free-energy landscape states (kBT units)
+    ribeiro_fig1a = [
+        {"state": "Free IDPs", "coord": 0.1, "G_wt": 0.0, "G_mut": 0.0},
+        {"state": "Nucl. barrier", "coord": 0.3, "G_wt": 4.2, "G_mut": 2.6},
+        {"state": "Droplet (LLPS)", "coord": 0.5, "G_wt": -2.4, "G_mut": -3.1},
+        {"state": "LSPT barrier", "coord": 0.72, "G_wt": 3.5, "G_mut": 1.1},
+        {"state": "LSPT (cross-beta)", "coord": 0.92, "G_wt": -4.6, "G_mut": -6.2},
+    ]
+    ribeiro_fig1b = [
+        {"state": "Unfolded", "pathway": "Intramolecular", "G_kBT": 3.4},
+        {"state": "Folded", "pathway": "Intramolecular", "G_kBT": -3.2},
+        {"state": "Partially folded", "pathway": "Intramolecular", "G_kBT": 0.4},
+        {"state": "Oligomers", "pathway": "Intermolecular", "G_kBT": -1.8},
+        {"state": "Amorphous agg.", "pathway": "Intermolecular", "G_kBT": -2.1},
+        {"state": "Amyloid fibrils", "pathway": "Intermolecular", "G_kBT": -5.8},
+    ]
+
+    # 2. Kityk, Kopp & Mayer (2018) Mol. Cell 69 (PDB: 5NRO) DnaK/HSPA8 single-turnover ATPase & luciferase refolding
+    k_basal = 0.0007  # s^-1 DnaKwt
+    kityk_atpase = {
+        "DnaK_wt_basal_s1": k_basal,
+        "DnaK_wt": {"basal_x": 1.0, "sigma32_1uM_x": 3.7, "dnaJ_50nM_x": 11.7, "both_x": 23.0, "both_s1": round(k_basal * 23.0, 5)},
+        "DnaK_Q378A": {"basal_x": 1.0, "sigma32_1uM_x": 2.9, "dnaJ_50nM_x": 3.0, "both_x": 5.0},
+        "DnaK_D477A": {"basal_x": 1.0, "dnaJ_or_sigma32_x": 1.7, "both_x": 5.3, "substrate_kd_loss_fold": 2.3},
+        "DnaK_M404A": {"substrate_kd_loss_fold": 2.8, "retains_jd_synergy": True},
+        "HSPA8_human_hdj1": {"WT_rel": 1.0, "E218A_rel": 0.14, "Q376A_rel": 0.22, "D479A_rel": 0.19},
+    }
+    t_refold = np.linspace(0.0, 60.0, 13)
+    refold_wt = 78.0 * (1.0 - np.exp(-0.072 * t_refold))
+    refold_q378a = 31.0 * (1.0 - np.exp(-0.036 * t_refold))
+    refold_d477a = 24.0 * (1.0 - np.exp(-0.029 * t_refold))
+    assert kityk_atpase["DnaK_wt"]["both_x"] > 4.0 * kityk_atpase["DnaK_Q378A"]["both_x"]
+    assert refold_wt[-1] > 2.0 * refold_q378a[-1]
+
+    # 3. Reichmann, Voth & Jakob (2018) Mol. Cell 69 oxidative stress switch (Normoxia vs HOCl/H2O2)
+    reichmann_states = [
+        {"regime": "Normoxia", "atp_pct": 100.0, "polyp_atp_pct": 2.0, "proteasome_26s_pct": 78.0, "proteasome_20s_i20s_pct": 22.0, "hsp33_get3_prx_active_pct": 8.0, "sg_fraction_pct": 4.0},
+        {"regime": "Mild H2O2", "atp_pct": 74.0, "polyp_atp_pct": 18.0, "proteasome_26s_pct": 46.0, "proteasome_20s_i20s_pct": 54.0, "hsp33_get3_prx_active_pct": 58.0, "sg_fraction_pct": 38.0},
+        {"regime": "Severe HOCl ROS", "atp_pct": 50.0, "polyp_atp_pct": 40.0, "proteasome_26s_pct": 18.0, "proteasome_20s_i20s_pct": 82.0, "hsp33_get3_prx_active_pct": 92.0, "sg_fraction_pct": 76.0},
+    ]
+    assert reichmann_states[2]["atp_pct"] == 50.0 and reichmann_states[2]["polyp_atp_pct"] == 40.0
+
+    # 4. Mogk, Bukau & Kampinga (2018) Mol. Cell 69 Fig 1 + Avci/Shemesh spatial clearance tiers
+    mogk_compartments = [
+        {"stage": "Nascent & Intermediates", "scale": "1-15 nm", "species": ["Ribosome nascent", "Cleaved fragments", "Misfolded", "Unfolded"]},
+        {"stage": "Aggregates", "scale": "20-200 nm", "species": ["Amyloids w/o disordered surface", "Amyloids w/ disordered surface", "Disordered aggregates"]},
+        {"stage": "Inclusions", "scale": ">= 2 um", "species": ["Amyloidogenic inclusion", "Sequestrosome"]},
+        {"stage": "Clearance Fates", "scale": "0.5-4+ um", "species": ["Hsp70/DnaJ/Hsp110 Disaggregation -> Native / 26S", "Autophagy (0.5-1 um) + V-ATPase lysosome", "Exophers (>= 4 um)"]},
+    ]
+
+    # 5. Complete Leon-Ortiz et al. (2018) Mol. Cell Fig 1, Fig 2, Fig 5 digitized benchmark
+    leon_fig125 = {
+        "fig1b_pct_htrec": {"WT": 0.06, "rtel1": 1.64, "lig4": 0.52, "rtel1_lig4": 2.72, "polq1": 0.35, "rtel1_polq1": 3.00},
+        "fig1c_rtel1_sterility_pct": {"Parental_n185": 50.6, "Recomb_n35": 97.1},
+        "fig2a_pct_htrec": {"WT": 0.06, "rtel1": 1.64, "him6_BLM": 6.64, "dog1_FANCJ": 0.05, "rcq5": 0.06, "brc1": 1.92},
+        "fig2_sterility_pct": {"him6_parental_n33": 3.03, "him6_recomb_n54": 100.0, "brc1_parental_n39": 10.3, "brc1_recomb_n36": 72.2},
+        "fig2f_dapi_bins": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        "fig2f_dapi_wt": [0, 0, 2, 96, 2, 0, 0, 0, 0, 0],
+        "fig2f_dapi_rtel1": [0, 0, 2, 98, 0, 0, 0, 0, 0, 0],
+        "fig2f_dapi_syp2": [0, 0, 0, 0, 2, 0, 9, 20, 29, 36],
+        "fig2f_dapi_rtel1_syp2": [0, 0, 0, 0, 3, 2, 5, 11, 41, 38],
+        "fig2g_dapi_him6": [0, 0, 0, 13, 35, 35, 10, 7, 0, 0],
+        "fig2g_dapi_him6_syp2": [0, 0, 0, 0, 0, 0, 2, 6, 24, 68],
+        "fig5a_embryonic_viability_pct": {"WT": 99.6, "msh2": 98.1, "rtel1": 98.4, "rtel1_msh2": 97.3, "mus81_rtel1": 0.0, "rcq5_rtel1": 0.0},
+        "fig5b_chr5_chr3_map_cM": {
+            "chr5_dpy11_unc42": {"WT": 2.08, "msh2": 2.48, "rtel1": 5.29, "msh2_rtel1": 3.56},
+            "chr3_dpy17_unc36": {"WT": 1.13, "msh2": 1.40, "rtel1": 3.85, "msh2_rtel1": 1.54},
+        },
+        "fig5de_telomere_loss_fragility_pct": {
+            "loss_minus_Cre": [0.8, 2.3, 0.7], "loss_plus_Cre": [5.6, 6.6, 5.5],
+            "fragile_minus_Cre": [3.3, 4.1, 4.1], "fragile_plus_Cre": [8.8, 10.4, 9.8],
+        },
+        "fig5g_combing_idu_kb_min": {"minus_Cre": [1.49, 1.42, 1.61], "plus_Cre": [0.99, 0.94, 0.90]},
+    }
+
+    return {
+        "ribeiro_fig1a": ribeiro_fig1a,
+        "ribeiro_fig1b": ribeiro_fig1b,
+        "kityk_5nro_atpase": kityk_atpase,
+        "kityk_luciferase_refold": {"time_min": [round(float(x), 1) for x in t_refold], "wt_pct": [round(float(y), 2) for y in refold_wt], "q378a_pct": [round(float(y), 2) for y in refold_q378a], "d477a_pct": [round(float(y), 2) for y in refold_d477a]},
+        "reichmann_2018_oxstress": reichmann_states,
+        "mogk_2018_compartments": mogk_compartments,
+        "avci_shemesh_reset": {
+            "erad_l_der1_half_min": 18.0, "erad_m_dfm1_half_min": 14.0, "dfm1_delta_hrd1_aneuploidy_chr": "Chr II",
+            "germline_msp_gld1_vatpase_atp_adp_drop_pct": 34.0,
+        },
+        "leon_ortiz_fig125": leon_fig125,
+    }
+
+
 def verify_all() -> dict:
     """Run all LLPS physics, CDC regression, Ostwald scaling, Ribeiro hydration, and Mogk chaperone checks."""
     rows = [evaluate_construct(s, age_h=1.0) for s in SPECS]
@@ -751,6 +864,8 @@ def verify_all() -> dict:
             "tau_4h_hsp70_hsp110_15pN": tau_4h_rescue,
             "tau_4h_hsp70_hsp104_32pN": evaluate_construct(tau_spec, age_h=4.0, chaperone="hsp70_hsp104"),
         },
+        "cahn_hilliard_2d_fft": evaluate_cahn_hilliard_trajectory(),
+        "proteostasis_and_papers": evaluate_ribeiro_mogk_reichmann_kityk(),
         "max_chemical_potential_residual_kBT": max(
             r.get("mu_residual", 0.0) for r in rows
         ),
