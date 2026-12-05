@@ -7,7 +7,7 @@ const vm = require('node:vm');
 
 const studioDir = __dirname;
 const htmlFiles = fs.readdirSync(studioDir).filter(f => f.endsWith('.html')).sort();
-assert.equal(htmlFiles.length, 21, `Expected 21 Studio HTML pages, found ${htmlFiles.length}`);
+assert.equal(htmlFiles.length, 22, `Expected 22 Studio HTML pages, found ${htmlFiles.length}`);
 
 for (const file of htmlFiles) {
   const html = fs.readFileSync(path.join(studioDir, file), 'utf8');
@@ -162,7 +162,7 @@ assert.ok(fs.readFileSync(path.join(studioDir, 'expression.html'), 'utf8').inclu
 assert.ok(fs.existsSync(path.join(studioDir, 'training.html')) && fs.readFileSync(path.join(studioDir, 'training.html'), 'utf8').includes('ai-training-data.js'), 'training.html must include ai-training-data.js');
 
 // Verify shared StudioUI + Unicorn Declarative PRD SDK + compiled scientific-verifiers & multiscale-verifiers specs
-for (const page of ['structure.html', 'kinetics.html', 'simulation.html', 'tomography.html', 'transport.html', 'audit.html', 'condensates.html', 'atomistic.html', 'methods.html']) {
+for (const page of ['structure.html', 'kinetics.html', 'simulation.html', 'tomography.html', 'llps.html', 'transport.html', 'audit.html', 'condensates.html', 'atomistic.html', 'methods.html']) {
   assert.ok(fs.readFileSync(path.join(studioDir, page), 'utf8').includes('studio-ui.js'), `${page}: missing shared studio-ui.js runtime`);
 }
 const StudioUI = require('./studio-ui.js');

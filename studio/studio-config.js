@@ -25,7 +25,7 @@ globalThis.STUDIO_CONFIG = {
   },
   workspaceBanner: {
     enabled: true,
-    emptyText: 'Capture runs and self-checks from any of the 14 quantitative labs, compare compatible results with SVG charts, and export SHA-256 signed JSON, Markdown, or CSV packets.',
+    emptyText: 'Capture runs and self-checks from any of the 15 quantitative labs, compare compatible results with SVG charts, and export SHA-256 signed JSON, Markdown, or CSV packets.',
   },
   labs: [
     { id: 'training', title: 'BioAI Training & RL Foundry (24 trains)', href: 'training.html', description: 'Compare 24 PyTorch DL, Deep RL (Dueling DQN, Dyna-Q, SAC, VES-NN, Shielded OptoDroplet/A2C) & calibrated ML training runs with trajectories and Colab JSON bridges.', savesToWorkspace: true },
@@ -36,6 +36,7 @@ globalThis.STUDIO_CONFIG = {
     { id: 'kinetics', title: 'Kinetics & OOD benchmark workbench', href: 'kinetics.html', description: 'Audit 6 rate laws (Michaelis–Menten, Hill cooperativity & Haldane substrate inhibition) across 9 diagnostic graphs and OOD holdouts.', savesToWorkspace: true },
     { id: 'simulation', title: 'Simulation & ML force-field workbench', href: 'simulation.html', description: 'Audit 5 MLIP force fields (MACE/GP/Committee), symplectic phase space, vibrational spectra, 2D Ramachandran & Müller–Brown landscapes, and 3D BioEmu ensembles.', savesToWorkspace: true },
     { id: 'tomography', title: 'Inside the specimen · Cryo-ET & tomography', href: 'tomography.html', description: 'Reconstruct 16 AlphaFold, PDB & Shepp–Logan specimens across 6 solvers (SIRT, SART, FBP, WBP, MLEM, CS-TV), FRC 0.143 resolution, and missing-wedge audits.', savesToWorkspace: true },
+    { id: 'llps', title: 'Inside the condensate · LLPS & maturation', href: 'llps.html', description: 'Solve exact Flory–Huggins coexistence binodals, synchronized 3D/slice FRAP kymographs, Tau 2N4R/P301L CDCs, HP1a N&B/RICS boundary spikes & Ostwald scaling across 12 constructs.', savesToWorkspace: true },
     { id: 'transport', title: '3D molecular transport & SPT workbench', href: 'transport.html', description: 'Track 3D macromolecules across 8 regimes (Brownian, viscoelastic fBm, CTRW traps, Spot-On 2-state), Michalet–Berglund CVE & CRLB, and 7-model held-out NLL.', savesToWorkspace: true },
     { id: 'audit', title: 'Cellpose & AlphaFold prediction audit', href: 'audit.html', description: 'Audit 5 microscopy instance segmenters (Hungarian IoU, Panoptic PQ, merge/split taxonomy) alongside AlphaFold softmax logits, ECE calibration, and 48×48 PAE pTM.', savesToWorkspace: true },
     { id: 'molecular', title: 'Molecular learning lab', href: 'molecular.html', description: 'Train active-learning Q-policies & PyTorch/RF models on enzyme kinetics in synchronized dual WebGL2 3D pocket catalysis, molforge SMILES & ChemLint audits.', savesToWorkspace: true },

@@ -19,11 +19,11 @@
 
 Modern computational biology and scientific ML break in repeatable ways: **same-concentration data leakage**, **overconfident poorly calibrated probabilities**, **out-of-distribution (OOD) force-field blowups**, **missing-wedge tomography artifacts**, and **unconstrained model outputs** when inputs leave training support.
 
-**Assay Evidence Studio** turns those failure modes into **15 interactive workbenches (21 Studio pages)** running 100% locally in your browser via **WebGL2**, **HTML5 Canvas**, and **SVG**, paired with verifiable **Python 3.12 / SciPy / PySCF / Biopython / ASE / scikit-learn / PyTorch** scripts across **16 executed Jupyter notebooks** (`>63%` raw / `>74%` Linguist Python + Notebook share) and **SHA-256 signed evidence packets**. Every prediction traces directly back to coordinates, concentration splits, Source Data workbooks, residuals, or primary citations.
+**Assay Evidence Studio** turns those failure modes into **16 interactive workbenches (22 Studio pages)** running 100% locally in your browser via **WebGL2**, **HTML5 Canvas**, and **SVG**, paired with verifiable **Python 3.12 / SciPy / PySCF / Biopython / ASE / scikit-learn / PyTorch** scripts across **16 executed Jupyter notebooks** (`>63%` raw / `>72%` Linguist Python + Notebook share) and **SHA-256 signed evidence packets**. Every prediction traces directly back to coordinates, concentration splits, Source Data workbooks, residuals, or primary citations.
 
 ```mermaid
 flowchart LR
-  A["Primary Data & 16 Notebooks<br/>(Xue 2025 155+28 Refs · Kanaan 2020 · 8AWT · PySCF · Eipgen 182 · AFDB v6 · PDB · KEGG · Puromycin · WDBC · Golub)"] --> B["15 Interactive Studio Workbenches (21 Pages)<br/>(Condensates & DFT · Atomistic ML · WebGL2 3D · MACE/BioEmu · Cryo-ET · SPT · Kinetics · Calibration)"]
+  A["Primary Data & 16 Notebooks<br/>(Xue 2025 155+28 Refs · Kanaan 2020 · Strom 2017 · Babinchak 2020 · UniProt · OpenTargets · AFDB v6 · PDB)"] --> B["16 Interactive Studio Workbenches (22 Pages)<br/>(Inside Condensate LLPS · Condensates & DFT · Atomistic ML · WebGL2 3D · Cryo-ET · SPT · Kinetics)"]
   B <-->|"JSON Weights / Fits / Audits<br/>(Colab-to-Studio Bridge)"| A
   B -->|"Stateful Share Links<br/>(?mode= · ?preset= · ?t= · ?cmd=)"| B
   B -->|"Capture Runs + Self-Check Scores"| C["Evidence Workspace<br/>(Side-by-Side SVG Diffs · Rubric Grading)"]
@@ -32,7 +32,7 @@ flowchart LR
 
 ---
 
-## Complete Lab Directory (15 Scientific Workbenches · 21 Pages)
+## Complete Lab Directory (16 Scientific Workbenches · 22 Pages)
 
 | Domain | Lab & Live Link | Core Capabilities & Quantitative Audits | Saved to Workspace & Tests |
 | :--- | :--- | :--- | :--- |
@@ -42,12 +42,13 @@ flowchart LR
 | **3D Structure & Genomics** | [3D Molecular & Gene Studio](https://tun539.github.io/assay-evidence-lab/structure.html) (`studio/structure.html`) | WebGL2 cartoon ribbons for **18 bundled 3D structures** (flagship `PDB 8AW3` Protein–RNA–2×Zn²⁺ `ipTM 0.78`, `7` experimental PDBs, `10` AlphaFold DB v6 folds), interactive 48×48 **PAE matrices**, per-residue `pLDDT`, live RCSB/AFDB `.cif`/`.pdb` fetch & local file upload | ✅ `Yes` · `test-studio-pages.cjs`, `test-studio-dom.cjs` |
 | **3D Structure & Genomics** | [3D Gene & DNA Lab](https://tun539.github.io/assay-evidence-lab/dna.html) (`studio/dna.html`) | **10 linked KEGG coding genes** (`MT-ATP6`, `rplJ`, `TDH3`, `rbcL`, `AT4G14320`, `TP53`, `HBB`, `INS`, `recA`, `SOD1`) in shaded 3D B-DNA duplexes (`3.38 Å/bp`, major/minor grooves, H-bonds), live codon→AlphaFold residue jump, FASTA export & read assembly | `Atlas linked` · `test-studio-pages.cjs` |
 | **3D Structure & Genomics** | [Linked Residue Explorer](https://tun539.github.io/assay-evidence-lab/linked.html) (`studio/linked.html`) | 8 Å Cα contact map + WebGL2 residue-pair distance bridge synced with AlphaFold PAE blocks across all 10 gene folds | `Structure link` · `test-studio-dom.cjs` |
-| **3D Structure & Genomics** | [3D Research Atlas](https://tun539.github.io/assay-evidence-lab/atlas.html) (`studio/atlas.html`) | Unified 3D constellation explorer connecting **13 research stations**, concept self-checks, and EN/VI bilingual briefings | `Hub` · `test-studio-dom.cjs` |
+| **3D Structure & Genomics** | [3D Research Atlas](https://tun539.github.io/assay-evidence-lab/atlas.html) (`studio/atlas.html`) | Unified 3D constellation explorer connecting **14 research stations**, concept self-checks, and EN/VI bilingual briefings | `Hub` · `test-studio-dom.cjs` |
 | **Kinetics & Molecular AI** | [Kinetics & OOD Workbench](https://tun539.github.io/assay-evidence-lab/kinetics.html) (`studio/kinetics.html`) | **6 nonlinear rate laws** (`Shared MM`, `Sep Vmax`, `Sep Km`, `Sep Both`, `Hill n`, `Haldane Ki`) × **5 curated OOD benchmarks** + custom CSV across **9 diagnostic views** (`Log10[S]`, Lineweaver–Burk, Hanes–Woolf, Parity, Q–Q, 2D SSE contours, Fisher D-optimal next-dose, AICc, 500-draw bootstrap CIs) | ✅ `Yes` · `test-fit.cjs`, `kinetics/` |
 | **Kinetics & Molecular AI** | [Enzyme Kinetics Practical](https://tun539.github.io/assay-evidence-lab/practical.html) (`studio/practical.html`) | Classroom & local-CSV (`drag & drop`) practical comparing Shared vs. Separate saturation curves via **Leave-1-[S]-Out CV**, OOD extrapolation zone, Colab fit overlay (`#prac-colab-import`), `#share-link`, Markdown audit & 2-question challenge | ✅ `Yes` · `test-fit.cjs`, `test-studio-dom.cjs` |
 | **Kinetics & Molecular AI** | [Molecular Learning Lab](https://tun539.github.io/assay-evidence-lab/molecular.html) (`studio/molecular.html`) | Active-learning tabular **Q-policy**, PyTorch/RF enzyme classification, SMILES/`molforge` & `STRIPES` descriptors, `ChemLint` leakage audits & dual WebGL2 3D GAPDH (`P00359`) catalysis docking | ✅ `Yes` · `ml/molecular.py`, `ml/verify_notebooks.py` |
 | **Physics & Bio-Imaging** | [Simulation & BioEmu Workbench](https://tun539.github.io/assay-evidence-lab/simulation.html) (`studio/simulation.html`) | **Track A**: 5 potentials × 5 conservative MLIPs (`Harmonic`, `Taylor`, `RBF-GP`, `MACE-style Radial–Bessel`, `Neural Committee` + active DFT queries), `Velocity Verlet` vs. `Euler`/`RK4`/`BAOAB`, $\Delta H(t)$ drift & $S(\omega)$ spectra. **Track B**: `Langevin MD`, `MCMC`, `Metadynamics`, `BioEmu` across 2D Müller–Brown / Ramachandran $(\phi,\psi)$ + 3D breathing (`1MBO`, `1UBQ`, `TP53`) | ✅ `Yes` · `test-simulation.cjs`, `evidence/check_simulation.py` |
 | **Physics & Bio-Imaging** | [Inside the Specimen · Cryo-ET](https://tun539.github.io/assay-evidence-lab/tomography.html) (`studio/tomography.html`) | **16 specimens** × **6 tomographic solvers** (`SIRT`, `SART`, `FBP Ram-Lak`, `WBP Hann`, `Poisson MLEM`, `CS-TV FISTA`), $\text{FRC}_{0.143}$, 2D Central-Slice **Missing Wedge**, 300 kV CTF phase-flipping, Hansen L-curve, Leave-One-Tilt-Out CV & Kaipio–Somersalo Inverse-Crime audit | ✅ `Yes` · `test-tomography.cjs` |
+| **Physics & Bio-Imaging** | [Inside the Condensate · LLPS Slices](https://tun539.github.io/assay-evidence-lab/llps.html) (`studio/llps.html`) | **12 IDR/condensate constructs** (`Tau 2N4R/P301L/AT8/NTMT/MTBR`, `HP1a/CBX5`, `FUS G156E`, `TDP-43`, `hnRNPA1`, `α-Synuclein`, `MED1/BRD4`) solving exact common-tangent **Flory–Huggins coexistence**, synchronized **4-pane 3D/slice/FRAP kymograph/aged stage**, **N&B variance (2.06) & RICS barrier (0.10 μm²/s)**, Ostwald $\tau = -1.51$, plus CSV & Databricks MLflow/Unity Catalog schema exports | ✅ `Yes` · `test-llps.cjs`, `evidence/check_llps.py` |
 | **Physics & Bio-Imaging** | [3D Molecular Transport & SPT](https://tun539.github.io/assay-evidence-lab/transport.html) (`studio/transport.html`) | **8 stochastic diffusion regimes** (Brownian, Directed Drift, Harmonic Trap, Anisotropic, Flow, `AnDi` viscoelastic **fBm**, Pareto **CTRW** ergodicity breaking, `Spot-On` 2-state Markov) + Stokes–Einstein hydrodynamics on 14 AFDB/PDB tracers, Michalet–Berglund **CVE & CRLB**, Virtual 3D FRAP & 7-model NLL ranking | ✅ `Yes` · `test-transport.cjs` |
 | **Calibration & Safety** | [Prediction Audit Workbench](https://tun539.github.io/assay-evidence-lab/audit.html) (`studio/audit.html`) | **5 Cellpose/microscopy pipelines** (`Hungarian IoU` matching, `COCO mAP@[0.50:0.95]`, `Panoptic Quality PQ = SQ × RQ`, Boundary F1, Merge/Split taxonomy) + **AlphaFold `PredictedLDDTHead` softmax** logits, post-hoc temperature **ECE**, Jumper Eq. 38 **PAE pTM**, and `evidence/audit.py` JSON import | ✅ `Yes` · `test-audit.cjs`, `evidence/test_audit.py` |
 | **Calibration & Safety** | [Gene Expression Atlas](https://tun539.github.io/assay-evidence-lab/expression.html) (`studio/expression.html`) | **7,129 Golub AML/ALL microarray probes**, MA/scatter cohort replication, 3-classifier ROC/PR curves, 34-patient waterfall plots, clean-vs-leaky split audit & 3D AlphaFold probe bridges (`TP53`, `SOD1`, `GAPDH`) | ✅ `Yes` · `test-expression.cjs`, `research/expression.py` |
@@ -78,7 +79,7 @@ Every benchmark & lab state can be shared verbatim via query string using `Studi
 - Audience & localization preferences append automatically (`&audience=researcher&lang=vi`).
 
 ### 3. Tamper-Evident Evidence Workspace & Self-Check Grading (`workspace.html`)
-- **14 quantitative labs** push structured records into browser storage (`assay-evidence-records-v1`) carrying `kind` (`measured` vs. `simulated`), `comparisonKey` compatibility guards, and optional **`details.selfCheckScore` / `details.selfCheckTotal` / `details.selfCheck`**.
+- **15 quantitative labs** push structured records into browser storage (`assay-evidence-records-v1`) carrying `kind` (`measured` vs. `simulated`), `comparisonKey` compatibility guards, and optional **`details.selfCheckScore` / `details.selfCheckTotal` / `details.selfCheck`**.
 - **Rubric aggregation (`summarizeCheckpoints`)**: `workspace.html` aggregates `#stat-rubric` (`earned / possible` across verified runs), surfaces self-check status on each card, renders side-by-side SVG comparisons with **Swap A ↔ B**, and embeds a **`## Self-check rubric summary`** section automatically in Markdown exports and **Print / Save PDF** reports.
 - **Canonical FIPS 180-4 SHA-256 signing**: `evidenceRecords.signPacket(...)` emits canonical sorted-key `assay-evidence/1` packets with `integrity.sha256`; re-importing into any copy of Studio verifies integrity and flags modified packets (`verified` vs. `tampered` vs. `unsigned`). See `node studio/test-evidence-records.cjs`.
 
@@ -86,10 +87,10 @@ Every benchmark & lab state can be shared verbatim via query string using `Studi
 
 ## Multi-Audience Accessibility & Bilingual Studio (`EN / VI`)
 
-Accessible from the persistent header bar across all **21 Studio pages** ([`studio/studio-prefs.js`](studio/studio-prefs.js)):
+Accessible from the persistent header bar across all **22 Studio pages** ([`studio/studio-prefs.js`](studio/studio-prefs.js)):
 - **4 Audience Depth Tiers**: **Explorer** (everyday intuition), **Student** (guided hypotheses & interactive challenges), **Biologist** (catalytic sites, PAE/pLDDT & units), and **Researcher** (nested CV diagnostics, `.cif` fetching & raw CSV/JSON provenance).
-- **Global Quick-Jump Palette (`Ctrl+K` / `/`)**: Search and jump immediately across all **15 labs**, **24 ML/DL/RL trainings**, and flagship **PDB/AlphaFold models** from any header bar.
-- **Bilingual EN / VI Toggle & 12-Term Glossary (`?`)**: Translates navigation, lab banners, guided tours, glossary terms (`pLDDT`, `PAE`, `pTM & ipTM`, `Calibration AUROC vs Brier/ECE`, `Hamiltonian F = −∇U`, `Deep RL PER/Dyna/SAC`, `Stability Selection`, `Missing-Wedge Cryo-ET`, `OOD Extrapolation`, `SMILES/STRIPES`), and station explanations live.
+- **Global Quick-Jump Palette (`Ctrl+K` / `/`)**: Search and jump immediately across all **16 labs**, **24 ML/DL/RL trainings**, and flagship **PDB/AlphaFold models** from any header bar.
+- **Bilingual EN / VI Toggle & 13-Term Glossary (`?`)**: Translates navigation, lab banners, guided tours, glossary terms (`pLDDT`, `PAE`, `pTM & ipTM`, `Calibration AUROC vs Brier/ECE`, `Hamiltonian F = −∇U`, `Deep RL PER/Dyna/SAC`, `Stability Selection`, `Missing-Wedge Cryo-ET`, `LLPS Binodal & FRAP`, `OOD Extrapolation`, `SMILES/STRIPES`), and station explanations live.
 - **Accessibility Modes**: **Okabe–Ito colorblind-safe palettes** synced across WebGL2 ribbons & 2D charts, **High Contrast**, **Reduced Motion**, large-text toggle, and keyboard 3D viewport controls (`←`/`→`).
 
 ---
@@ -210,16 +211,17 @@ Data attributions: AlphaFold coordinates & PAE matrices derive from [AlphaFold P
 
 ## Reproduce & Verify Everything Locally
 
-Every push and pull request runs the full verification pipeline in [`.github/workflows/`](.github/workflows): **12 Node.js unit/DOM suites**, **JS syntax validation**, **Python/PySCF/Biopython/ASE/scikit-learn/notebook suites across all 16 notebooks**, **additive zero-deletion & >60% Python/Notebook ratio guard**, **offline ZIP build**, and a **21-page headless Chrome WebGL2/pixel layout audit**.
+Every push and pull request runs the full verification pipeline in [`.github/workflows/`](.github/workflows): **13 Node.js unit/DOM suites**, **JS syntax validation**, **Python/PySCF/Biopython/ASE/SciPy/scikit-learn/notebook suites across all 16 notebooks**, **additive zero-deletion & >60% Python/Notebook ratio guard**, **offline ZIP build**, and a **22-page headless Chrome WebGL2/pixel layout audit**.
 
 ```sh
 # 1. Install Python dependencies (tested on Python 3.12)
 python -m pip install -r NucleusAudit/requirements.txt -r evidence/requirements.txt
 
-# 2. Run all 12 browser-engine, rubric, config & DOM tests + JS syntax checks (Node 22+)
+# 2. Run all 13 browser-engine, rubric, config & DOM tests + JS syntax checks (Node 22+)
 node studio/test-fit.cjs
 node studio/test-simulation.cjs
 node studio/test-tomography.cjs
+node studio/test-llps.cjs
 node studio/test-transport.cjs
 node studio/test-audit.cjs
 node studio/test-expression.cjs
@@ -236,6 +238,7 @@ python scripts/compile_prd_lab.py --check
 python evidence/check_ase_argon.py
 python evidence/check_pymatgen_crystal.py
 PYBAMM_DISABLE_TELEMETRY=true python evidence/check_pybamm_battery.py
+python evidence/check_llps.py
 python evidence/verify_1ubq_biopython.py
 python scripts/build_llps_catalog.py --check
 python evidence/verify_kanaan_frap.py
@@ -250,7 +253,7 @@ python research/verify.py
 python ml/verify_notebooks.py
 python scripts/verify_repo_metrics.py
 
-# 4. Build static bundle + offline ZIP and audit all 21 pages in headless Chrome
+# 4. Build static bundle + offline ZIP and audit all 22 pages in headless Chrome
 python scripts/build_site.py --out /tmp/verify-site
 node scripts/verify_live_chrome.cjs --studio-dir /tmp/verify-site
 

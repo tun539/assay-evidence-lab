@@ -173,6 +173,19 @@ const StudioPrefs = (() => {
         tech: 'Xen kẽ bước nhất quán dữ liệu Radon Aᵀ(Ax − y) với khối CNN proximal học sâu trên sinogram khuyết nêm ±60° chuẩn FRC 0.143.',
       },
     },
+    {
+      id: 'llps_coexistence',
+      term: 'LLPS Binodal, N&B Border & FRAP Arrest',
+      tag: 'Biophysics',
+      en: {
+        plain: 'Proteins cross a saturation threshold c_sat into liquid droplets that later harden; RICS diffusion slows sharply at droplet boundaries.',
+        tech: 'Common-tangent Flory-Huggins coexistence (Δμ_s=Δμ_p=0) predicts c_sat and [C_dense]; aged Tau/FUS droplets lose FRAP recovery while boundary N&B variance spikes.',
+      },
+      vi: {
+        plain: 'Protein vượt ngưỡng bão hòa c_sat sẽ tách pha thành giọt lỏng và dần cứng lại; khuếch tán RICS giảm mạnh tại màng biên giọt.',
+        tech: 'Cân bằng Flory–Huggins xác định ngưỡng c_sat và mật độ giọt; quá trình già hóa làm sụt giảm hồi phục FRAP đồng thời tăng phương sai N&B tại ranh giới pha.',
+      },
+    },
   ];
 
   const UI_I18N = {
@@ -486,6 +499,7 @@ const StudioPrefs = (() => {
     ['Enzyme Kinetics Practical (CSV + Colab Fit)', 'Assay Lab', 'practical.html', 'Puromycin LOCO leave-one-concentration-out'],
     ['Simulation & ML Force-Field Workbench', 'Physics', 'simulation.html', 'MACE Verlet BAOAB BioEmu Ramachandran Muller-Brown'],
     ['Inside the Specimen · Cryo-ET Tomography', 'Imaging', 'tomography.html', 'SIRT SART FBP WBP MLEM CS-TV FRC 0.143 CTF'],
+    ['Inside the Condensate · LLPS & Maturation', 'Biophysics', 'llps.html', 'Flory-Huggins Tau HP1a FUS CBX5 SNCA FRAP N&B RICS Ostwald'],
     ['3D Molecular Transport & SPT Workbench', 'Physics', 'transport.html', 'AnDi fBm CTRW Spot-On CVE CRLB FRAP Stokes-Einstein'],
     ['Cellpose & AlphaFold Audit Workbench', 'Audit', 'audit.html', 'Hungarian IoU Panoptic PQ pLDDT pTM ECE'],
     ['Gene Expression Atlas (7,129 Golub Probes)', 'Genomics', 'expression.html', 'ALL AML ROC PR waterfall cohort replication'],
@@ -706,6 +720,52 @@ const StudioPrefs = (() => {
           titleVi: '3. Chẩn đoán FRC 0.143 & Không gian K',
           bodyEn: 'Measure effective resolution in Ångströms via Fourier Ring Correlation and inspect missing-wedge artifacts in 2D k-space.',
           bodyVi: 'Đo độ phân giải thực tế theo Ångström qua tương quan vòng Fourier và kiểm tra vùng khuyết nêm trong k-space.',
+        },
+      ],
+    },
+    'llps.html': {
+      h1Vi: 'Bên trong giọt ngưng tụ',
+      leadVi: 'Khảo sát tách pha lỏng–lỏng Flory–Huggins (binodal/spinodal), rào khuếch tán biên N&B/RICS, quy luật Ostwald (τ = −1.51) và sự già hóa FRAP trên 12 hệ protein.',
+      colab: false,
+      audienceNotes: {
+        explorer: {
+          en: 'See how disordered proteins gather into dynamic liquid droplets above a threshold concentration—and how aging turns fluids into gels.',
+          vi: 'Khám phá cách protein rối tập hợp thành giọt lỏng khi vượt ngưỡng nồng độ—và cách giọt già hóa thành gel đặc.',
+        },
+        student: {
+          en: 'Compare WT Tau 2N4R vs MTBR control, drag confocal scanline y₀ over the FRAP kymograph, and inspect temperature/salt dissolution.',
+          vi: 'Đối chiếu Tau 2N4R với đối chứng MTBR, kéo đường quét y₀ trên giản đồ FRAP và thử hòa tan giọt bằng nhiệt độ hoặc muối NaCl.',
+        },
+        biologist: {
+          en: 'Track how P301L & AT8 lower CDC (0.53–0.63 μM), accumulate TOC1 oligomers without ThS fibrils, and slow inert transport across borders.',
+          vi: 'Theo dõi cách P301L và AT8 hạ ngưỡng CDC, tích tụ oligomer TOC1 nhưng âm tính ThS, và tạo rào cản RICS ở ranh giới giọt.',
+        },
+        researcher: {
+          en: 'Inspect exact Δμ=0 Flory–Huggins coexistence tied to UniProt/OpenTargets targets, 2D Cahn–Hilliard slices, and Unity Catalog/MLflow exports.',
+          vi: 'Kiểm định nghiệm cân bằng Flory–Huggins liên kết UniProt/OpenTargets, lát cắt Cahn–Hilliard và xuất chuẩn Unity Catalog/MLflow.',
+        },
+      },
+      tour: [
+        {
+          selector: '.tw-controls-grid',
+          titleEn: '1. Thermodynamic Buffer & Aging Controls',
+          titleVi: '1. Môi trường Đệm, Nhiệt độ & Già hóa',
+          bodyEn: 'Sweep [C₀], temperature (22 °C → 37 °C), salt (50 → 500 mM NaCl), PEG crowding, and 1,6-hexanediol across 12 verified constructs.',
+          bodyVi: 'Điều chỉnh nồng độ, nhiệt độ (22 → 37 °C), NaCl (50 → 500 mM), PEG và 1,6-hexanediol trên 12 hệ protein kiểm chứng.',
+        },
+        {
+          selector: '.tw-panes',
+          titleEn: '2. 4-Pane Confocal & FRAP Kymograph Stage',
+          titleVi: '2. Sân khấu 4 Khung: 3D, Lát cắt & Giản đồ FRAP',
+          bodyEn: 'Move z through the 3D droplets, drag scanline y₀ to update the I(u, t) kymograph, and toggle Signed Δ or N&B Border Variance in Pane 4.',
+          bodyVi: 'Trượt lát cắt z trong khối giọt 3D, kéo scanline y₀ xem kymograph FRAP và bật bản đồ vòng biên N&B ở Khung 4.',
+        },
+        {
+          selector: '#left-svg',
+          titleEn: '3. Binodal Phase Diagram, FRAP & Boundary RICS',
+          titleVi: '3. Giản đồ Pha Binodal, FRAP & RICS Biên',
+          bodyEn: 'Audit Flory–Huggins tie lines alongside Kanaan CDC regressions and Strom et al. (2017) Ostwald τ = −1.51 & RICS diffusion barriers.',
+          bodyVi: 'Kiểm chứng tie-line Flory–Huggins cùng hồi quy CDC Kanaan và rào khuếch tán biên Strom (2017).',
         },
       ],
     },

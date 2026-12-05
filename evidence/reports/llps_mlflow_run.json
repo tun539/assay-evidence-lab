@@ -1,0 +1,27 @@
+{
+  "schema": "databricks-mlflow-llps/1",
+  "unity_catalog_target": "assay_evidence.biophysics.llps_runs",
+  "note": "Offline schema-compatible telemetry export; requires databricks CLI & workspace auth for live registration.",
+  "mlflow_run": {
+    "run_name": "llps_studio_reference_benchmark",
+    "params": {
+      "construct_count": 12,
+      "tau_2n4r_chain_N": 100.0,
+      "tau_c_ref_uM": 559.25,
+      "hp1a_salt_ref_mM": 150.0
+    },
+    "metrics": {
+      "tau_2n4r_csat_uM": 0.74,
+      "tau_2n4r_cdense_uM": 210.7,
+      "tau_2n4r_enrichment": 284.7,
+      "kanaan_cdc_tau_wt_r2": 0.9995,
+      "strom_coarsening_tau": -1.5077,
+      "max_fh_mu_residual": 1.2079226507921703e-13
+    },
+    "tags": {
+      "evidence_schema": "assay-evidence/1",
+      "papers_pmids": "32499559,41291227,28636597,32169484",
+      "uniprot_verifiers": "P10636,P05205,P45973,P35637,Q13148,P09651,P22626,P37840,Q15648,O60885"
+    }
+  }
+}

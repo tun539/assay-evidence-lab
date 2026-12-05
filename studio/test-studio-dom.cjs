@@ -756,7 +756,7 @@ function bootPage(pageFile) {
 }
 
 const htmlFiles = fs.readdirSync(studioDir).filter(f => f.endsWith('.html')).sort();
-assert.equal(htmlFiles.length, 21, `Expected 21 Studio HTML files, found ${htmlFiles.length}`);
+assert.equal(htmlFiles.length, 22, `Expected 22 Studio HTML files, found ${htmlFiles.length}`);
 
 // 1. Boot every single HTML page in exact script order and assert 0 uncaught errors + nav mounted + no stale "—"
 for (const page of htmlFiles) {
@@ -885,6 +885,16 @@ for (const page of htmlFiles) {
 }
 
 {
+  const llps = bootPage('llps.html');
+  assert.ok(llps.doc.querySelectorAll('canvas').filter(c => (c._draws || 0) > 0).length >= 4, 'llps.html: expected 4 condensate/slice/kymograph canvases drawn');
+  assert.ok(llps.doc.querySelectorAll('svg').filter(s => s.innerHTML.trim().length > 20).length >= 2, 'llps.html: expected binodal & N&B/RICS SVGs rendered');
+  assert.notEqual(llps.doc.getElementById('kpi-csat').textContent.trim(), '—', 'llps.html: #kpi-csat remained unhydrated');
+  assert.equal(llps.doc.getElementById('construct-table-body').children.length, 12, 'llps.html: expected 12 construct rows in benchmark table');
+  llps.doc.getElementById('save-evidence').click();
+  assert.ok(llps.doc.getElementById('save-status').textContent.includes('Evidence Workspace'), 'llps.html: save-evidence failed');
+}
+
+{
   const tp = bootPage('transport.html');
   assert.ok(tp.doc.querySelectorAll('canvas').some(c => (c._draws || 0) > 0), 'transport.html: 3D SPT canvas not drawn');
   assert.ok(tp.doc.querySelectorAll('svg').filter(s => s.innerHTML.trim().length > 20).length >= 2, 'transport.html: MSD/inference SVGs empty');
@@ -945,7 +955,7 @@ for (const page of htmlFiles) {
   // Verify StudioPrefs Quick-Jump & expanded 12-term Glossary
   const prefsSrcTr = fs.readFileSync(path.join(studioDir, 'studio-prefs.js'), 'utf8');
   vm.runInContext(prefsSrcTr, tr.ctx, { filename: 'training.html:studio-prefs.js' });
-  assert.equal(vm.runInContext('StudioPrefs.GLOSSARY.length', tr.ctx), 12, 'StudioPrefs: expected 12 bilingual glossary entries');
+  assert.equal(vm.runInContext('StudioPrefs.GLOSSARY.length', tr.ctx), 13, 'StudioPrefs: expected 13 bilingual glossary entries');
   assert.doesNotThrow(() => vm.runInContext('StudioPrefs.openQuickJump()', tr.ctx), 'StudioPrefs.openQuickJump failed');
   assert.ok(tr.doc.getElementById('sp-jump-items').children.length >= 10, 'StudioPrefs.openQuickJump missing entries');
 }
