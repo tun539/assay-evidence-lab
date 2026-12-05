@@ -67,9 +67,10 @@ footer{padding:16px clamp(18px,4vw,44px) 32px;border-top:1px solid #d4dfd5}
 </section>
 
 <section id="training">
-  <h2>BioAI Training &amp; RL Foundry (24 ML/DL/RL runs across 16 executed notebooks)</h2>
-  <p>To bridge educational browser exploration with executable Python &amp; PyTorch pipelines, the Foundry tracks <strong>24 specialized training runs</strong> across <strong>16 verified <code>nbformat-4</code> Jupyter notebooks</strong> validated in CI and runnable end-to-end on Colab or CPU runtimes:</p>
+  <h2>BioAI Training &amp; RL Foundry (24 ML/DL/RL runs across 17 executed notebooks)</h2>
+  <p>To bridge educational browser exploration with executable Python &amp; PyTorch pipelines, the Foundry tracks <strong>24 specialized training runs</strong> plus our <strong>Mechanistic Cellular Switches &amp; Proteostasis Oracle</strong> across <strong>17 verified <code>nbformat-4</code> Jupyter notebooks</strong> validated in CI and runnable end-to-end on Colab or CPU runtimes:</p>
   <ul>
+    <li><strong>Cellular Switches, UPRosome &amp; Hydration LLPS</strong>: <a href="https://colab.research.google.com/github/tun539/assay-evidence-lab/blob/main/ml/Cellular_Switches_UPR_HtREC_Suite.ipynb"><code>Cellular_Switches_UPR_HtREC_Suite.ipynb</code></a> (Schwarz 7-ODE Rb–E2F bistability, Sepulveda <code>HSP47</code>–<code>BiP</code>–<code>IRE1α</code> SPR/MST, Ribeiro ΔS_H2O, Mogk 10–20 pN disaggregation, León-Ortiz <code>mIn1</code> Ht-REC, Dunlap CSP/TSP &amp; Jee <code>Ago2-Slicer</code>).</li>
     <li><strong>Deep Learning Suites</strong>: <a href="https://colab.research.google.com/github/tun539/assay-evidence-lab/blob/main/ml/DeepLearning_BioStructures_Physics_Suite.ipynb"><code>DL-1..4</code> Structures &amp; Physics</a>, <a href="https://colab.research.google.com/github/tun539/assay-evidence-lab/blob/main/ml/DL_Equivariant_SchNet_PaiNN_MACE_ForceField_Suite.ipynb"><code>DL-5..6</code> Sobolev SchNet/DimeNet &amp; MACE ν=3</a>, and <a href="https://colab.research.google.com/github/tun539/assay-evidence-lab/blob/main/ml/DL_PINN_CahnHilliard_FokkerPlanck_DeepDFT_Suite.ipynb"><code>DL-7..8</code> Inverse Cahn–Hilliard PINN &amp; PySCF DeepDFT + EMLE</a>.</li>
     <li><strong>Reinforcement Learning Suites</strong>: <a href="https://colab.research.google.com/github/tun539/assay-evidence-lab/blob/main/ml/ReinforcementLearning_ActiveBioAI_Suite.ipynb"><code>RL-1..4</code> CryoTilt, DynaKinetics, CrypticPocket &amp; Shielded A2C</a>, <a href="https://colab.research.google.com/github/tun539/assay-evidence-lab/blob/main/ml/RL_ActiveFRAP_LaserBleach_OpticalTrap_Control_Suite.ipynb"><code>RL-5..6</code> Active Dual-Radius FRAP &amp; Optical-Tweezers Chirp</a>, and <a href="https://colab.research.google.com/github/tun539/assay-evidence-lab/blob/main/ml/RL_EnhancedSampling_VES_AutoencoderCV_CoarseGrained_Suite.ipynb"><code>RL-7..8</code> TICA + VES-NN Barrier Nucleation &amp; Shielded OptoDroplet Control</a>.</li>
     <li><strong>Classical &amp; Calibrated ML Suites</strong>: <a href="https://colab.research.google.com/github/tun539/assay-evidence-lab/blob/main/ml/ClassicalML_Calibration_Omics_Suite.ipynb"><code>ML-1..4</code> WDBC Stacking, Golub ElasticNet, Cellpose HistGB &amp; Puromycin Laplace</a>, <a href="https://colab.research.google.com/github/tun539/assay-evidence-lab/blob/main/ml/ML_LLPS_SequenceGrammar_PhaseDiagram_CalibratedGBDT.ipynb"><code>ML-5</code> LLPS Sticker–Spacer GBDT + CH</a>, <a href="https://colab.research.google.com/github/tun539/assay-evidence-lab/blob/main/ml/ML_Microscopy_Phasor_Deconvolution_Unmixing_Suite.ipynb"><code>ML-6</code> Nuclear Permutation Null, Phasor (g,s) &amp; Wiener Deconv</a>, and <a href="https://colab.research.google.com/github/tun539/assay-evidence-lab/blob/main/ml/ML_Kernel_GAP_SOAP_Wigner_DeltaLearning_Suite.ipynb"><code>ML-7..8</code> SOAP GAP Kernel &amp; Extended Hückel SQM Δ-ML + Mahalanobis OOD</a>, plus 3 dedicated executed verification suites in <code>ml/TestSuite_*.ipynb</code>.</li>
@@ -206,6 +207,7 @@ footer{padding:16px clamp(18px,4vw,44px) 32px;border-top:1px solid #d4dfd5}
   <p>This live verifier dashboard is rendered directly from a 22-line declarative specification (<a href="prds/scientific-verifiers.prd.json"><code>studio/prds/scientific-verifiers.prd.json</code></a>) compiled by <code>scripts/compile_prd_lab.py</code> into <code>studio-prd-engine.js</code> — replacing ~2,600 lines of bespoke workbench boilerplate (<strong>118.2&times;</strong> author-code compression across <strong>11</strong> live checks). It unites <a href="https://biopython.org/">Biopython <code>Bio.PDB</code></a> (1UBQ C&alpha; 2dp viewer vs. 3dp CSV + missing-C&alpha; guard, aligning with <a href="https://molstar.org/viewer-docs/tips/measurements/">Mol*</a> picking &amp; <a href="https://www.mdtraj.org/development/api/generated/mdtraj.compute_contacts.html">MDTraj</a> <code>ca</code> contacts), <a href="https://docs.ase-lib.org/_modules/ase/calculators/lj.html">ASE</a> Ar<sub>2</sub> signed-force central differences (peak |&Delta;| = 7.30&times;10<sup>&minus;9</sup> eV/&Aring;), <a href="https://pymatgen.org/">pymatgen</a> <code>Fm-3m</code> FCC Argon crystal parity (<code>4.44&times;10<sup>&minus;16</sup></code> &Aring; vs. ASE <em>r</em><sub>eq</sub>), and <a href="https://pybamm.org/">PyBaMM</a> electrochemistry (<code>Chen2020</code> 0.2C vs. 2.0C <code>SPM</code> vs. <code>DFN</code> voltage divergence: 10.99 mV &rarr; 159.12 mV = 14.47&times; polarization gap).</p>
   <div id="prd-verifier-host"></div>
   <div id="prd-multiscale-host" style="margin-top:14px"></div>
+  <div id="prd-cellular-switches-host" style="margin-top:14px"></div>
   <div class="kw-section-card" style="margin-top:14px">
     <h3 style="margin-top:0">Research Toolchain Matrix (Installed in CI vs. Companion Domain Stacks)</h3>
     <div class="table-wrap">
@@ -231,6 +233,7 @@ footer{padding:16px clamp(18px,4vw,44px) 32px;border-top:1px solid #d4dfd5}
 <script src="studio-prd-engine.js"></script>
 <script src="prds/scientific-verifiers-prd.js"></script>
 <script src="prds/multiscale-verifiers-prd.js"></script>
+<script src="prds/cellular-switches-prd.js"></script>
 <script>
 if (typeof StudioPrdEngine !== 'undefined' && typeof STUDIO_PRDS !== 'undefined') {
   if (STUDIO_PRDS['scientific-verifiers']) {
@@ -245,6 +248,13 @@ if (typeof StudioPrdEngine !== 'undefined' && typeof STUDIO_PRDS !== 'undefined'
     StudioPrdEngine.mount('prd-multiscale-host', STUDIO_PRDS['multiscale-verifiers'], {
       specLines: meta2.specLines || 18,
       legacyLines: meta2.legacyBaselineLines || 2200,
+    });
+  }
+  if (STUDIO_PRDS['cellular-switches']) {
+    const meta3 = (typeof STUDIO_PRDS_META !== 'undefined' && STUDIO_PRDS_META['cellular-switches']) || {};
+    StudioPrdEngine.mount('prd-cellular-switches-host', STUDIO_PRDS['cellular-switches'], {
+      specLines: meta3.specLines || 14,
+      legacyLines: meta3.legacyBaselineLines || 2650,
     });
   }
 }

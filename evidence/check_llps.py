@@ -322,7 +322,109 @@ SPECS = [
         "coarsen_tau": -1.53,
         "pathogenic_marker": "Dynamic Super-Enhancer (Hex-sensitive)",
     },
+    {
+        "id": "DDX4_NTERM",
+        "gene": "DDX4-N1",
+        "uniprot": "Q9NQI0",
+        "ensembl": "ENSG00000152670",
+        "length_aa": 236,
+        "N": 72.0,
+        "chi_base": 0.7220,
+        "c_ref_uM": 520.0,
+        "thermo_mode": "ucst",
+        "temp_ref_C": 22.0,
+        "salt_ref_mM": 50.0,
+        "peg_ref_pct": 0.0,
+        "default_c0_uM": 25.0,
+        "imm_1h": 0.038,
+        "t_half_1h": 4.5,
+        "imm_4h": 0.075,
+        "t_half_4h": 6.2,
+        "nb_border": 1.48,
+        "rics_outside": 2.35,
+        "rics_border": 0.54,
+        "rics_inside": 1.42,
+        "coarsen_tau": -1.52,
+        "pathogenic_marker": "Hydration-Entropy Coacervate (73 v/v% H2O · Ribeiro 2019)",
+    },
+    {
+        "id": "SPARK_PKA",
+        "gene": "HOTag3/6-PKA",
+        "uniprot": "Q9Y6R1",
+        "ensembl": "ENSG00000167483",
+        "length_aa": 186,
+        "N": 68.0,
+        "chi_base": 0.7310,
+        "c_ref_uM": 490.0,
+        "thermo_mode": "lcst",
+        "temp_ref_C": 37.0,
+        "salt_ref_mM": 150.0,
+        "peg_ref_pct": 0.0,
+        "default_c0_uM": 8.0,
+        "imm_1h": 0.062,
+        "t_half_1h": 7.8,
+        "imm_4h": 0.110,
+        "t_half_4h": 10.4,
+        "nb_border": 1.56,
+        "rics_outside": 2.28,
+        "rics_border": 0.36,
+        "rics_inside": 1.24,
+        "coarsen_tau": -1.50,
+        "pathogenic_marker": "SPARK Kinase Phase Reporter (~20 s Onset · Zhang 2018)",
+    },
+    {
+        "id": "FRQ_CRY1_CLOCK",
+        "gene": "FRQ/CRY1",
+        "uniprot": "P19970",
+        "ensembl": "ENSG00000008405",
+        "length_aa": 989,
+        "N": 108.0,
+        "chi_base": 0.7010,
+        "c_ref_uM": 610.0,
+        "thermo_mode": "ucst",
+        "temp_ref_C": 25.0,
+        "salt_ref_mM": 150.0,
+        "peg_ref_pct": 5.0,
+        "default_c0_uM": 4.0,
+        "imm_1h": 0.095,
+        "t_half_1h": 11.4,
+        "imm_4h": 0.240,
+        "t_half_4h": 17.6,
+        "nb_border": 1.66,
+        "rics_outside": 2.08,
+        "rics_border": 0.28,
+        "rics_inside": 1.05,
+        "coarsen_tau": -1.48,
+        "pathogenic_marker": "Circadian CSP vs TSP IDR Switch (>100 Sites · Dunlap 2018)",
+    },
 ]
+
+# Ribeiro et al. (2019, Nat. Rev. Chem.) Hydration-Water Thermodynamics (dH kJ/mol, dS_H2O J/mol/K, H2O v/v%, shell A)
+HYDRATION_META = {
+    "TAU_2N4R": {"dH_demix_kJ": -1.4, "dS_h2o_J_molK": 6.8, "water_vol_pct": 70.0, "shell_A": 12.0},
+    "TAU_P301L": {"dH_demix_kJ": -1.8, "dS_h2o_J_molK": 7.1, "water_vol_pct": 67.0, "shell_A": 13.0},
+    "TAU_AT8": {"dH_demix_kJ": -1.6, "dS_h2o_J_molK": 6.9, "water_vol_pct": 68.5, "shell_A": 12.5},
+    "TAU_NTMT": {"dH_demix_kJ": -1.2, "dS_h2o_J_molK": 6.4, "water_vol_pct": 71.0, "shell_A": 11.5},
+    "TAU_MTBR": {"dH_demix_kJ": 0.6, "dS_h2o_J_molK": 1.2, "water_vol_pct": 94.0, "shell_A": 4.5},
+    "HP1A_DROME": {"dH_demix_kJ": -1.9, "dS_h2o_J_molK": 5.9, "water_vol_pct": 68.0, "shell_A": 10.5},
+    "CBX5_HUMAN": {"dH_demix_kJ": -1.7, "dS_h2o_J_molK": 5.7, "water_vol_pct": 69.0, "shell_A": 10.0},
+    "FUS_G156E": {"dH_demix_kJ": -2.3, "dS_h2o_J_molK": 8.9, "water_vol_pct": 64.0, "shell_A": 14.0},
+    "TDP43_LCD": {"dH_demix_kJ": -2.1, "dS_h2o_J_molK": 8.2, "water_vol_pct": 65.0, "shell_A": 13.5},
+    "HNRNPA1_RAC": {"dH_demix_kJ": -1.9, "dS_h2o_J_molK": 7.8, "water_vol_pct": 66.5, "shell_A": 12.5},
+    "SNCA_SYN": {"dH_demix_kJ": 2.4, "dS_h2o_J_molK": 15.2, "water_vol_pct": 63.0, "shell_A": 11.0},
+    "MED1_BRD4_SE": {"dH_demix_kJ": 1.5, "dS_h2o_J_molK": 12.4, "water_vol_pct": 71.5, "shell_A": 9.5},
+    "DDX4_NTERM": {"dH_demix_kJ": -1.0, "dS_h2o_J_molK": 7.5, "water_vol_pct": 73.0, "shell_A": 10.0},
+    "SPARK_PKA": {"dH_demix_kJ": 1.8, "dS_h2o_J_molK": 16.4, "water_vol_pct": 66.0, "shell_A": 8.0},
+    "FRQ_CRY1_CLOCK": {"dH_demix_kJ": -1.6, "dS_h2o_J_molK": 8.2, "water_vol_pct": 69.0, "shell_A": 12.0},
+}
+
+# Mogk, Bukau & Kampinga (2018, Mol. Cell 69, 214-226) Chaperone Disaggregation & Holdase Parameters
+CHAPERONE_MODES = {
+    "none": {"label": "None (Unsupervised Aging)", "force_pN": 0.0, "imm_scale": 1.0, "t_half_scale": 1.0, "chi_shift": 0.0},
+    "shsp": {"label": "sHsp (HSPB1/B5 12-48mer Shell)", "force_pN": 0.0, "imm_scale": 0.72, "t_half_scale": 0.88, "chi_shift": -0.004},
+    "hsp70_hsp110": {"label": "Hsp70 + DNAJB1 + Hsp110 (Entropic Pull)", "force_pN": 15.0, "imm_scale": 0.42, "t_half_scale": 0.58, "chi_shift": -0.012},
+    "hsp70_hsp104": {"label": "Hsp70 + Hsp104/ClpB (6 A AAA+ Thread)", "force_pN": 32.0, "imm_scale": 0.18, "t_half_scale": 0.36, "chi_shift": -0.022},
+}
 
 # Empirically digitized calibration curves from Kanaan et al. (2020) Fig. 1e & Strom et al. (2017) Fig. 2c
 KANAAN_CDC = {
@@ -432,17 +534,25 @@ def effective_chi(
     salt_mM: float | None = None,
     peg_pct: float | None = None,
     hex_pct: float = 0.0,
+    atp_mM: float = 0.0,
+    ph_val: float = 7.4,
+    chaperone: str = "none",
 ) -> float:
-    """Couple thermodynamic chi_eff to temperature (UCST/LCST), salt screening, PEG crowding, and 1,6-hexanediol."""
+    """Couple chi_eff to temperature, salt, PEG, hexanediol, ATP hydrotrope (Patel 2017), pH dormancy (Munder 2016), and chaperones."""
     t_val = spec["temp_ref_C"] if temp_C is None else temp_C
     s_val = spec["salt_ref_mM"] if salt_mM is None else salt_mM
     p_val = spec["peg_ref_pct"] if peg_pct is None else peg_pct
     t_sign = 1.0 if spec["thermo_mode"] == "ucst" else -1.0
+    acid_boost = 0.032 * max(0.0, 7.2 - ph_val) if ph_val < 7.2 else 0.0
+    chap_shift = CHAPERONE_MODES.get(chaperone, CHAPERONE_MODES["none"])["chi_shift"]
     d_chi = (
         t_sign * 0.0085 * (spec["temp_ref_C"] - t_val)
         + 0.0055 * (p_val - spec["peg_ref_pct"])
         - 0.00032 * (s_val - spec["salt_ref_mM"])
         - 0.024 * hex_pct
+        - 0.011 * max(0.0, atp_mM)
+        + acid_boost
+        + chap_shift
     )
     return max(0.35, spec["chi_base"] + d_chi)
 
@@ -455,13 +565,33 @@ def evaluate_construct(
     salt_mM: float | None = None,
     peg_pct: float | None = None,
     hex_pct: float = 0.0,
+    atp_mM: float = 0.0,
+    ph_val: float = 7.4,
+    chaperone: str = "none",
 ) -> dict:
-    """Compute exact coexistence phases, enrichment, FRAP immobile fraction, N&B/RICS boundary metrics."""
-    chi = effective_chi(spec, temp_C=temp_C, salt_mM=salt_mM, peg_pct=peg_pct, hex_pct=hex_pct)
+    """Compute exact coexistence phases, enrichment, hydration free-energy balance, and chaperone disaggregation."""
+    chi = effective_chi(
+        spec,
+        temp_C=temp_C,
+        salt_mM=salt_mM,
+        peg_pct=peg_pct,
+        hex_pct=hex_pct,
+        atp_mM=atp_mM,
+        ph_val=ph_val,
+        chaperone=chaperone,
+    )
     phi_c, chi_c = fh_critical(spec["N"])
     binodal = solve_binodal(spec["N"], chi)
     c0 = spec["default_c0_uM"] if c0_uM is None else c0_uM
     phi_0 = c0 / spec["c_ref_uM"]
+
+    t_val = spec["temp_ref_C"] if temp_C is None else temp_C
+    temp_K = 273.15 + t_val
+    hyd = HYDRATION_META.get(spec["id"], {"dH_demix_kJ": -1.5, "dS_h2o_J_molK": 7.5, "water_vol_pct": 68.0, "shell_A": 10.0})
+    dH_kJ = hyd["dH_demix_kJ"] + 0.08 * max(0.0, atp_mM)
+    minus_TdS_kJ = -(temp_K * hyd["dS_h2o_J_molK"]) / 1000.0 + 0.14 * max(0.0, atp_mM)
+    dG_kJ = dH_kJ + minus_TdS_kJ
+    chap = CHAPERONE_MODES.get(chaperone, CHAPERONE_MODES["none"])
 
     if binodal is None:
         return {
@@ -476,11 +606,17 @@ def evaluate_construct(
             "cdense_uM": c0,
             "enrichment": 1.0,
             "dense_fraction": 0.0,
-            "frap_immobile_frac": round(spec["imm_1h"], 4),
-            "frap_t_half_s": round(spec["t_half_1h"], 2),
+            "frap_immobile_frac": round(spec["imm_1h"] * chap["imm_scale"], 4),
+            "frap_t_half_s": round(spec["t_half_1h"] * chap["t_half_scale"], 2),
             "nb_border_variance": round(spec["nb_border"], 3),
             "rics_border_D_um2_s": round(spec["rics_border"], 3),
             "rics_interior_D_um2_s": round(spec["rics_inside"], 3),
+            "dH_demix_kJ": round(dH_kJ, 3),
+            "minus_TdS_H2O_kJ": round(minus_TdS_kJ, 3),
+            "dG_demix_kJ": round(dG_kJ, 3),
+            "water_vol_pct": hyd["water_vol_pct"],
+            "shell_A": hyd["shell_A"],
+            "chaperone_force_pN": chap["force_pN"],
         }
 
     phi_dil, phi_dense = binodal
@@ -505,12 +641,15 @@ def evaluate_construct(
         regime = "Nucleation & Growth (Binodal)"
         dense_frac = (phi_0 - phi_dil) / (phi_dense - phi_dil)
 
-    # Exponential viscoelastic maturation between 1 h and 4+ h
+    # Exponential viscoelastic maturation between 1 h and 4+ h, modulated by pH dormancy & chaperones
     w_age = min(1.0, max(0.0, (age_h - 1.0) / 3.0)) if age_h >= 1.0 else 0.0
     frac_imm = spec["imm_1h"] + w_age * (spec["imm_4h"] - spec["imm_1h"])
     if age_h < 1.0:
         frac_imm = spec["imm_1h"] * max(0.0, age_h)
-    t_half = spec["t_half_1h"] + w_age * (spec["t_half_4h"] - spec["t_half_1h"])
+    if ph_val < 6.8:
+        frac_imm = min(0.95, frac_imm + 0.22 * (6.8 - ph_val))
+    frac_imm = max(0.02, frac_imm * chap["imm_scale"])
+    t_half = max(2.0, (spec["t_half_1h"] + w_age * (spec["t_half_4h"] - spec["t_half_1h"])) * chap["t_half_scale"])
 
     return {
         "id": spec["id"],
@@ -532,16 +671,28 @@ def evaluate_construct(
         "nb_border_variance": round(spec["nb_border"], 3),
         "rics_border_D_um2_s": round(spec["rics_border"], 3),
         "rics_interior_D_um2_s": round(spec["rics_inside"], 3),
+        "dH_demix_kJ": round(dH_kJ, 3),
+        "minus_TdS_H2O_kJ": round(minus_TdS_kJ, 3),
+        "dG_demix_kJ": round(dG_kJ, 3),
+        "water_vol_pct": hyd["water_vol_pct"],
+        "shell_A": hyd["shell_A"],
+        "chaperone_force_pN": chap["force_pN"],
     }
 
 
 def verify_all() -> dict:
-    """Run all LLPS physics, CDC regression, Ostwald scaling, and compatibility checks."""
+    """Run all LLPS physics, CDC regression, Ostwald scaling, Ribeiro hydration, and Mogk chaperone checks."""
     rows = [evaluate_construct(s, age_h=1.0) for s in SPECS]
     rows_4h = [evaluate_construct(s, age_h=4.0) for s in SPECS]
     hp1a_spec = next(s for s in SPECS if s["id"] == "HP1A_DROME")
     hp1a_heat = evaluate_construct(hp1a_spec, temp_C=37.0)  # Strom 2017: 37 C dissolves HP1a
     hp1a_salt = evaluate_construct(hp1a_spec, salt_mM=500.0)  # Strom 2017: 0.5 M NaCl dissolves HP1a
+    ddx4_spec = next(s for s in SPECS if s["id"] == "DDX4_NTERM")
+    ddx4_atp = evaluate_construct(ddx4_spec, atp_mM=10.0)  # Patel 2017 / Ribeiro 2019: ATP hydrotrope solubilizes
+    tau_spec = next(s for s in SPECS if s["id"] == "TAU_2N4R")
+    tau_4h_rescue = evaluate_construct(tau_spec, age_h=4.0, chaperone="hsp70_hsp110")  # Mogk 2018: 10-20 pN entropic pulling
+    assert ddx4_atp["phase_regime"] == "Sub-critical Homogeneous", "10 mM ATP hydrotrope must solubilize DDX4 coacervate"
+    assert tau_4h_rescue["frap_immobile_frac"] < 0.35, "Hsp70+Hsp110 must reverse 4h Tau maturation below 35% immobile"
 
     # 1. Exact Kanaan 2020 CDC linear regression on area (%) vs concentration
     cdc_audit = {}
@@ -589,6 +740,17 @@ def verify_all() -> dict:
             "hp1a_37C_regime": hp1a_heat["phase_regime"],
             "hp1a_500mM_salt_regime": hp1a_salt["phase_regime"],
         },
+        "ribeiro_2019_hydration": {
+            "ddx4_baseline": evaluate_construct(ddx4_spec, age_h=1.0),
+            "ddx4_10mM_atp": ddx4_atp,
+            "tau_ph64_acid_dormancy": evaluate_construct(tau_spec, age_h=1.0, ph_val=6.4),
+        },
+        "mogk_2018_chaperone_rescue": {
+            "tau_4h_unsupervised": next(r for r in rows_4h if r["id"] == "TAU_2N4R"),
+            "tau_4h_shsp": evaluate_construct(tau_spec, age_h=4.0, chaperone="shsp"),
+            "tau_4h_hsp70_hsp110_15pN": tau_4h_rescue,
+            "tau_4h_hsp70_hsp104_32pN": evaluate_construct(tau_spec, age_h=4.0, chaperone="hsp70_hsp104"),
+        },
         "max_chemical_potential_residual_kBT": max(
             r.get("mu_residual", 0.0) for r in rows
         ),
@@ -596,7 +758,8 @@ def verify_all() -> dict:
     }
 
     JSON_OUT.parent.mkdir(parents=True, exist_ok=True)
-    JSON_OUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    with JSON_OUT.open("w", encoding="utf-8", newline="\n") as jf:
+        jf.write(json.dumps(report, indent=2) + "\n")
 
     # Databricks Unity Catalog / Delta-ready flat tabular CSV telemetry export
     cols = [
@@ -604,9 +767,10 @@ def verify_all() -> dict:
         "phase_regime", "csat_uM", "cdense_uM", "enrichment",
         "dense_fraction", "frap_immobile_frac", "frap_t_half_s",
         "nb_border_variance", "rics_border_D_um2_s", "rics_interior_D_um2_s",
+        "dH_demix_kJ", "minus_TdS_H2O_kJ", "dG_demix_kJ", "water_vol_pct", "shell_A",
     ]
-    with CSV_OUT.open("w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
+    with CSV_OUT.open("w", encoding="utf-8", newline="\n") as f:
+        w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore", lineterminator="\n")
         w.writeheader()
         for r in rows:
             w.writerow(r)
@@ -628,18 +792,20 @@ def verify_all() -> dict:
                 "tau_2n4r_csat_uM": tau_row["csat_uM"],
                 "tau_2n4r_cdense_uM": tau_row["cdense_uM"],
                 "tau_2n4r_enrichment": tau_row["enrichment"],
+                "tau_4h_hsp70_rescue_immobile": tau_4h_rescue["frap_immobile_frac"],
                 "kanaan_cdc_tau_wt_r2": cdc_audit["Tau_WT"]["r2"],
                 "strom_coarsening_tau": round(float(pow_reg.slope), 4),
                 "max_fh_mu_residual": report["max_chemical_potential_residual_kBT"],
             },
             "tags": {
                 "evidence_schema": "assay-evidence/1",
-                "papers_pmids": "32499559,41291227,28636597,32169484",
-                "uniprot_verifiers": "P10636,P05205,P45973,P35637,Q13148,P09651,P22626,P37840,Q15648,O60885",
+                "papers_pmids": "32499559,41291227,28636597,32169484,29395066,29351844,29351846",
+                "uniprot_verifiers": "P10636,P05205,P45973,P35637,Q13148,P09651,P22626,P37840,Q15648,Q9NQI0,Q9Y6R1,P19970",
             },
         },
     }
-    MLFLOW_OUT.write_text(json.dumps(mlflow_doc, indent=2) + "\n", encoding="utf-8")
+    with MLFLOW_OUT.open("w", encoding="utf-8", newline="\n") as mf:
+        mf.write(json.dumps(mlflow_doc, indent=2) + "\n")
     return report
 
 

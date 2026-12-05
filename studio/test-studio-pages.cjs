@@ -170,7 +170,7 @@ for (const fn of ['byId', 'esc', 'setText', 'fmtNum', 'svgEl', 'bindTooltip', 'd
   assert.equal(typeof StudioUI[fn], 'function', `StudioUI.${fn} must be a function`);
 }
 const StudioPrdEngine = require('./studio-prd-engine.js');
-for (const prdName of ['scientific-verifiers.prd.json', 'multiscale-verifiers.prd.json']) {
+for (const prdName of ['scientific-verifiers.prd.json', 'multiscale-verifiers.prd.json', 'cellular-switches.prd.json']) {
   const prdJson = JSON.parse(fs.readFileSync(path.join(studioDir, 'prds', prdName), 'utf8'));
   assert.equal(StudioPrdEngine.validatePrd(prdJson).ok, true, `${prdName} failed validation`);
   assert.ok(fs.readFileSync(path.join(studioDir, 'prds', prdName), 'utf8').split(/\r?\n/).length <= 30, `${prdName} must stay <= 30 lines`);
@@ -178,6 +178,7 @@ for (const prdName of ['scientific-verifiers.prd.json', 'multiscale-verifiers.pr
 const methodsHtml = fs.readFileSync(path.join(studioDir, 'methods.html'), 'utf8');
 assert.ok(methodsHtml.includes('scientific-verifiers-prd.js'), 'methods.html must mount scientific-verifiers-prd.js');
 assert.ok(methodsHtml.includes('multiscale-verifiers-prd.js'), 'methods.html must mount multiscale-verifiers-prd.js');
+assert.ok(methodsHtml.includes('cellular-switches-prd.js'), 'methods.html must mount cellular-switches-prd.js');
 
 // Verify all 24 trains in ai-training-data.js reference real notebooks in ml/
 const aiCode = fs.readFileSync(path.join(studioDir, 'ai-training-data.js'), 'utf8').replace('const aiTrainingSuite', 'var aiTrainingSuite');
