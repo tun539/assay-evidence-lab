@@ -65,6 +65,7 @@ jobs:
           python evidence/check_pybamm_battery.py
           python evidence/check_llps.py
           python evidence/check_cellular_switches.py
+          python evidence/check_cellgemma.py
           CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
           if [ -n "$CHROME_BIN" ]; then
             CHROME_PATH="$CHROME_BIN" python evidence/verify_1ubq_biopython.py
