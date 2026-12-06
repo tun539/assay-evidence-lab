@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Sequence-level biological LLPS and phase-layering workbench: stickers-and-spacers amino-acid grammar, Das-Pappu kappa and Sawle-Ghosh SCD charge patterning, Wang 2018 cation-pi c_sat prediction, Ribeiro hydration entropy, Feric core-shell spreading, proteostasis/disaggregase aging ODEs, and 18-paper / 16-figure corpus synthesis.">
+<title>Sequence-Level LLPS Grammar &amp; Phase Layering · Assay Evidence Studio</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="studio-ui.css">
+<link rel="stylesheet" href="studio-nav.css">
+<link rel="stylesheet" href="studio-prefs.css">
+<link rel="stylesheet" href="tomography.css">
+<link rel="stylesheet" href="llps-grammar.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="studio-header" data-page="llps-grammar.html" data-mission="llps-grammar" data-methods="llps-grammar" data-related-href="llps.html" data-related-label="Inside the condensate (3D &amp; FRAP) →">
+  <a class="studio-brand" href="index.html"><span class="studio-brand-mark" aria-hidden="true">∿</span><span>Assay Evidence Studio</span></a>
+</header>
+
+<main id="main" class="tw-main">
+  <!-- Executive Topbar -->
+  <div class="tw-topbar">
+    <div class="tw-title-wrap">
+      <p class="tw-eyebrow">Sequence-Level LLPS · 150 Sequences · Stickers &amp; Spacers · Core–Shell Layering · 18-Paper / 16-Figure Synthesis</p>
+      <h1>Sequence-Level LLPS Grammar &amp; Phase Layering</h1>
+      <p class="tw-subtitle">Simulate how amino-acid sticker valency (<code>Arg–Tyr</code> cation–π, <code>π–π</code>, <code>Q/N/S</code> H-bonds), charge patterning (<code>κ</code>, <code>SCD</code>, <code>NCPR</code>), aromatic clustering (<code>Ω_arom</code>), hydration entropy (<code>ΔS_H2O</code>), RNA co-condensation, and proteostasis disaggregases govern phase separation, core–shell layering, and fibrillar aging.</p>
+    </div>
+    <div class="tw-top-actions">
+      <div class="tw-seg" role="group" aria-label="Audience explanation depth">
+        <button type="button" data-audience="explorer" aria-pressed="false">Explorer</button>
+        <button type="button" data-audience="student" aria-pressed="true">Student</button>
+        <button type="button" data-audience="researcher" aria-pressed="false">Researcher</button>
+      </div>
+      <button id="toggle-cb" class="tw-btn" type="button" aria-pressed="false">Okabe–Ito</button>
+      <button id="export-json" class="tw-btn" type="button">Export JSON</button>
+      <button id="export-csv" class="tw-btn" type="button">Export CSV</button>
+      <button id="save-evidence" class="tw-btn primary" type="button">Save to workspace</button>
+    </div>
+  </div>
+  <p id="save-status" role="status" style="margin:0 0 10px;font-size:13px;font-weight:600;color:#14532d"></p>
+
+  <!-- Construct Library (150 Sequences) & Custom Sequence / Mutation Lab -->
+  <section class="tw-card" aria-labelledby="construct-title">
+    <div class="lg-lab-grid">
+      <div class="lg-col">
+        <div class="lg-filter-row">
+          <div class="tw-field">
+            <label for="construct-search">Search 150 constructs / UniProt / gene</label>
+            <input id="construct-search" class="lg-input" type="search" placeholder="Filter by Tau, FUS, sv15, DDX4, TDP43...">
+          </div>
+          <div class="tw-field">
+            <label for="family-filter">Corpus paper / family filter</label>
+            <select id="family-filter"></select>
+          </div>
+        </div>
+        <div class="tw-field">
+          <label for="construct-select">Preset construct library (<span id="construct-count-label">150</span> sequences)</label>
+          <select id="construct-select"></select>
+        </div>
+        <div class="tw-spec-meta">
+          <h2 id="construct-title">FUS Prion-like LCD WT (1–214)</h2>
+          <p id="construct-desc"></p>
+          <p id="construct-question" class="tw-spec-question"></p>
+          <div class="tw-spec-foot">
+            <span id="construct-chip" class="tw-spec-chip">UniProt P35637</span>
+            <span id="construct-links"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg-col">
+        <div class="lg-seq-head">
+          <label for="seq-input" style="font-size:12px;font-weight:700;color:var(--kw-muted)">Amino-acid sequence input (FASTA headers &amp; whitespace stripped automatically)</label>
+          <span id="seq-valid-badge" class="lg-seq-badge">Valid · 214 aa</span>
+        </div>
+        <textarea id="seq-input" class="lg-seq-textarea" spellcheck="false" aria-label="Amino-acid sequence input"></textarea>
+        <div class="lg-mut-bar" aria-label="Quick sequence mutations and patterning perturbations">
+          <span class="lg-mut-lbl">Mutate / Pattern:</span>
+          <button type="button" class="lg-mut-btn" data-mut="Y_TO_S">Y→S</button>
+          <button type="button" class="lg-mut-btn" data-mut="R_TO_K">R→K</button>
+          <button type="button" class="lg-mut-btn" data-mut="P301L">P301L</button>
+          <button type="button" class="lg-mut-btn" data-mut="G156E">G156E</button>
+          <button type="button" class="lg-mut-btn" data-mut="D262V">D262V</button>
+          <button type="button" class="lg-mut-btn" data-mut="SCRAMBLE_KAPPA">Scramble κ</button>
+          <button type="button" class="lg-mut-btn" data-mut="CLUSTER_AROM">Cluster Aromatics</button>
+          <button type="button" class="lg-mut-btn" data-mut="RESET_WT">Reset WT</button>
+        </div>
+
+        <div class="lg-env-grid" aria-label="Biophysical environment parameters">
+          <div class="tw-field">
+            <div class="tw-slider-head"><label for="env-temp">Temperature T</label><output id="env-temp-out">22 °C</output></div>
+            <input id="env-temp" type="range" min="4" max="60" step="1" value="22">
+          </div>
+          <div class="tw-field">
+            <div class="tw-slider-head"><label for="env-nacl">Ionic strength [NaCl]</label><output id="env-nacl-out">150 mM</output></div>
+            <input id="env-nacl" type="range" min="10" max="600" step="10" value="150">
+          </div>
+          <div class="tw-field">
+            <div class="tw-slider-head"><label for="env-ph">Buffer pH</label><output id="env-ph-out">7.4</output></div>
+            <input id="env-ph" type="range" min="4.0" max="9.5" step="0.1" value="7.4">
+          </div>
+          <div class="tw-field">
+            <div class="tw-slider-head"><label for="env-rna">RNA : Protein ratio</label><output id="env-rna-out">0.20</output></div>
+            <input id="env-rna" type="range" min="0.00" max="3.00" step="0.05" value="0.20">
+          </div>
+          <div class="tw-field">
+            <div class="tw-slider-head"><label for="env-atp">ATP hydrotrope</label><output id="env-atp-out">0.0 mM</output></div>
+            <input id="env-atp" type="range" min="0.0" max="12.0" step="0.5" value="0.0">
+          </div>
+          <div class="tw-field">
+            <div class="tw-slider-head"><label for="env-hex">1,6-Hexanediol</label><output id="env-hex-out">0.0 %</output></div>
+            <input id="env-hex" type="range" min="0.0" max="10.0" step="0.5" value="0.0">
+          </div>
+          <div class="tw-field">
+            <div class="tw-slider-head"><label for="env-ros">Oxidative ROS load</label><output id="env-ros-out">0 %</output></div>
+            <input id="env-ros" type="range" min="0" max="100" step="5" value="0">
+          </div>
+          <div class="tw-field">
+            <div class="tw-slider-head"><label for="env-c0">Bulk [C₀]</label><output id="env-c0-out">5.0 μM</output></div>
+            <input id="env-c0" type="range" min="0.1" max="50.0" step="0.1" value="5.0">
+          </div>
+        </div>
+
+        <div class="lg-partner-grid" aria-label="Core-shell partner and proteostasis rescue controls">
+          <div class="tw-field">
+            <label for="partner-select">Partner Scaffold B (Core–Shell Layering)</label>
+            <select id="partner-select"></select>
+          </div>
+          <div class="tw-field">
+            <label for="proteostasis-select">Proteostasis / Disaggregase / Modulator</label>
+            <select id="proteostasis-select"></select>
+          </div>
+          <div class="tw-field">
+            <label for="client-select">Client Partitioning Probe (K_p)</label>
+            <select id="client-select">
+              <option value="RNA_POLII_CTD">RNA Pol II CTD (Phospho-client)</option>
+              <option value="RNAP_POLY_U">Poly(U) RNA Polyanion</option>
+              <option value="TDP43_CLIENT">TDP-43 LCD Client</option>
+              <option value="INERT_GFP">Inert mCherry / GFP Tracer</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Residue-Level Sequence Track & Motif Map -->
+  <section class="tw-card" aria-label="Residue-level sticker-spacer sequence track and motif map">
+    <div class="kw-section-head">
+      <div>
+        <h2>Residue-Level Sticker–Spacer Sequence Track &amp; Motif Map</h2>
+        <p id="residue-summary-line">Click any amino acid or motif pill to inspect local charge q(pH), Kyte–Doolittle hydropathy, and cross-β / nuclear import motifs.</p>
+      </div>
+      <span id="motif-count-chip" class="tw-spec-chip">Motifs detected: 0</span>
+    </div>
+    <div class="lg-strip-legend" aria-label="Amino-acid biophysical color key">
+      <span class="lg-leg-chip"><span class="lg-leg-dot" style="background:var(--lg-arom-bg);border-color:var(--lg-arom-bd)"></span>Aromatic Sticker (Y, F, W)</span>
+      <span class="lg-leg-chip"><span class="lg-leg-dot" style="background:var(--lg-cat-bg);border-color:var(--lg-cat-bd)"></span>Cationic Sticker (R, K, H)</span>
+      <span class="lg-leg-chip"><span class="lg-leg-dot" style="background:var(--lg-ani-bg);border-color:var(--lg-ani-bd)"></span>Anionic (D, E)</span>
+      <span class="lg-leg-chip"><span class="lg-leg-dot" style="background:var(--lg-pol-bg);border-color:var(--lg-pol-bd)"></span>Polar H-Bond (Q, N, S)</span>
+      <span class="lg-leg-chip"><span class="lg-leg-dot" style="background:var(--lg-spc-bg);border-color:var(--lg-spc-bd)"></span>Flexible Spacer (G, P, A, T)</span>
+      <span class="lg-leg-chip"><span class="lg-leg-dot" style="background:var(--lg-hyd-bg);border-color:var(--lg-hyd-bd)"></span>Hydrophobic / Redox (V, I, L, M, C)</span>
+    </div>
+    <div id="residue-strip" class="lg-res-strip" role="listbox" aria-label="Residue tiles"></div>
+    <div id="motif-pills" class="lg-motif-row" aria-label="Detected structural motifs"></div>
+    <div id="residue-inspector" class="lg-res-inspect">Select any residue above to inspect its position, biophysical class, Henderson–Hasselbalch charge q(pH), and overlapping LARKS/zipper/PY-NLS motif.</div>
+  </section>
+
+  <!-- 6-Card Live Telemetry KPI Strip -->
+  <section class="tw-kpi-grid" aria-label="Sequence-level LLPS biophysical telemetry">
+    <div class="tw-kpi">
+      <span class="tw-kpi-label">Predicted c_sat (CDC)</span>
+      <span id="kpi-csat" class="tw-kpi-val">1.45 μM</span>
+      <span id="kpi-csat-sub" class="tw-kpi-sub">χ_eff vs χ_c</span>
+    </div>
+    <div class="tw-kpi">
+      <span class="tw-kpi-label">FCR &amp; NCPR(pH)</span>
+      <span id="kpi-fcr" class="tw-kpi-val">0.042 / -0.009</span>
+      <span id="kpi-fcr-sub" class="tw-kpi-sub">f_+ / f_-</span>
+    </div>
+    <div class="tw-kpi">
+      <span class="tw-kpi-label">κ (Kappa) &amp; SCD</span>
+      <span id="kpi-kappa" class="tw-kpi-val">0.185 / -0.04</span>
+      <span id="kpi-kappa-sub" class="tw-kpi-sub">Das–Pappu R1</span>
+    </div>
+    <div class="tw-kpi">
+      <span class="tw-kpi-label">Ω_arom &amp; Uversky</span>
+      <span id="kpi-omega" class="tw-kpi-val">0.241 / -0.18</span>
+      <span id="kpi-omega-sub" class="tw-kpi-sub">IDR disordered</span>
+    </div>
+    <div class="tw-kpi">
+      <span class="tw-kpi-label">Hydration ΔG_demix</span>
+      <span id="kpi-hyd" class="tw-kpi-val">-2.84 kJ/mol</span>
+      <span id="kpi-hyd-sub" class="tw-kpi-sub">UCST · ΔH / -TΔS_H2O</span>
+    </div>
+    <div class="tw-kpi">
+      <span class="tw-kpi-label">Layering &amp; 48h Fate</span>
+      <span id="kpi-regime" class="tw-verdict good">Core–Shell (S_B &gt; 0)</span>
+      <span id="kpi-regime-sub" class="tw-kpi-sub">L / G / F @ 48 h</span>
+    </div>
+  </section>
+
+  <!-- Dual Visualizers: Left SVG Suite (4 Tabs) + Right Stage (Canvas 2D Layering / ODE + Corpus Explorer) -->
+  <section class="tw-dual-grid" aria-label="Sequence grammar plots, core-shell layering canvas, aging ODE, and corpus synthesis">
+    <div class="tw-stage-card">
+      <div class="tw-tabs" role="tablist" aria-label="Sequence grammar and thermodynamic plots">
+        <button class="tw-tab" role="tab" type="button" data-ltab="daspappu" aria-selected="true">Das–Pappu R1–R5 &amp; κ/Ω</button>
+        <button class="tw-tab" role="tab" type="button" data-ltab="forces" aria-selected="false">Force Decomposition</button>
+        <button class="tw-tab" role="tab" type="button" data-ltab="phase2d" aria-selected="false">2D Phase &amp; Reentrant RNA</button>
+        <button class="tw-tab" role="tab" type="button" data-ltab="hydration" aria-selected="false">Hydration ΔH vs -TΔS</button>
+      </div>
+      <div class="tw-plot-head">
+        <h3 id="left-plot-title">Das–Pappu (2013) R1–R5 Charge Diagram &amp; Aromatic Clustering</h3>
+        <button id="export-left-svg" class="tw-btn" type="button" style="min-height:30px;padding:3px 9px;font-size:11.5px">Export SVG</button>
+      </div>
+      <div class="tw-plot-wrap">
+        <svg id="left-svg" viewBox="0 0 580 320" role="img" aria-label="Interactive sequence grammar and phase diagram SVG"></svg>
+      </div>
+      <div id="left-explain" class="tw-explain"></div>
+    </div>
+
+    <div class="lg-stage-card">
+      <div class="tw-tabs" role="tablist" aria-label="Phase layering canvas, disaggregase ODE, and corpus explorer">
+        <button class="tw-tab" role="tab" type="button" data-rtab="layering" aria-selected="true">Core–Shell Layering (Feric 2016)</button>
+        <button class="tw-tab" role="tab" type="button" data-rtab="ode" aria-selected="false">Aging &amp; Disaggregase ODE</button>
+        <button class="tw-tab" role="tab" type="button" data-rtab="corpus" aria-selected="false">Corpus &amp; 16-Figure Explorer</button>
+      </div>
+      <div class="tw-plot-head">
+        <h3 id="right-plot-title">Multi-Layer Core–Shell Condensate &amp; Interfacial Tension Triangle</h3>
+        <span id="right-stage-tag" class="tw-pane-tag">S_B &gt; 0 · A inside B</span>
+      </div>
+      <div id="stage-canvas-box" class="lg-stage-canvas-wrap">
+        <canvas id="layering-canvas" width="540" height="330" aria-label="2D core-shell phase layering and surface tension triangle"></canvas>
+        <canvas id="ode-canvas" width="540" height="330" hidden aria-label="48-hour liquid-gel-fibril aging and proteostasis rescue ODE trajectory"></canvas>
+      </div>
+      <div id="corpus-explorer" class="lg-corpus-box" hidden aria-label="18 documents and 16 figure plates synthesis browser">
+        <div class="lg-corpus-controls">
+          <select id="corpus-kind" aria-label="Corpus dataset view">
+            <option value="docs">18 Literature Documents (DOC-01..DOC-18)</option>
+            <option value="figures">16 Reference Figure Plates (IMG-01..IMG-16)</option>
+            <option value="motifs">90 Structural Motifs (LARKS / Zippers / NLS)</option>
+            <option value="modulators">130 Proteostasis &amp; Small-Molecule Modulators</option>
+            <option value="measurements">750 Experimental Measurements</option>
+          </select>
+          <input id="corpus-search" type="search" placeholder="Search DOI, protein, PDB, ChEMBL..." aria-label="Search corpus records" style="flex:1 1 160px">
+        </div>
+        <div id="corpus-list" class="lg-corpus-grid"></div>
+      </div>
+      <div id="right-stage-metrics" class="lg-stage-metrics">Loading core–shell interfacial tension and 48 h ODE state...</div>
+    </div>
+  </section>
+
+  <!-- Optional Live RCSB PDB / UniProt / ChEMBL Lookup Panel (Strictly User-Triggered) -->
+  <section class="tw-card" aria-label="Optional live public database lookup with offline fallback">
+    <div class="kw-section-head">
+      <div>
+        <h2>Optional Live UniProt / RCSB PDB / ChEMBL Verification Lookup</h2>
+        <p>User-triggered only (never auto-fired on boot). Queries public REST APIs with a 5 s timeout and falls back cleanly to pre-bundled <code>LLPS_GRAMMAR_DATA</code> when offline.</p>
+      </div>
+      <span id="live-lookup-badge" class="lg-seq-badge">Offline-ready bundle active</span>
+    </div>
+    <div class="lg-lookup-grid">
+      <div class="tw-field">
+        <label for="lookup-uniprot">UniProt Accession (e.g., P35637, P10636, P0A6Y5)</label>
+        <div class="lg-lookup-row">
+          <input id="lookup-uniprot" class="lg-input" type="text" value="P35637">
+          <button id="btn-fetch-uniprot" class="tw-btn" type="button">Fetch UniProt</button>
+        </div>
+      </div>
+      <div class="tw-field">
+        <label for="lookup-pdb">RCSB PDB Entry (e.g., 6BWZ, 5NRO, 8AWT, 1UBQ)</label>
+        <div class="lg-lookup-row">
+          <input id="lookup-pdb" class="lg-input" type="text" value="6BWZ">
+          <button id="btn-fetch-pdb" class="tw-btn" type="button">Fetch PDB</button>
+        </div>
+      </div>
+      <div class="tw-field">
+        <label for="lookup-chembl">ChEMBL Modulator ID (e.g., CHEMBL1403899, CHEMBL458616)</label>
+        <div class="lg-lookup-row">
+          <input id="lookup-chembl" class="lg-input" type="text" value="CHEMBL1403899">
+          <button id="btn-fetch-chembl" class="tw-btn" type="button">Fetch ChEMBL</button>
+        </div>
+      </div>
+    </div>
+    <div id="live-lookup-status" class="lg-lookup-out" role="status">Pre-bundled sequence, PDB, and ChEMBL metadata ready for instant offline analysis. Click any button above to verify live against public APIs when online.</div>
+  </section>
+
+  <!-- 150-Construct Quantitative Benchmark Table + Self-Check & Bidirectional Studio Cross-Links -->
+  <section class="tw-dual-grid" aria-label="150-construct benchmark table and scientific reasoning checkpoints">
+    <div class="tw-stage-card">
+      <div class="tw-plot-head" style="flex-wrap:wrap">
+        <h2 style="margin:0;font:650 18px/1.2 Georgia,serif">150-Construct Sequence Grammar Benchmark</h2>
+        <span class="tw-spec-chip">Click row to load into lab</span>
+      </div>
+      <div class="lg-table-tools">
+        <input id="table-search" class="lg-input" type="search" placeholder="Filter benchmark rows..." style="flex:1 1 180px">
+        <span id="table-count-chip" class="tw-spec-chip">150 rows</span>
+      </div>
+      <div class="tw-table-wrap">
+        <table class="tw-board-table" style="font-size:12px">
+          <thead>
+            <tr>
+              <th>Construct</th>
+              <th>Len</th>
+              <th>FCR / NCPR</th>
+              <th>κ / Ω</th>
+              <th>c_sat (μM)</th>
+              <th>Regime</th>
+            </tr>
+          </thead>
+          <tbody id="grammar-table-body"></tbody>
+        </table>
+      </div>
+      <div class="lg-pager">
+        <button id="table-prev" class="tw-btn" type="button" style="min-height:28px;padding:3px 10px;font-size:12px">← Prev</button>
+        <span id="table-page-label">Page 1 / 10</span>
+        <button id="table-next" class="tw-btn" type="button" style="min-height:28px;padding:3px 10px;font-size:12px">Next →</button>
+      </div>
+    </div>
+
+    <div class="tw-stage-card">
+      <div class="tw-plot-head" style="flex-wrap:wrap">
+        <h2 style="margin:0;font:650 18px/1.2 Georgia,serif">Sequence Grammar Checkpoints &amp; Studio Bridges</h2>
+        <span id="grammar-score-pill" class="tr-score-pill">Score: 0 / 4</span>
+      </div>
+      <div id="grammar-challenge" class="tr-challenge-grid"></div>
+      <div id="grammar-feedback" class="tw-explain" style="margin-top:8px"></div>
+      <div class="tw-actions-footer">
+        <a id="link-llps-3d" class="tw-btn primary" href="llps.html?construct=FUS_G156E">Open in 3D/FRAP LLPS Lab →</a>
+        <a id="link-structure" class="tw-btn" href="structure.html?protein=8AW3">3D Structure Studio →</a>
+        <a class="tw-btn" href="condensates.html">Multiscale Condensates →</a>
+        <a class="tw-btn" href="cellgemma.html">CellGemma Perturbations →</a>
+        <a class="tw-btn" href="simulation.html">MD Force Fields →</a>
+        <a class="tw-btn" href="atomistic.html">Atomistic ML →</a>
+        <a class="tw-btn" href="training.html?train=ml5-llps-grammar-gbdt">Training Foundry →</a>
+        <a class="tw-btn" href="methods.html#llps-grammar">Methods &amp; Provenance →</a>
+        <a class="tw-btn" href="workspace.html">Evidence Workspace →</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="grammar-tooltip" class="kw-tooltip" hidden></div>
+
+<script src="studio-prefs.js"></script>
+<script src="studio-config.js"></script>
+<script src="evidence-records.js"></script>
+<script src="studio-ui.js"></script>
+<script src="llps-grammar-data.js"></script>
+<script src="llps-grammar-engine.js"></script>
+<script src="llps-grammar-workbench.js"></script>
+<script src="studio-nav.js"></script>
+</body>
+</html>

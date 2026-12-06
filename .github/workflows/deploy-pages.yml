@@ -39,6 +39,7 @@ jobs:
           node studio/test-simulation.cjs
           node studio/test-tomography.cjs
           node studio/test-llps.cjs
+          node studio/test-llps-grammar.cjs
           node studio/test-transport.cjs
           node studio/test-audit.cjs
           node studio/test-expression.cjs
@@ -71,6 +72,9 @@ jobs:
             CHROME_PATH="$CHROME_BIN" python evidence/verify_1ubq_biopython.py
           fi
           python scripts/build_llps_catalog.py --check
+          python scripts/build_llps_grammar_dataset.py --check
+          python evidence/check_llps_grammar.py
+          python evidence/audit_llps_corpus_10x.py
           python evidence/verify_kanaan_frap.py
           python evidence/verify_8awt_mmcif.py
           python evidence/compute_pyscf_water_dft.py

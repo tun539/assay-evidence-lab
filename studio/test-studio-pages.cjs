@@ -7,7 +7,18 @@ const vm = require('node:vm');
 
 const studioDir = __dirname;
 const htmlFiles = fs.readdirSync(studioDir).filter(f => f.endsWith('.html')).sort();
-assert.equal(htmlFiles.length, 23, `Expected 23 Studio HTML pages, found ${htmlFiles.length}`);
+assert.equal(htmlFiles.length, 24, `Expected 24 Studio HTML pages, found ${htmlFiles.length}`);
+const BASELINE_23_PAGES = [
+  'atlas.html', 'atomistic.html', 'audit.html', 'cellgemma.html', 'condensates.html',
+  'customize.html', 'dna.html', 'expression.html', 'index.html', 'kinetics.html',
+  'language.html', 'linked.html', 'llps.html', 'methods.html', 'molecular.html',
+  'practical.html', 'research.html', 'simulation.html', 'structure.html',
+  'tomography.html', 'training.html', 'transport.html', 'workspace.html',
+];
+for (const basePage of BASELINE_23_PAGES) {
+  assert.ok(htmlFiles.includes(basePage), `Missing baseline Studio HTML page: ${basePage}`);
+}
+assert.ok(htmlFiles.includes('llps-grammar.html'), 'Missing new Sequence-Level LLPS page: llps-grammar.html');
 
 for (const file of htmlFiles) {
   const html = fs.readFileSync(path.join(studioDir, file), 'utf8');
@@ -137,7 +148,7 @@ assert.ok(ctx.ExpressionEngine && typeof ctx.ExpressionEngine.computeCohortSumma
 }
 
 // Verify StudioPrefs global accessibility, EN/VI i18n, and glossary contracts
-assert.ok(ctx.StudioPrefs && Array.isArray(ctx.StudioPrefs.GLOSSARY) && ctx.StudioPrefs.GLOSSARY.length >= 7, 'StudioPrefs.GLOSSARY must include >= 7 terms');
+assert.ok(ctx.StudioPrefs && Array.isArray(ctx.StudioPrefs.GLOSSARY) && ctx.StudioPrefs.GLOSSARY.length === 14, `StudioPrefs.GLOSSARY must include 14 terms, found ${ctx.StudioPrefs?.GLOSSARY?.length}`);
 assert.equal(ctx.StudioPrefs.get().lang, 'en', 'StudioPrefs default language must be English');
 ctx.StudioPrefs.save({ lang: 'vi' });
 assert.ok(typeof ctx.StudioPrefs.t().glossaryTitle === 'string' && ctx.StudioPrefs.t().glossaryTitle.includes('Từ điển'), 'StudioPrefs Vietnamese dictionary missing');

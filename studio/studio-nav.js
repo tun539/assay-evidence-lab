@@ -162,6 +162,7 @@
       ['simulation.html', 'Simulation & ML force-field lab'],
       ['tomography.html', 'Inside the specimen · Cryo-ET (6 solvers)'],
       ['llps.html', 'Inside the condensate · LLPS & FRAP'],
+      ['llps-grammar.html', 'Sequence LLPS grammar & phase layering'],
       ['transport.html', '3D molecular transport & SPT lab'],
       ['audit.html', 'Cellpose & AlphaFold audit lab'],
       ['expression.html', 'Gene expression atlas (7,129 probes)'],

@@ -1,0 +1,38 @@
+{
+  "schema": "llps-corpus-10x-audit/1",
+  "verdict": "PASS",
+  "on_disk_uploaded_corpus_check": "verified_34_of_34_files_in_.user_uploaded",
+  "corpus_coverage": {
+    "documents_indexed": 18,
+    "uploaded_images_indexed": 16,
+    "xue_figure_audits_indexed": 7,
+    "total_figures": 23,
+    "evidence_claims": 140,
+    "provenance_verified": true
+  },
+  "counts": {
+    "corpusDocuments": 18,
+    "corpusFigures": 23,
+    "corpusEvidenceClaims": 140,
+    "aminoAcidGrammar": 20,
+    "aminoAcidParameters": 320,
+    "pairInteractionMatrix": 441,
+    "constructs": 150,
+    "structuralMotifs": 93,
+    "phaseLayeringSystems": 45,
+    "experimentalMeasurements": 782,
+    "proteostasisAndModulators": 132,
+    "totalCuratedRecords": 1844,
+    "totalParameterizedEntries": 4394
+  },
+  "baseline_6a7d563": {
+    "constructs": 15,
+    "active_engine_records": 103,
+    "broadest_domain_records": 312
+  },
+  "expansion_factors": {
+    "constructs_vs_15": 10.0,
+    "curated_records_vs_103_active_engine": 17.9,
+    "parameterized_entries_vs_312_broadest": 14.08
+  }
+}

@@ -5,7 +5,7 @@
   "resolution_angstrom": 3.0,
   "title": "IAPP S20G lag-phase fibril polymorph 2PF-P (3w lag snapshot)",
   "citation": "Wilkinson et al., Cell 186 (2023) doi:10.1016/j.cell.2023.11.025",
-  "cif_sha256": "6bfb0932f699d1763c6f8aaa22a83504ea4789a21c319e09a3830132afff3c39",
+  "cif_sha256": "3dcdfd898fe686e072d28c95c34f21ca6adee659a3c52a0807fb418235301b22",
   "sequence_full": "KCNTATCATQRLANFLVHSGNNFGAILSSTNVGSNTYX",
   "resolved_residues": "12-37 (LEU12..TYR37, 26 CA/chain)",
   "unresolved_residues": "1-11 (KCNTATCATQR N-terminal disordered region excluded from atomic coordinates)",

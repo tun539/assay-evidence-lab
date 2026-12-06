@@ -1,0 +1,38 @@
+{
+  "schema": "llps-grammar-benchmark/1",
+  "verdict": "PASS",
+  "construct_count": 150,
+  "das_pappu_sv1_kappa": 0.000871,
+  "das_pappu_sv15_kappa": 0.008455,
+  "das_pappu_sv30_kappa": 1.0,
+  "wang_2018_benchmarks": {
+    "fus_lcd_wt_csat_uM": 3.4006,
+    "fus_lcd_y2s_phase_separated": true,
+    "ddx4_wt_catpi": 1.9566,
+    "ddx4_rk_catpi": 0.8583,
+    "fus_patch_omega_arom": 0.9187,
+    "fus_perfect_omega_arom": 0.0706
+  },
+  "ribeiro_2019_hydration_and_rna": {
+    "ddx4_thermo_mode": "UCST",
+    "ddx4_dG_demix_kJ": -4.2466,
+    "elastin_thermo_mode": "LCST",
+    "rna_peak_dchi": 0.03532,
+    "rna_excess_dchi": -0.0507
+  },
+  "feric_2016_nucleolus_layering": {
+    "topology": "Concentric Core-Shell (A core inside B shell)",
+    "gamma_AC_uN_m": 1.5583,
+    "gamma_BC_uN_m": 0.8634,
+    "gamma_AB_uN_m": 0.3573,
+    "S_B": 0.3375
+  },
+  "mogk_reichmann_48h_ode": {
+    "fus_g156e_none_F48": 0.9971,
+    "fus_g156e_hsp70_110_F48": 0.5156,
+    "fus_g156e_hsp104_F48": 0.2523,
+    "fus_g156e_kapbeta2_F48": 0.432,
+    "ros_none_F48": 0.9292,
+    "ros_polyp_F48": 0.4155
+  }
+}
