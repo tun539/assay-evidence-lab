@@ -281,6 +281,27 @@
     const r = state.run;
     if (!r) return;
     const cvs = get('volume');
+    if (cvs) {
+      cvs.dataset.yaw = String(state.yaw);
+      cvs.dataset.pitch = String(state.pitch);
+      cvs.dataset.cbMode = state.cbMode ? '1' : '0';
+      cvs.dataset.showHighlight = get('show-corona').checked ? '1' : '0';
+      cvs.dataset.cmap = state.colormap || 'viridis';
+    }
+    if (typeof window !== 'undefined' && window.LlpsSliceRenderer && typeof window.LlpsSliceRenderer.render3DStage === 'function') {
+      const activeP4 = document.querySelector('[data-pane4-mode][aria-pressed="true"]');
+      window.LlpsSliceRenderer.render3DStage(cvs, r, {
+        yaw: state.yaw,
+        pitch: state.pitch,
+        cbMode: state.cbMode,
+        showHighlight: get('show-corona').checked,
+        cmap: state.colormap || 'viridis',
+        layerMode: document.getElementById('slice-visual-mode')?.value || 'confocal',
+        pane4Mode: activeP4 ? activeP4.dataset.pane4Mode : 'aged',
+        scanRatio: (Number(get('scanline').value) + 0.5) / (r.cfg.gridSize || 64),
+      });
+      return;
+    }
     const ctx = cvs.getContext('2d');
     const W = cvs.width, H = cvs.height;
     const cx = W * 0.5, cy = H * 0.52;
