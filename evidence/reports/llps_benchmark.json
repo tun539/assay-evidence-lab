@@ -1,7 +1,7 @@
 {
   "schema": "assay-llps-benchmark/1",
-  "scipy_version": "1.18.1",
-  "numpy_version": "2.5.5",
+  "scipy_version": "1.16.3",
+  "numpy_version": "2.3.5",
   "construct_count": 15,
   "constructs_1h": [
     {

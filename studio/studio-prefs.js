@@ -186,6 +186,19 @@ const StudioPrefs = (() => {
         tech: 'Cân bằng Flory–Huggins xác định ngưỡng c_sat và mật độ giọt; quá trình già hóa làm sụt giảm hồi phục FRAP đồng thời tăng phương sai N&B tại ranh giới pha.',
       },
     },
+    {
+      id: 'llps_grammar',
+      term: 'Stickers & Spacers (κ, SCD, Ω_arom)',
+      tag: 'Sequence LLPS',
+      en: {
+        plain: 'Stickers (Arg, Tyr, Phe, Gln/Asn) form weak transient crosslinks that drive droplet assembly, while flexible spacers (Gly, Ser, Pro) keep condensates fluid; κ and Ω_arom score how tightly charges or aromatics cluster along the sequence.',
+        tech: 'Multivalent sticker–spacer lattice grammar: Arg–Tyr cation–π & π–π aromatic stickers set c_sat, Das–Pappu κ & Sawle–Ghosh SCD quantify charge patterning, Martin Ω_arom scores aromatic clustering, and Feric spreading S_B governs core–shell phase layering.',
+      },
+      vi: {
+        plain: 'Các điểm dính (Arg, Tyr, Phe, Gln/Asn) tạo liên kết yếu thuận nghịch giúp hình thành giọt, còn vùng đệm (Gly, Ser, Pro) giữ tính lỏng; κ và Ω_arom đo mức độ gom cụm điện tích hoặc vòng thơm trên chuỗi.',
+        tech: 'Ngữ pháp mạng đa hóa trị sticker–spacer: tương tác cation–π Arg–Tyr và π–π quyết định ngưỡng c_sat, κ (Das–Pappu) và SCD đo phân bố điện tích, Ω_arom đo cụm vòng thơm và hệ số lan truyền S_B quyết định phân tầng lõi–vỏ.',
+      },
+    },
   ];
 
   const UI_I18N = {
@@ -500,6 +513,7 @@ const StudioPrefs = (() => {
     ['Simulation & ML Force-Field Workbench', 'Physics', 'simulation.html', 'MACE Verlet BAOAB BioEmu Ramachandran Muller-Brown'],
     ['Inside the Specimen · Cryo-ET Tomography', 'Imaging', 'tomography.html', 'SIRT SART FBP WBP MLEM CS-TV FRC 0.143 CTF'],
     ['Inside the Condensate · LLPS & Maturation', 'Biophysics', 'llps.html', 'Flory-Huggins Tau HP1a FUS CBX5 SNCA FRAP N&B RICS Ostwald'],
+    ['Sequence-Level LLPS & Phase Layering (150 seqs)', 'Biophysics', 'llps-grammar.html', 'stickers spacers Arg Tyr kappa SCD Omega_arom RNA core shell disaggregase Hsp70 Hsp104 LARKS'],
     ['3D Molecular Transport & SPT Workbench', 'Physics', 'transport.html', 'AnDi fBm CTRW Spot-On CVE CRLB FRAP Stokes-Einstein'],
     ['Cellpose & AlphaFold Audit Workbench', 'Audit', 'audit.html', 'Hungarian IoU Panoptic PQ pLDDT pTM ECE'],
     ['Gene Expression Atlas (7,129 Golub Probes)', 'Genomics', 'expression.html', 'ALL AML ROC PR waterfall cohort replication'],
@@ -1180,6 +1194,45 @@ const StudioPrefs = (() => {
           titleVi: '3. Đặc tả Thuật toán Gốc Tham chiếu',
           bodyEn: 'Review pinned Cellpose, AlphaFold, MACE, BioEmu, TomoPy, and AnDi equations and offline verification scripts.',
           bodyVi: 'Xem các phương trình chuẩn từ Cellpose, AlphaFold, MACE, BioEmu, TomoPy, AnDi cùng bộ kiểm thử ngoại tuyến.',
+        },
+      ],
+    },
+    'llps-grammar.html': {
+      h1Vi: 'Ngữ pháp Trình tự Amino Acid, Tách pha LLPS & Phân tầng Lõi–Vỏ',
+      leadVi: 'Mô phỏng tách pha từ trình tự amino acid theo cơ chế stickers–spacers (cation–π Arg–Tyr, π–π, mạng H-bond Q/N/S), tham số κ/SCD/Ω_arom, entropy thủy hóa, đồng ngưng tụ RNA tái nhập và giải cứu sợi cross-β bởi Hsp70/Hsp104 trên 150 cấu trúc.',
+      colab: false,
+      audienceNotes: {
+        explorer: {
+          en: 'See how swapping just a few amino acids turns a soluble protein into a liquid droplet, a layered core–shell organelle, or an irreversible fibril.',
+          vi: 'Khám phá cách thay đổi vài amino acid biến protein tan thành giọt lỏng, bào quan lõi–vỏ phân tầng hoặc sợi kết tụ.',
+        },
+        student: {
+          en: 'Mutate stickers (Y→S, R→K) or scramble charge blocks (κ) to watch c_sat, Das–Pappu R1–R5 phase state, and RNA reentrant condensation respond live.',
+          vi: 'Thử đột biến điểm dính (Y→S, R→K) hoặc xáo trộn khối điện tích (κ) để quan sát c_sat, vùng R1–R5 và hiện tượng tái hòa tan theo RNA.',
+        },
+        biologist: {
+          en: 'Inspect LARKS/steric-zipper motifs, hydration ΔH vs −TΔS_H2O, two-component core–shell spreading S_B, and Hsp70+Hsp110/Hsp104 rescue kinetics across 150 constructs.',
+          vi: 'Phân tích motif LARKS/zipper, entropy thủy hóa ΔH và −TΔS_H2O, hệ số lan truyền lõi–vỏ S_B và động học giải cứu Hsp70+Hsp110/Hsp104.',
+        },
+        researcher: {
+          en: 'Audit exact Das–Pappu κ, Sawle–Ghosh SCD, Martin Ω_arom, Wang c_sat scaling, Feric γ_AB wetting, and 18-paper / 16-figure corpus provenance with optional live RCSB/UniProt/ChEMBL checks.',
+          vi: 'Kiểm định chuẩn κ (Das–Pappu), SCD, Ω_arom, hàm mũ c_sat, sức căng bề mặt γ_AB và nguồn trích dẫn từ 18 tài liệu / 16 hình chuẩn.',
+        },
+      },
+      tour: [
+        {
+          selector: '.lg-lab-grid',
+          titleEn: '1. 150-Construct Library & Mutation Lab',
+          titleVi: '1. Thư viện 150 Trình tự & Công cụ Đột biến',
+          bodyEn: 'Select any curated sequence from the 18-paper corpus or edit the amino-acid sequence and trigger Y→S, R→K, or κ-scramble mutations.',
+          bodyVi: 'Chọn trình tự từ kho 18 bài báo hoặc sửa trực tiếp chuỗi amino acid và kích hoạt đột biến Y→S, R→K hay đảo κ.',
+        },
+        {
+          selector: '.tw-dual-grid',
+          titleEn: '2. Sequence Grammar, Core–Shell Layering & Disaggregase ODE',
+          titleVi: '2. Ngữ pháp Chuỗi, Phân tầng Lõi–Vỏ & Giải cứu Chaperone',
+          bodyEn: 'Compare Das–Pappu R1–R5, interaction force decomposition, RNA reentrant curves, Feric core–shell wetting, and 48 h cross-β aging rescue.',
+          bodyVi: 'Đối chiếu biểu đồ R1–R5, phân rã lực tương tác, đường cong RNA, phân tầng lõi–vỏ Feric và quỹ đạo giải cứu sợi cross-β 48 giờ.',
         },
       ],
     },

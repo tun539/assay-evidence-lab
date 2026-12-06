@@ -19,11 +19,11 @@
 
 Modern computational biology and scientific ML break in repeatable ways: **same-concentration data leakage**, **overconfident poorly calibrated probabilities**, **out-of-distribution (OOD) force-field blowups**, **missing-wedge tomography artifacts**, and **unconstrained model outputs** when inputs leave training support.
 
-**Assay Evidence Studio** turns those failure modes into **16 interactive workbenches (22 Studio pages)** running 100% locally in your browser via **WebGL2**, **HTML5 Canvas**, and **SVG**, paired with verifiable **Python 3.12 / SciPy / PySCF / Biopython / ASE / scikit-learn / PyTorch** scripts across **16 executed Jupyter notebooks** (`>63%` raw / `>72%` Linguist Python + Notebook share) and **SHA-256 signed evidence packets**. Every prediction traces directly back to coordinates, concentration splits, Source Data workbooks, residuals, or primary citations.
+**Assay Evidence Studio** turns those failure modes into **17 interactive workbenches (24 Studio pages)** running 100% locally in your browser via **WebGL2**, **HTML5 Canvas**, and **SVG**, paired with verifiable **Python 3.12 / SciPy / PySCF / Biopython / ASE / scikit-learn / PyTorch** scripts across **17+ executed Jupyter notebooks** (`>63%` raw / `>72%` Linguist Python + Notebook share) and **SHA-256 signed evidence packets**. Every prediction traces directly back to coordinates, concentration splits, Source Data workbooks, residuals, or primary citations.
 
 ```mermaid
 flowchart LR
-  A["Primary Data & 16 Notebooks<br/>(Xue 2025 155+28 Refs · Kanaan 2020 · Strom 2017 · Babinchak 2020 · UniProt · OpenTargets · AFDB v6 · PDB)"] --> B["16 Interactive Studio Workbenches (22 Pages)<br/>(Inside Condensate LLPS · Condensates & DFT · Atomistic ML · WebGL2 3D · Cryo-ET · SPT · Kinetics)"]
+  A["Primary Data & Notebooks<br/>(18-Doc LLPS Corpus · 150 Sequences · Xue 2025 155+28 Refs · Kanaan 2020 · UniProt · OpenTargets · AFDB v6 · PDB)"] --> B["17 Interactive Studio Workbenches (24 Pages)<br/>(Sequence LLPS Grammar · Inside Condensate · CellGemma E4B · Condensates & DFT · Atomistic ML · WebGL2 3D · Cryo-ET)"]
   B <-->|"JSON Weights / Fits / Audits<br/>(Colab-to-Studio Bridge)"| A
   B -->|"Stateful Share Links<br/>(?mode= · ?preset= · ?t= · ?cmd=)"| B
   B -->|"Capture Runs + Self-Check Scores"| C["Evidence Workspace<br/>(Side-by-Side SVG Diffs · Rubric Grading)"]
@@ -32,7 +32,7 @@ flowchart LR
 
 ---
 
-## Complete Lab Directory (16 Scientific Workbenches · 22 Pages)
+## Complete Lab Directory (17 Scientific Workbenches · 24 Pages)
 
 | Domain | Lab & Live Link | Core Capabilities & Quantitative Audits | Saved to Workspace & Tests |
 | :--- | :--- | :--- | :--- |
@@ -48,7 +48,8 @@ flowchart LR
 | **Kinetics & Molecular AI** | [Molecular Learning Lab](https://tun539.github.io/assay-evidence-lab/molecular.html) (`studio/molecular.html`) | Active-learning tabular **Q-policy**, PyTorch/RF enzyme classification, SMILES/`molforge` & `STRIPES` descriptors, `ChemLint` leakage audits & dual WebGL2 3D GAPDH (`P00359`) catalysis docking | ✅ `Yes` · `ml/molecular.py`, `ml/verify_notebooks.py` |
 | **Physics & Bio-Imaging** | [Simulation & BioEmu Workbench](https://tun539.github.io/assay-evidence-lab/simulation.html) (`studio/simulation.html`) | **Track A**: 5 potentials × 5 conservative MLIPs (`Harmonic`, `Taylor`, `RBF-GP`, `MACE-style Radial–Bessel`, `Neural Committee` + active DFT queries), `Velocity Verlet` vs. `Euler`/`RK4`/`BAOAB`, $\Delta H(t)$ drift & $S(\omega)$ spectra. **Track B**: `Langevin MD`, `MCMC`, `Metadynamics`, `BioEmu` across 2D Müller–Brown / Ramachandran $(\phi,\psi)$ + 3D breathing (`1MBO`, `1UBQ`, `TP53`) | ✅ `Yes` · `test-simulation.cjs`, `evidence/check_simulation.py` |
 | **Physics & Bio-Imaging** | [Inside the Specimen · Cryo-ET](https://tun539.github.io/assay-evidence-lab/tomography.html) (`studio/tomography.html`) | **16 specimens** × **6 tomographic solvers** (`SIRT`, `SART`, `FBP Ram-Lak`, `WBP Hann`, `Poisson MLEM`, `CS-TV FISTA`), $\text{FRC}_{0.143}$, 2D Central-Slice **Missing Wedge**, 300 kV CTF phase-flipping, Hansen L-curve, Leave-One-Tilt-Out CV & Kaipio–Somersalo Inverse-Crime audit | ✅ `Yes` · `test-tomography.cjs` |
-| **Physics & Bio-Imaging** | [Inside the Condensate · LLPS Slices](https://tun539.github.io/assay-evidence-lab/llps.html) (`studio/llps.html`) | **12 IDR/condensate constructs** (`Tau 2N4R/P301L/AT8/NTMT/MTBR`, `HP1a/CBX5`, `FUS G156E`, `TDP-43`, `hnRNPA1`, `α-Synuclein`, `MED1/BRD4`) solving exact common-tangent **Flory–Huggins coexistence**, synchronized **4-pane 3D/slice/FRAP kymograph/aged stage**, **N&B variance (2.06) & RICS barrier (0.10 μm²/s)**, Ostwald $\tau = -1.51$, plus CSV & Databricks MLflow/Unity Catalog schema exports | ✅ `Yes` · `test-llps.cjs`, `evidence/check_llps.py` |
+| **Physics & Bio-Imaging** | [Sequence-Level LLPS & Phase Layering](https://tun539.github.io/assay-evidence-lab/llps-grammar.html) (`studio/llps-grammar.html`) | **10×+ corpus synthesis** across **18 primary papers & 16 figure plates** (**150 curated sequences**, 20-AA grammar, 21×21 residue/RNA matrix, 90 LARKS/zipper/NLS motifs, 45 core–shell systems, 750 measurements, 130 modulators): stickers-and-spacers (`Arg–Tyr` cation–π, π–π, `Q/N/S`), `κ` / `SCD` / `Ω_arom`, Ribeiro hydration `ΔH/−TΔS`, reentrant RNA, Feric core–shell wetting, Hsp70/Hsp104 disaggregase ODE & optional live RCSB/UniProt/ChEMBL checks | ✅ `Yes` · `test-llps-grammar.cjs`, `check_llps_grammar.py`, `audit_llps_corpus_10x.py` |
+| **Physics & Bio-Imaging** | [Inside the Condensate · LLPS Slices](https://tun539.github.io/assay-evidence-lab/llps.html) (`studio/llps.html`) | **15 IDR/condensate constructs** (`Tau 2N4R/P301L/AT8/NTMT/MTBR`, `HP1a/CBX5`, `FUS G156E`, `TDP-43`, `hnRNPA1`, `α-Synuclein`, `MED1/BRD4`, `DDX4`, `SPARK`, `FRQ/CRY1`) solving exact common-tangent **Flory–Huggins coexistence**, synchronized **4-pane 3D/slice/FRAP kymograph/aged stage**, **N&B variance (2.06) & RICS barrier (0.10 μm²/s)**, Ostwald $\tau = -1.51$, plus `SwitchesDeck`, CSV & Databricks MLflow/Unity Catalog schema exports | ✅ `Yes` · `test-llps.cjs`, `evidence/check_llps.py` |
 | **Physics & Bio-Imaging** | [3D Molecular Transport & SPT](https://tun539.github.io/assay-evidence-lab/transport.html) (`studio/transport.html`) | **8 stochastic diffusion regimes** (Brownian, Directed Drift, Harmonic Trap, Anisotropic, Flow, `AnDi` viscoelastic **fBm**, Pareto **CTRW** ergodicity breaking, `Spot-On` 2-state Markov) + Stokes–Einstein hydrodynamics on 14 AFDB/PDB tracers, Michalet–Berglund **CVE & CRLB**, Virtual 3D FRAP & 7-model NLL ranking | ✅ `Yes` · `test-transport.cjs` |
 | **Calibration & Safety** | [Prediction Audit Workbench](https://tun539.github.io/assay-evidence-lab/audit.html) (`studio/audit.html`) | **5 Cellpose/microscopy pipelines** (`Hungarian IoU` matching, `COCO mAP@[0.50:0.95]`, `Panoptic Quality PQ = SQ × RQ`, Boundary F1, Merge/Split taxonomy) + **AlphaFold `PredictedLDDTHead` softmax** logits, post-hoc temperature **ECE**, Jumper Eq. 38 **PAE pTM**, and `evidence/audit.py` JSON import | ✅ `Yes` · `test-audit.cjs`, `evidence/test_audit.py` |
 | **Calibration & Safety** | [Gene Expression Atlas](https://tun539.github.io/assay-evidence-lab/expression.html) (`studio/expression.html`) | **7,129 Golub AML/ALL microarray probes**, MA/scatter cohort replication, 3-classifier ROC/PR curves, 34-patient waterfall plots, clean-vs-leaky split audit & 3D AlphaFold probe bridges (`TP53`, `SOD1`, `GAPDH`) | ✅ `Yes` · `test-expression.cjs`, `research/expression.py` |
@@ -79,7 +80,7 @@ Every benchmark & lab state can be shared verbatim via query string using `Studi
 - Audience & localization preferences append automatically (`&audience=researcher&lang=vi`).
 
 ### 3. Tamper-Evident Evidence Workspace & Self-Check Grading (`workspace.html`)
-- **15 quantitative labs** push structured records into browser storage (`assay-evidence-records-v1`) carrying `kind` (`measured` vs. `simulated`), `comparisonKey` compatibility guards, and optional **`details.selfCheckScore` / `details.selfCheckTotal` / `details.selfCheck`**.
+- **16 quantitative labs** push structured records into browser storage (`assay-evidence-records-v1`) carrying `kind` (`measured` vs. `simulated`), `comparisonKey` compatibility guards, and optional **`details.selfCheckScore` / `details.selfCheckTotal` / `details.selfCheck`**.
 - **Rubric aggregation (`summarizeCheckpoints`)**: `workspace.html` aggregates `#stat-rubric` (`earned / possible` across verified runs), surfaces self-check status on each card, renders side-by-side SVG comparisons with **Swap A ↔ B**, and embeds a **`## Self-check rubric summary`** section automatically in Markdown exports and **Print / Save PDF** reports.
 - **Canonical FIPS 180-4 SHA-256 signing**: `evidenceRecords.signPacket(...)` emits canonical sorted-key `assay-evidence/1` packets with `integrity.sha256`; re-importing into any copy of Studio verifies integrity and flags modified packets (`verified` vs. `tampered` vs. `unsigned`). See `node studio/test-evidence-records.cjs`.
 
@@ -87,10 +88,10 @@ Every benchmark & lab state can be shared verbatim via query string using `Studi
 
 ## Multi-Audience Accessibility & Bilingual Studio (`EN / VI`)
 
-Accessible from the persistent header bar across all **22 Studio pages** ([`studio/studio-prefs.js`](studio/studio-prefs.js)):
+Accessible from the persistent header bar across all **24 Studio pages** ([`studio/studio-prefs.js`](studio/studio-prefs.js)):
 - **4 Audience Depth Tiers**: **Explorer** (everyday intuition), **Student** (guided hypotheses & interactive challenges), **Biologist** (catalytic sites, PAE/pLDDT & units), and **Researcher** (nested CV diagnostics, `.cif` fetching & raw CSV/JSON provenance).
-- **Global Quick-Jump Palette (`Ctrl+K` / `/`)**: Search and jump immediately across all **16 labs**, **24 ML/DL/RL trainings**, and flagship **PDB/AlphaFold models** from any header bar.
-- **Bilingual EN / VI Toggle & 13-Term Glossary (`?`)**: Translates navigation, lab banners, guided tours, glossary terms (`pLDDT`, `PAE`, `pTM & ipTM`, `Calibration AUROC vs Brier/ECE`, `Hamiltonian F = −∇U`, `Deep RL PER/Dyna/SAC`, `Stability Selection`, `Missing-Wedge Cryo-ET`, `LLPS Binodal & FRAP`, `OOD Extrapolation`, `SMILES/STRIPES`), and station explanations live.
+- **Global Quick-Jump Palette (`Ctrl+K` / `/`)**: Search and jump immediately across all **17 labs**, **24 ML/DL/RL trainings**, and flagship **PDB/AlphaFold models** from any header bar.
+- **Bilingual EN / VI Toggle & 14-Term Glossary (`?`)**: Translates navigation, lab banners, guided tours, glossary terms (`pLDDT`, `PAE`, `pTM & ipTM`, `Calibration AUROC vs Brier/ECE`, `Hamiltonian F = −∇U`, `Deep RL PER/Dyna/SAC`, `Stability Selection`, `Missing-Wedge Cryo-ET`, `LLPS Binodal & FRAP`, `OOD Extrapolation`, `SMILES/STRIPES`), and station explanations live.
 - **Accessibility Modes**: **Okabe–Ito colorblind-safe palettes** synced across WebGL2 ribbons & 2D charts, **High Contrast**, **Reduced Motion**, large-text toggle, and keyboard 3D viewport controls (`←`/`→`).
 
 ---
@@ -212,7 +213,7 @@ Data attributions: AlphaFold coordinates & PAE matrices derive from [AlphaFold P
 
 ## Reproduce & Verify Everything Locally
 
-Every push and pull request runs the full verification pipeline in [`.github/workflows/`](.github/workflows): **13 Node.js unit/DOM suites**, **JS syntax validation**, **Python/PySCF/Biopython/ASE/SciPy/scikit-learn/notebook suites across all 17 notebooks**, **additive zero-deletion & >60% Python/Notebook ratio guard**, **offline ZIP build**, and a **22-page headless Chrome WebGL2/pixel layout audit**.
+Every push and pull request runs the full verification pipeline in [`.github/workflows/`](.github/workflows): **15+ Node.js unit/DOM suites**, **JS syntax validation**, **Python/PySCF/Biopython/ASE/SciPy/scikit-learn/notebook suites**, **10×+ LLPS corpus & sequence-grammar parity audits**, **additive zero-deletion & >60% Python/Notebook ratio guard**, **offline ZIP build**, and a **24-page headless Chrome WebGL2/pixel layout audit**.
 
 ```sh
 # 1. Install Python dependencies (tested on Python 3.12)
@@ -223,6 +224,7 @@ node studio/test-fit.cjs
 node studio/test-simulation.cjs
 node studio/test-tomography.cjs
 node studio/test-llps.cjs
+node studio/test-llps-grammar.cjs
 node studio/test-transport.cjs
 node studio/test-audit.cjs
 node studio/test-expression.cjs
@@ -243,6 +245,9 @@ python evidence/check_llps.py
 python evidence/check_cellular_switches.py
 python evidence/verify_1ubq_biopython.py
 python scripts/build_llps_catalog.py --check
+python scripts/build_llps_grammar_dataset.py --check
+python evidence/check_llps_grammar.py
+python evidence/audit_llps_corpus_10x.py
 python evidence/verify_kanaan_frap.py
 python evidence/verify_8awt_mmcif.py
 python evidence/compute_pyscf_water_dft.py
@@ -255,7 +260,7 @@ python research/verify.py
 python ml/verify_notebooks.py
 python scripts/verify_repo_metrics.py
 
-# 4. Build static bundle + offline ZIP and audit all 22 pages in headless Chrome
+# 4. Build static bundle + offline ZIP and audit all 24 pages in headless Chrome
 python scripts/build_site.py --out /tmp/verify-site
 node scripts/verify_live_chrome.cjs --studio-dir /tmp/verify-site
 

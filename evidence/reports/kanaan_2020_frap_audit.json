@@ -50,8 +50,8 @@
         "params": {
           "M": 0.942941,
           "frac_fast": 0.052742,
-          "tau_fast_s": 4.975725,
-          "tau_slow_s": 78.38826
+          "tau_fast_s": 4.975723,
+          "tau_slow_s": 78.388259
         },
         "predicted": [
           0.0,
@@ -107,7 +107,7 @@
         "params": {
           "M": 0.943514,
           "frac_internal_diff": 0.060934,
-          "tau_D_in_s": 14.577772,
+          "tau_D_in_s": 14.577874,
           "k_interface_per_s": 0.012745
         },
         "predicted": [
@@ -275,7 +275,7 @@
         "bic": -122.427,
         "params": {
           "M": 1.253136,
-          "tau_D_s": 379.764978,
+          "tau_D_s": 379.764992,
           "D_um2_s_at_w1.5um": 0.001481
         },
         "predicted": [

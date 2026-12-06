@@ -38,7 +38,7 @@ function parseAttrs(raw) {
   return attrs;
 }
 
-function createDomEnvironment(pageFile) {
+function createDomEnvironment(pageFile, search = '') {
   let rootDoc = null;
 
   class MockClassList {
@@ -641,11 +641,12 @@ function createDomEnvironment(pageFile) {
   const winListeners = {};
   let rafSeq = 0;
 
+  const normSearch = search ? (search.startsWith('?') ? search : '?' + search) : '';
   const win = {
     location: {
-      href: `https://assay-evidence-studio.local/${pageFile}`,
+      href: `https://assay-evidence-studio.local/${pageFile}${normSearch}`,
       pathname: `/studio/${pageFile}`,
-      search: '',
+      search: normSearch,
       hash: '',
       origin: 'https://assay-evidence-studio.local',
       toString() { return this.href; },
@@ -742,8 +743,8 @@ function createDomEnvironment(pageFile) {
   return { ctx, doc, win, studioDir };
 }
 
-function bootPage(pageFile) {
-  const env = createDomEnvironment(pageFile);
+function bootPage(pageFile, search = '') {
+  const env = createDomEnvironment(pageFile, search);
   const html = fs.readFileSync(path.join(studioDir, pageFile), 'utf8');
   const scriptSrcs = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(m => m[1]);
   for (const rel of scriptSrcs) {
@@ -756,7 +757,18 @@ function bootPage(pageFile) {
 }
 
 const htmlFiles = fs.readdirSync(studioDir).filter(f => f.endsWith('.html')).sort();
-assert.equal(htmlFiles.length, 23, `Expected 23 Studio HTML files, found ${htmlFiles.length}`);
+assert.equal(htmlFiles.length, 24, `Expected 24 Studio HTML files, found ${htmlFiles.length}`);
+const BASELINE_23_DOM_PAGES = [
+  'atlas.html', 'atomistic.html', 'audit.html', 'cellgemma.html', 'condensates.html',
+  'customize.html', 'dna.html', 'expression.html', 'index.html', 'kinetics.html',
+  'language.html', 'linked.html', 'llps.html', 'methods.html', 'molecular.html',
+  'practical.html', 'research.html', 'simulation.html', 'structure.html',
+  'tomography.html', 'training.html', 'transport.html', 'workspace.html',
+];
+for (const bp of BASELINE_23_DOM_PAGES) {
+  assert.ok(htmlFiles.includes(bp), `Missing baseline Studio HTML file: ${bp}`);
+}
+assert.ok(htmlFiles.includes('llps-grammar.html'), 'Missing llps-grammar.html');
 
 // 1. Boot every single HTML page in exact script order and assert 0 uncaught errors + nav mounted + no stale "—"
 for (const page of htmlFiles) {
@@ -893,6 +905,25 @@ for (const page of htmlFiles) {
   assert.ok(llps.doc.getElementById('switches-deck'), 'llps.html: expected mounted SwitchesDeck cellular switches module');
   llps.doc.getElementById('save-evidence').click();
   assert.ok(llps.doc.getElementById('save-status').textContent.includes('Evidence Workspace'), 'llps.html: save-evidence failed');
+
+  // Optional ?construct=<ID> query handoff must select matching construct and fall back safely on unknown IDs
+  const llpsFus = bootPage('llps.html', '?construct=FUS_G156E');
+  assert.equal(llpsFus.doc.getElementById('specimen').value, 'FUS_G156E', 'llps.html: ?construct=FUS_G156E did not select FUS_G156E');
+  const llpsFallback = bootPage('llps.html', '?construct=UNKNOWN_CONSTRUCT_ID');
+  assert.equal(llpsFallback.doc.getElementById('specimen').value, 'TAU_2N4R', 'llps.html: unknown ?construct must fall back to TAU_2N4R');
+}
+
+{
+  const lg = bootPage('llps-grammar.html');
+  assert.ok(lg.doc.querySelectorAll('canvas').some(c => !c.hidden && (c._draws || 0) > 0), 'llps-grammar.html: expected visible canvas to draw');
+  assert.ok(lg.doc.querySelectorAll('svg').some(s => /<(?:path|polyline|circle|rect|line)\b/.test(s.innerHTML)), 'llps-grammar.html: expected SVG plot rendered');
+  const kpis = lg.doc.querySelectorAll('.tw-kpi');
+  assert.ok(kpis.length >= 6, `llps-grammar.html: expected >= 6 KPI cards, found ${kpis.length}`);
+  for (const card of kpis) {
+    assert.ok(!card.textContent.includes('—') && !/Initializing/i.test(card.textContent), 'llps-grammar.html: unhydrated KPI card');
+  }
+  const lgHtml = fs.readFileSync(path.join(studioDir, 'llps-grammar.html'), 'utf8');
+  assert.ok(lgHtml.includes('llps.html') && lgHtml.includes('structure.html'), 'llps-grammar.html: missing cross-links to llps.html / structure.html');
 }
 
 {
@@ -918,7 +949,7 @@ for (const page of htmlFiles) {
   res.doc.getElementById('save-evidence').click();
   assert.ok(res.doc.getElementById('save-status').textContent.includes('self-check'), 'research.html: save status missing self-check summary');
   const resNavSrc = fs.readFileSync(path.join(studioDir, 'studio-nav.js'), 'utf8');
-  for (const href of ['research.html', 'practical.html', 'expression.html', 'language.html', 'training.html', 'condensates.html', 'atomistic.html']) {
+  for (const href of ['research.html', 'practical.html', 'expression.html', 'language.html', 'training.html', 'condensates.html', 'atomistic.html', 'llps-grammar.html']) {
     assert.ok(resNavSrc.includes(href), `studio-nav.js: Resources menu missing ${href}`);
   }
 }
@@ -956,7 +987,7 @@ for (const page of htmlFiles) {
   // Verify StudioPrefs Quick-Jump & expanded 12-term Glossary
   const prefsSrcTr = fs.readFileSync(path.join(studioDir, 'studio-prefs.js'), 'utf8');
   vm.runInContext(prefsSrcTr, tr.ctx, { filename: 'training.html:studio-prefs.js' });
-  assert.equal(vm.runInContext('StudioPrefs.GLOSSARY.length', tr.ctx), 13, 'StudioPrefs: expected 13 bilingual glossary entries');
+  assert.equal(vm.runInContext('StudioPrefs.GLOSSARY.length', tr.ctx), 14, 'StudioPrefs: expected 14 bilingual glossary entries');
   assert.doesNotThrow(() => vm.runInContext('StudioPrefs.openQuickJump()', tr.ctx), 'StudioPrefs.openQuickJump failed');
   assert.ok(tr.doc.getElementById('sp-jump-items').children.length >= 10, 'StudioPrefs.openQuickJump missing entries');
 }

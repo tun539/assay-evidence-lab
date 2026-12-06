@@ -1264,7 +1264,16 @@
 
   ensureExtendedControls();
   populateConstructMenu();
-  applySpecDefaults(E.getSpecById('TAU_2N4R'));
+  let initialSpec = E.getSpecById('TAU_2N4R');
+  try {
+    const searchStr = (typeof window !== 'undefined' && window.location && window.location.search) ? window.location.search : '';
+    const reqConstruct = searchStr ? new URLSearchParams(searchStr).get('construct') : null;
+    if (reqConstruct) {
+      initialSpec = E.getSpecById(reqConstruct);
+      get('specimen').value = initialSpec.id;
+    }
+  } catch {}
+  applySpecDefaults(initialSpec);
   setupInteractions();
   renderCheckpoints();
   run();
