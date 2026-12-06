@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="CellGemma (Gemma 4 E4B) single-cell perturbation studio: 19,881-gene HGNC discrete vocabulary, Stage 1 residual Cell2Sentence decomposition, Stage 2 assay-locked ExpressionDecoders across 10 datasets, and direct links to Proteostasis, LLPS, UPRosome & Ht-REC labs.">
+<title>CellGemma E4B Perturbation Studio · Assay Evidence Studio</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="studio-ui.css">
+<link rel="stylesheet" href="studio-nav.css">
+<link rel="stylesheet" href="tomography.css">
+<style>
+.cg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.cg-tok { display: inline-block; padding: 2px 7px; border-radius: 999px; font: 700 11.5px/1.3 monospace; margin: 2px 3px 2px 0; }
+.cg-tok.up { background: #dcfce7; color: #166534; }
+.cg-tok.dn { background: #ffe4e6; color: #9f1239; }
+.cg-sentence { background: #f8fbf9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 11px 13px; font-size: 12.6px; line-height: 1.5; margin-bottom: 14px; overflow-wrap: anywhere; }
+@media (max-width: 960px) { .cg-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="studio-header" data-page="cellgemma.html" data-mission="expression" data-methods="expression" data-related-href="llps.html" data-related-label="Inside the condensate · LLPS →">
+  <a class="studio-brand" href="index.html"><span class="studio-brand-mark" aria-hidden="true">∿</span><span>Assay Evidence Studio</span></a>
+</header>
+
+<main class="tw-main" id="main">
+  <section class="tw-topbar" aria-label="CellGemma Studio header">
+    <div>
+      <p class="tw-eyebrow">Gemma 4 E4B (~4.5B Effective) · 564M+ Cell States · 19,881 Whole-Gene HGNC Tokens</p>
+      <h1>CellGemma Single-Cell Perturbation Studio</h1>
+      <p class="tw-subtitle">Simulate Google DeepMind's two-stage residual Cell2Sentence foundation architecture across CRISPR screens, small molecules, cytokines, and proteostasis/oxidative/UPR stress interventions.</p>
+    </div>
+    <div class="tw-top-actions">
+      <a class="tw-btn" id="cg-bridge-link" href="llps.html">Linked Biophysics Lab →</a>
+      <button class="tw-btn primary" id="cg-save" type="button">Save to workspace</button>
+    </div>
+  </section>
+
+  <p id="save-status" style="margin:0 0 10px;font-size:13px;font-weight:600;color:#0f5c45" role="status"></p>
+
+  <section class="tw-card" aria-label="CellGemma intervention and decoder controls">
+    <div class="tw-controls-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div class="tw-field">
+        <label for="cg-pert">Cellular / Genetic Intervention</label>
+        <select id="cg-pert"></select>
+      </div>
+      <div class="tw-field">
+        <label for="cg-lock">Stage 2 ExpressionDecoder Calibration</label>
+        <select id="cg-lock">
+          <option value="matched" selected>Matched Assay-Locked Decoder (Native Norm)</option>
+          <option value="mismatched">Cross-Assay Mismatched Decoder (Audit Lock)</option>
+        </select>
+      </div>
+      <div class="tw-field">
+        <label for="cg-mode">Inference Regime</label>
+        <select id="cg-mode">
+          <option value="cellgemma" selected>CellGemma Stage-1 Residual + Stage-2 MLP</option>
+          <option value="meanshift">Population Mean-Shift Baseline (0.327 Floor)</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="tw-kpi-grid" aria-label="CellGemma metrics" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <div class="tw-kpi">
+      <span class="tw-kpi-label">Pearson Delta (ΔLFC r)</span>
+      <span id="cg-kpi-r" class="tw-kpi-val">0.856</span>
+      <span id="cg-kpi-r-sub" class="tw-kpi-sub">Ref 0.489 vs MS 0.327</span>
+    </div>
+    <div class="tw-kpi">
+      <span class="tw-kpi-label">Predicted Vector RMSE</span>
+      <span id="cg-kpi-rmse" class="tw-kpi-val">0.120</span>
+      <span id="cg-kpi-rmse-sub" class="tw-kpi-sub">Assay-locked calibration</span>
+    </div>
+    <div class="tw-kpi">
+      <span class="tw-kpi-label">HGNC Gene-Native Tokens</span>
+      <span id="cg-kpi-vocab" class="tw-kpi-val">19,881 HGNC</span>
+      <span id="cg-kpi-vocab-sub" class="tw-kpi-sub">Zero subword splitting</span>
+    </div>
+    <div class="tw-kpi">
+      <span class="tw-kpi-label">Active Assay Decoder</span>
+      <span id="cg-kpi-dec" class="tw-kpi-val">Replogle K562</span>
+      <span id="cg-kpi-dec-sub" class="tw-kpi-sub">CRISPRi z-score norm</span>
+    </div>
+  </section>
+
+  <section class="cg-sentence" id="cg-sentence-box" aria-label="Rank-ordered Cell2Sentence and Stage 1 residual tokens">Loading Cell2Sentence residual sequence...</section>
+
+  <section class="cg-grid" aria-label="Single-cell perturbation manifold and ExpressionDecoder output">
+    <div class="tw-imaging-stage" style="margin:0">
+      <div class="tw-stage-bar"><strong>Single-Cell Latent Trajectory Manifold (Control -> Perturbed)</strong></div>
+      <canvas id="cg-manifold" width="560" height="390" style="width:100%;height:auto;border-radius:10px;display:block" aria-label="2D single-cell trajectory shift manifold"></canvas>
+    </div>
+    <div class="tw-stage-card">
+      <div class="tw-plot-head">
+        <h3>Stage 2 ExpressionDecoder Recovery &amp; ΔLFC</h3>
+        <button id="cg-export-svg" class="tw-btn" type="button" style="min-height:30px;padding:3px 9px;font-size:11.5px">Export SVG</button>
+      </div>
+      <div id="cg-svg-wrap" class="tw-plot-wrap"></div>
+    </div>
+  </section>
+
+  <section class="tw-card" aria-label="Top predicted residual differential genes">
+    <h2 style="margin:0 0 8px;font:700 16px/1.25 Georgia,serif;color:#102e26">Top Stage 1 Residual Genes &amp; Continuous Stage 2 ΔLFC Decode</h2>
+    <div style="overflow-x:auto">
+      <table class="tw-board-table">
+        <thead>
+          <tr><th>HGNC Gene &amp; Ensembl</th><th>Cellular / Proteostasis Role</th><th>Residual Token</th><th>Observed ΔLFC</th><th>Predicted ΔLFC</th></tr>
+        </thead>
+        <tbody id="cg-gene-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script src="evidence-records.js"></script>
+<script src="studio-ui.js"></script>
+<script src="cellgemma-engine.js"></script>
+<script src="llps-figures.js"></script>
+<script src="cellgemma-workbench.js"></script>
+<script src="studio-nav.js"></script>
+</body>
+</html>

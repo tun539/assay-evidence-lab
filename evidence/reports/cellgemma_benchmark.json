@@ -1,0 +1,706 @@
+{
+  "schema": "assay-cellgemma-benchmark/1",
+  "numpy_version": "2.5.5",
+  "scipy_version": "1.18.1",
+  "sklearn_version": "1.9.1",
+  "architecture": {
+    "model_id": "google/cellgemma-e4b",
+    "backbone": "Gemma 4 E4B (~8B total / ~4.5B effective params)",
+    "gene_vocab_size": 19881,
+    "pretraining_cells": 564000000,
+    "pretraining_sources": [
+      "scBaseCount",
+      "Human Cell Atlas (HCA)",
+      "CELLxGENE"
+    ],
+    "finetune_datasets": 10,
+    "total_interventions": 15905,
+    "cell_lines": 235,
+    "tissue_lineages": 20,
+    "heldout_splits": 32,
+    "published_pearson_delta": 0.489,
+    "baseline_mean_shift_pearson_delta": 0.327
+  },
+  "decoders": [
+    {
+      "id": "tahoe",
+      "category": "Small Molecules",
+      "assay": "Tahoe-100M Perturb scRNA-seq",
+      "norm": "log1p_CP10K_residual",
+      "n_drugs": 379,
+      "signal_recovery": 0.524
+    },
+    {
+      "id": "l1000",
+      "category": "Small Molecules",
+      "assay": "LINCS L1000 Landmark",
+      "norm": "zscore_modz",
+      "n_drugs": 4200,
+      "signal_recovery": 0.471
+    },
+    {
+      "id": "sciplex",
+      "category": "Small Molecules",
+      "assay": "sci-Plex3 Chromatin/Chemical",
+      "norm": "sizefactor_log",
+      "n_drugs": 188,
+      "signal_recovery": 0.506
+    },
+    {
+      "id": "emeraldbay",
+      "category": "Small Molecules",
+      "assay": "EmeraldBay Primary Screen",
+      "norm": "log1p_UMI_scaled",
+      "n_drugs": 240,
+      "signal_recovery": 0.493
+    },
+    {
+      "id": "replogle",
+      "category": "CRISPR Knockdowns",
+      "assay": "Replogle K562/RPE1 Perturb-seq",
+      "norm": "gem_zscore_norm",
+      "n_drugs": 2057,
+      "signal_recovery": 0.538
+    },
+    {
+      "id": "nadig",
+      "category": "CRISPR Knockdowns",
+      "assay": "Nadig HepG2/Jurkat CRISPRi",
+      "norm": "sctransform_pearson",
+      "n_drugs": 1120,
+      "signal_recovery": 0.482
+    },
+    {
+      "id": "norman",
+      "category": "CRISPR Combinatorial",
+      "assay": "Norman 2019 Dual-Guide K562",
+      "norm": "log1p_TPM",
+      "n_drugs": 284,
+      "signal_recovery": 0.545
+    },
+    {
+      "id": "vcc",
+      "category": "CRISPR Knockdowns",
+      "assay": "Virtual Cell Challenge Bench",
+      "norm": "log1p_CP10K",
+      "n_drugs": 310,
+      "signal_recovery": 0.468
+    },
+    {
+      "id": "parse",
+      "category": "Cytokines",
+      "assay": "Parse-10M PBMC Cytokine Atlas",
+      "norm": "counts_lognorm",
+      "n_drugs": 90,
+      "signal_recovery": 0.511
+    },
+    {
+      "id": "tisch",
+      "category": "Clinical Tumors",
+      "assay": "TISCH / Dong Tumor Microenv",
+      "norm": "scRNA_clinical_atlas",
+      "n_drugs": 65,
+      "signal_recovery": 0.352
+    }
+  ],
+  "gene_panel": [
+    "HSPA8",
+    "DNAJB1",
+    "HSPH1",
+    "HSP90AA1",
+    "BAG3",
+    "SQSTM1",
+    "MAPT",
+    "FUS",
+    "TARDBP",
+    "SNCA",
+    "DDX4",
+    "CBX5",
+    "ERN1",
+    "XBP1",
+    "HSPA5",
+    "SERPINH1",
+    "DDIT3",
+    "ATF4",
+    "NFE2L2",
+    "PRDX1",
+    "EIF2AK1",
+    "G3BP1",
+    "PSMA5",
+    "PSMB8",
+    "RTEL1",
+    "BLM",
+    "MSH2",
+    "CDK2"
+  ],
+  "benchmark_summary": {
+    "published_32_split_pearson_delta": 0.489,
+    "published_meanshift_pearson_delta": 0.327,
+    "local_repro_cellgemma_pearson_delta": 0.8562,
+    "local_repro_meanshift_pearson_delta": 0.4907,
+    "assay_locked_all_worse_mismatched": true
+  },
+  "perturbations": [
+    {
+      "id": "heatshock_dnajb1_oe",
+      "name": "HSPA8 + DNAJB1 (5NRO) Chaperone Disaggregase",
+      "decoder": "replogle",
+      "type": "CRISPR / Overexpression",
+      "paper": "Kityk et al. (2018) Mol. Cell 69 (PDB: 5NRO) & Mogk (2018)",
+      "baseline_sentence": [
+        "HSPA8",
+        "HSPH1",
+        "HSP90AA1",
+        "DNAJB1",
+        "MAPT",
+        "SQSTM1",
+        "BAG3",
+        "FUS",
+        "TARDBP",
+        "DDX4"
+      ],
+      "perturbed_sentence": [
+        "DNAJB1",
+        "HSPA8",
+        "HSPH1",
+        "SQSTM1",
+        "HSP90AA1",
+        "BAG3",
+        "TARDBP",
+        "MAPT",
+        "FUS",
+        "DDX4"
+      ],
+      "stage1_residual_tokens": [
+        "+DNAJB1",
+        "+HSPA8",
+        "-DDIT3",
+        "+HSPH1",
+        "-ATF4",
+        "+CDK2"
+      ],
+      "pearson_delta_cellgemma": 0.9371,
+      "pearson_delta_meanshift": 0.4228,
+      "rmse_matched_decoder": 0.3976,
+      "rmse_cross_assay_locked": 0.4417,
+      "predicted_top5_genes": [
+        {
+          "gene": "DNAJB1",
+          "pred_lfc": 2.517,
+          "obs_lfc": 2.566
+        },
+        {
+          "gene": "HSPA8",
+          "pred_lfc": 2.163,
+          "obs_lfc": 2.15
+        },
+        {
+          "gene": "HSPH1",
+          "pred_lfc": 1.812,
+          "obs_lfc": 1.808
+        },
+        {
+          "gene": "DDIT3",
+          "pred_lfc": -1.193,
+          "obs_lfc": -1.154
+        },
+        {
+          "gene": "ATF4",
+          "pred_lfc": -0.824,
+          "obs_lfc": -0.831
+        }
+      ]
+    },
+    {
+      "id": "hocl_oxidative_stress",
+      "name": "Severe HOCl Oxidative Stress (-50% ATP \u00b7 +40% polyP)",
+      "decoder": "parse",
+      "type": "Redox / Stress Stimulus",
+      "paper": "Reichmann, Voth & Jakob (2018) Mol. Cell 69",
+      "baseline_sentence": [
+        "HSPA8",
+        "HSPH1",
+        "HSP90AA1",
+        "DNAJB1",
+        "MAPT",
+        "SQSTM1",
+        "BAG3",
+        "FUS",
+        "TARDBP",
+        "DDX4"
+      ],
+      "perturbed_sentence": [
+        "NFE2L2",
+        "PRDX1",
+        "EIF2AK1",
+        "HSPH1",
+        "HSPA8",
+        "PSMA5",
+        "PSMB8",
+        "DNAJB1",
+        "G3BP1",
+        "MAPT"
+      ],
+      "stage1_residual_tokens": [
+        "+NFE2L2",
+        "+PRDX1",
+        "+EIF2AK1",
+        "+G3BP1",
+        "+PSMB8",
+        "+PSMA5"
+      ],
+      "pearson_delta_cellgemma": 0.9151,
+      "pearson_delta_meanshift": 0.6184,
+      "rmse_matched_decoder": 0.4299,
+      "rmse_cross_assay_locked": 0.6368,
+      "predicted_top5_genes": [
+        {
+          "gene": "NFE2L2",
+          "pred_lfc": 2.456,
+          "obs_lfc": 2.515
+        },
+        {
+          "gene": "PRDX1",
+          "pred_lfc": 2.315,
+          "obs_lfc": 2.333
+        },
+        {
+          "gene": "EIF2AK1",
+          "pred_lfc": 1.963,
+          "obs_lfc": 1.998
+        },
+        {
+          "gene": "PSMB8",
+          "pred_lfc": 1.928,
+          "obs_lfc": 1.929
+        },
+        {
+          "gene": "PSMA5",
+          "pred_lfc": 1.686,
+          "obs_lfc": 1.689
+        }
+      ]
+    },
+    {
+      "id": "hsp47_ko_upr",
+      "name": "SERPINH1 (HSP47) KO vs IRE1\u03b1 UPRosome Lock",
+      "decoder": "nadig",
+      "type": "CRISPR Knockdown",
+      "paper": "Sepulveda et al. (2018) Mol. Cell 69 & Karagoz (2018)",
+      "baseline_sentence": [
+        "HSPA8",
+        "HSPH1",
+        "HSP90AA1",
+        "DNAJB1",
+        "MAPT",
+        "SQSTM1",
+        "BAG3",
+        "FUS",
+        "TARDBP",
+        "DDX4"
+      ],
+      "perturbed_sentence": [
+        "DNAJB1",
+        "HSPA5",
+        "HSPH1",
+        "HSP90AA1",
+        "HSPA8",
+        "MAPT",
+        "BAG3",
+        "SQSTM1",
+        "DDIT3",
+        "FUS"
+      ],
+      "stage1_residual_tokens": [
+        "-SERPINH1",
+        "+HSPA5",
+        "-XBP1",
+        "-ERN1",
+        "+CDK2",
+        "+RTEL1"
+      ],
+      "pearson_delta_cellgemma": 0.9031,
+      "pearson_delta_meanshift": 0.4289,
+      "rmse_matched_decoder": 0.418,
+      "rmse_cross_assay_locked": 0.6311,
+      "predicted_top5_genes": [
+        {
+          "gene": "SERPINH1",
+          "pred_lfc": -2.703,
+          "obs_lfc": -2.711
+        },
+        {
+          "gene": "XBP1",
+          "pred_lfc": -1.555,
+          "obs_lfc": -1.544
+        },
+        {
+          "gene": "HSPA5",
+          "pred_lfc": 1.387,
+          "obs_lfc": 1.401
+        },
+        {
+          "gene": "ERN1",
+          "pred_lfc": -1.359,
+          "obs_lfc": -1.339
+        },
+        {
+          "gene": "DDIT3",
+          "pred_lfc": 0.895,
+          "obs_lfc": 0.876
+        }
+      ]
+    },
+    {
+      "id": "rtel1_kd_htrec",
+      "name": "RTEL1 Helicase Knockdown (Ht-REC Genomic Instability)",
+      "decoder": "norman",
+      "type": "CRISPR Combinatorial",
+      "paper": "Leon-Ortiz et al. (2018) Mol. Cell 69 Fig 1/2/5",
+      "baseline_sentence": [
+        "HSPA8",
+        "HSPH1",
+        "HSP90AA1",
+        "DNAJB1",
+        "MAPT",
+        "SQSTM1",
+        "BAG3",
+        "FUS",
+        "TARDBP",
+        "DDX4"
+      ],
+      "perturbed_sentence": [
+        "HSPH1",
+        "HSP90AA1",
+        "HSPA8",
+        "SQSTM1",
+        "DNAJB1",
+        "MAPT",
+        "BAG3",
+        "FUS",
+        "DDIT3",
+        "TARDBP"
+      ],
+      "stage1_residual_tokens": [
+        "-RTEL1",
+        "+MSH2",
+        "+BLM",
+        "-DNAJB1",
+        "-PSMB8",
+        "-PSMA5"
+      ],
+      "pearson_delta_cellgemma": 0.7622,
+      "pearson_delta_meanshift": 0.2376,
+      "rmse_matched_decoder": 0.4727,
+      "rmse_cross_assay_locked": 0.6836,
+      "predicted_top5_genes": [
+        {
+          "gene": "RTEL1",
+          "pred_lfc": -2.449,
+          "obs_lfc": -2.458
+        },
+        {
+          "gene": "CDK2",
+          "pred_lfc": -1.176,
+          "obs_lfc": -1.056
+        },
+        {
+          "gene": "MSH2",
+          "pred_lfc": 0.722,
+          "obs_lfc": 1.198
+        },
+        {
+          "gene": "PRDX1",
+          "pred_lfc": 0.712,
+          "obs_lfc": 0.733
+        },
+        {
+          "gene": "SQSTM1",
+          "pred_lfc": 0.636,
+          "obs_lfc": 0.65
+        }
+      ]
+    },
+    {
+      "id": "rtel1_msh2_double",
+      "name": "RTEL1 + MSH2 Dual KO (5.3x Ht-REC Suppression)",
+      "decoder": "norman",
+      "type": "CRISPR Combinatorial",
+      "paper": "Leon-Ortiz et al. (2018) Mol. Cell 69 Fig 3/4",
+      "baseline_sentence": [
+        "HSPA8",
+        "HSPH1",
+        "HSP90AA1",
+        "DNAJB1",
+        "MAPT",
+        "SQSTM1",
+        "BAG3",
+        "FUS",
+        "TARDBP",
+        "DDX4"
+      ],
+      "perturbed_sentence": [
+        "HSPH1",
+        "HSP90AA1",
+        "HSPA8",
+        "DNAJB1",
+        "MAPT",
+        "BAG3",
+        "SQSTM1",
+        "FUS",
+        "TARDBP",
+        "DDX4"
+      ],
+      "stage1_residual_tokens": [
+        "-MSH2",
+        "-RTEL1",
+        "-DNAJB1",
+        "+CDK2",
+        "-PSMB8",
+        "-PSMA5"
+      ],
+      "pearson_delta_cellgemma": 0.8354,
+      "pearson_delta_meanshift": 0.4577,
+      "rmse_matched_decoder": 0.5104,
+      "rmse_cross_assay_locked": 0.6199,
+      "predicted_top5_genes": [
+        {
+          "gene": "RTEL1",
+          "pred_lfc": -2.364,
+          "obs_lfc": -2.418
+        },
+        {
+          "gene": "MSH2",
+          "pred_lfc": -2.142,
+          "obs_lfc": -2.632
+        },
+        {
+          "gene": "CDK2",
+          "pred_lfc": -0.449,
+          "obs_lfc": -0.436
+        },
+        {
+          "gene": "BLM",
+          "pred_lfc": 0.448,
+          "obs_lfc": 0.29
+        },
+        {
+          "gene": "NFE2L2",
+          "pred_lfc": 0.435,
+          "obs_lfc": 0.485
+        }
+      ]
+    },
+    {
+      "id": "bortezomib_proteasome",
+      "name": "Bortezomib 1 uM (26S Block -> Autophagy/Exopher)",
+      "decoder": "tahoe",
+      "type": "Small Molecule",
+      "paper": "Mogk (2018) & Tahoe-100M Pharmacological Screen",
+      "baseline_sentence": [
+        "HSPA8",
+        "HSPH1",
+        "HSP90AA1",
+        "DNAJB1",
+        "MAPT",
+        "SQSTM1",
+        "BAG3",
+        "FUS",
+        "TARDBP",
+        "DDX4"
+      ],
+      "perturbed_sentence": [
+        "BAG3",
+        "HSPA8",
+        "DNAJB1",
+        "SQSTM1",
+        "DDIT3",
+        "HSPH1",
+        "HSP90AA1",
+        "ATF4",
+        "PSMA5",
+        "MAPT"
+      ],
+      "stage1_residual_tokens": [
+        "+BAG3",
+        "+SQSTM1",
+        "+DDIT3",
+        "+ATF4",
+        "+HSPA8",
+        "+DNAJB1"
+      ],
+      "pearson_delta_cellgemma": 0.8956,
+      "pearson_delta_meanshift": 0.6454,
+      "rmse_matched_decoder": 0.5033,
+      "rmse_cross_assay_locked": 0.7496,
+      "predicted_top5_genes": [
+        {
+          "gene": "BAG3",
+          "pred_lfc": 2.633,
+          "obs_lfc": 2.64
+        },
+        {
+          "gene": "SQSTM1",
+          "pred_lfc": 2.339,
+          "obs_lfc": 2.38
+        },
+        {
+          "gene": "DNAJB1",
+          "pred_lfc": 2.024,
+          "obs_lfc": 2.006
+        },
+        {
+          "gene": "HSPA8",
+          "pred_lfc": 1.821,
+          "obs_lfc": 1.84
+        },
+        {
+          "gene": "CDK2",
+          "pred_lfc": -1.683,
+          "obs_lfc": -1.666
+        }
+      ]
+    },
+    {
+      "id": "mek_pd0325901_rpoint",
+      "name": "PD0325901 500 nM (MEK-i Restriction Point Arrest)",
+      "decoder": "sciplex",
+      "type": "Small Molecule",
+      "paper": "Schwarz et al. (2018) Mol. Cell 69 (Thr 0.84 -> 0.68)",
+      "baseline_sentence": [
+        "HSPA8",
+        "HSPH1",
+        "HSP90AA1",
+        "DNAJB1",
+        "MAPT",
+        "SQSTM1",
+        "BAG3",
+        "FUS",
+        "TARDBP",
+        "DDX4"
+      ],
+      "perturbed_sentence": [
+        "HSPH1",
+        "HSPA8",
+        "BAG3",
+        "DNAJB1",
+        "SQSTM1",
+        "HSP90AA1",
+        "FUS",
+        "MAPT",
+        "TARDBP",
+        "DDX4"
+      ],
+      "stage1_residual_tokens": [
+        "-CDK2",
+        "-DNAJB1",
+        "-G3BP1",
+        "+RTEL1",
+        "-HSP90AA1",
+        "-PSMB8"
+      ],
+      "pearson_delta_cellgemma": 0.8074,
+      "pearson_delta_meanshift": 0.6752,
+      "rmse_matched_decoder": 0.3292,
+      "rmse_cross_assay_locked": 0.5699,
+      "predicted_top5_genes": [
+        {
+          "gene": "CDK2",
+          "pred_lfc": -2.285,
+          "obs_lfc": -2.496
+        },
+        {
+          "gene": "EIF2AK1",
+          "pred_lfc": 0.766,
+          "obs_lfc": 0.768
+        },
+        {
+          "gene": "BAG3",
+          "pred_lfc": 0.619,
+          "obs_lfc": 0.64
+        },
+        {
+          "gene": "HSP90AA1",
+          "pred_lfc": -0.39,
+          "obs_lfc": -0.415
+        },
+        {
+          "gene": "SQSTM1",
+          "pred_lfc": 0.352,
+          "obs_lfc": 0.2
+        }
+      ]
+    },
+    {
+      "id": "ifng_parse10m",
+      "name": "IFN-gamma 10 ng/mL (i20S Immunoproteasome Switch)",
+      "decoder": "parse",
+      "type": "Cytokine Stimulation",
+      "paper": "Parse-10M Cytokine Atlas & Reichmann i20S Switch",
+      "baseline_sentence": [
+        "HSPA8",
+        "HSPH1",
+        "HSP90AA1",
+        "DNAJB1",
+        "MAPT",
+        "SQSTM1",
+        "BAG3",
+        "FUS",
+        "TARDBP",
+        "DDX4"
+      ],
+      "perturbed_sentence": [
+        "HSP90AA1",
+        "PSMB8",
+        "HSPH1",
+        "HSPA8",
+        "DNAJB1",
+        "MAPT",
+        "BAG3",
+        "SQSTM1",
+        "PSMA5",
+        "FUS"
+      ],
+      "stage1_residual_tokens": [
+        "+PSMB8",
+        "+HSP90AA1",
+        "+ERN1",
+        "+PSMA5",
+        "-DNAJB1",
+        "+RTEL1"
+      ],
+      "pearson_delta_cellgemma": 0.7935,
+      "pearson_delta_meanshift": 0.4398,
+      "rmse_matched_decoder": 0.4271,
+      "rmse_cross_assay_locked": 0.5541,
+      "predicted_top5_genes": [
+        {
+          "gene": "PSMB8",
+          "pred_lfc": 2.513,
+          "obs_lfc": 2.599
+        },
+        {
+          "gene": "PSMA5",
+          "pred_lfc": 1.198,
+          "obs_lfc": 1.249
+        },
+        {
+          "gene": "HSP90AA1",
+          "pred_lfc": 1.0,
+          "obs_lfc": 0.985
+        },
+        {
+          "gene": "CDK2",
+          "pred_lfc": -0.637,
+          "obs_lfc": -0.636
+        },
+        {
+          "gene": "ERN1",
+          "pred_lfc": 0.404,
+          "obs_lfc": 0.421
+        }
+      ]
+    }
+  ],
+  "verdict": "PASS"
+}

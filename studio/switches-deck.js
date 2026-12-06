@@ -143,6 +143,7 @@ const SwitchesDeck = (() => {
           <button class="tw-tab" role="tab" type="button" data-sdtab="schwarz" aria-selected="false">Schwarz 7-ODE Rb-E2F</button>
           <button class="tw-tab" role="tab" type="button" data-sdtab="uprosome" aria-selected="false">Sepulveda UPRosome</button>
           <button class="tw-tab" role="tab" type="button" data-sdtab="babinchak" aria-selected="false">Babinchak/Avci/Shemesh</button>
+          <button class="tw-tab" role="tab" type="button" data-sdtab="cellgemma" aria-selected="false">CellGemma E4B</button>
         </div>
 
         <div style="display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,1fr);gap:14px;align-items:start">
@@ -192,6 +193,10 @@ const SwitchesDeck = (() => {
       else if (activeTab === 'reichmann' && F) svgHtml = F.renderReichmannMogk(ros);
       else if (activeTab === 'ribeiro' && F) svgHtml = F.renderRibeiroEnergy(sim ? sim.thermo : null);
       else if (activeTab === 'babinchak' && F) svgHtml = F.renderBabinchakAvciShemesh();
+      else if (activeTab === 'cellgemma' && F) {
+        const cgRun = typeof CellGemmaEngine !== 'undefined' ? CellGemmaEngine.simulatePerturbation({ perturbationId: 'hocl_oxidative_stress' }) : null;
+        svgHtml = F.renderCellGemmaPanel(cgRun);
+      }
       else if (activeTab === 'uprosome') svgHtml = renderSchwarzUprSvg('uprosome', serum, mek, hsp);
       else svgHtml = renderSchwarzUprSvg('schwarz', serum, mek, hsp);
 

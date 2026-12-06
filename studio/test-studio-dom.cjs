@@ -756,7 +756,7 @@ function bootPage(pageFile) {
 }
 
 const htmlFiles = fs.readdirSync(studioDir).filter(f => f.endsWith('.html')).sort();
-assert.equal(htmlFiles.length, 22, `Expected 22 Studio HTML files, found ${htmlFiles.length}`);
+assert.equal(htmlFiles.length, 23, `Expected 23 Studio HTML files, found ${htmlFiles.length}`);
 
 // 1. Boot every single HTML page in exact script order and assert 0 uncaught errors + nav mounted + no stale "—"
 for (const page of htmlFiles) {

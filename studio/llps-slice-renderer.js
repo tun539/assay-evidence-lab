@@ -1,11 +1,11 @@
 'use strict';
 
 /**
- * LlpsSliceRenderer: HiDPI 512x512 Bicubic PDE + Molecular Hydration + Spatial Proteostasis Cross-Section Engine
- * Reproduces:
- *   1. Confocal Cahn-Hilliard spinodal/nucleation & RICS/N&B boundary fluorescence (512x512 bicubic upsampled)
- *   2. Ribeiro et al. (2019) Fig 5 & Fig 6 molecular hydration shell release, crowding bath & heterotypic RNA bridging
- *   3. Mogk, Bukau & Kampinga (2018) Fig 1 + Reichmann (2018) Fig 1-3 + Kityk (2018, 5NRO) spatial proteostasis cascade
+ * LlpsSliceRenderer: Frontier-Grade 512px Bicubic PDE + Shaded Molecular Hydration + Ultrastructural Proteostasis Cross-Section Engine
+ * Reproduces at publication sharpness:
+ *   1. Confocal Cahn-Hilliard spinodal/coalescing condensate slices + 1D Reaction-Diffusion FRAP Kymograph (512x512 bicubic)
+ *   2. Ribeiro et al. (2019) Fig 5a/b & Fig 6 shaded macromolecular crowders, helical/IDR conformation switching, tetrahedral hydration H2O release & RNA double-helices
+ *   3. Mogk et al. (2018) Fig 1 + Reichmann (2018) Fig 1-3 + Kityk (2018, PDB 5NRO) Hsp70+JD + Shemesh (2018) V-ATPase Autophagy & Exophers
  */
 const LlpsSliceRenderer = (() => {
   const CMAPS = {
@@ -13,9 +13,11 @@ const LlpsSliceRenderer = (() => {
     cryo: [[6, 20, 28], [13, 66, 92], [29, 146, 179], [108, 224, 232], [240, 253, 255]],
     magma: [[10, 6, 28], [89, 22, 110], [187, 55, 84], [249, 142, 9], [252, 253, 191]],
     gray: [[10, 14, 18], [64, 72, 80], [134, 142, 150], [202, 210, 218], [248, 250, 252]],
-    diff: [[33, 102, 172], [103, 169, 207], [22, 34, 42], [239, 138, 98], [214, 47, 39]],
+    diff: [[33, 102, 172], [103, 169, 207], [18, 28, 36], [239, 138, 98], [214, 47, 39]],
     okabe: [[7, 25, 36], [0, 114, 178], [86, 180, 233], [240, 228, 66], [230, 159, 0]],
   };
+
+  let _offCanvas = null;
 
   function lutColor(stops, t) {
     const x = Math.max(0, Math.min(1, t)) * (stops.length - 1);
@@ -63,23 +65,18 @@ const LlpsSliceRenderer = (() => {
     };
   }
 
-  let _offCanvas = null;
-
   function renderFieldHiRes(canvas, field, rows, cols, cmapName, symmetric) {
     if (!canvas || !field || !field.length) return;
-    const W = canvas.width || 512;
-    const H = canvas.height || 512;
+    const W = canvas.width || 512, H = canvas.height || 512;
     const ctx = canvas.getContext('2d');
     const stops = CMAPS[cmapName] || CMAPS.viridis;
 
-    // Build 256-entry RGB lookup table for sub-millisecond inner loop
     const lut = new Uint8ClampedArray(256 * 3);
     for (let k = 0; k < 256; k++) {
       const [r, g, b] = lutColor(stops, k / 255);
       lut[k * 3] = r; lut[k * 3 + 1] = g; lut[k * 3 + 2] = b;
     }
 
-    // Fast 256x256 bicubic field eval scaled cleanly onto W x H for razor sharpness
     const step = W >= 512 ? 2 : 1;
     const fw = Math.ceil(W / step), fh = Math.ceil(H / step);
     const sub = new Uint8ClampedArray(fw * fh * 3);
@@ -95,7 +92,6 @@ const LlpsSliceRenderer = (() => {
       }
     }
 
-    // Reuse offscreen canvas across slider/animation frames to avoid GC churn
     if (!_offCanvas) _offCanvas = document.createElement('canvas');
     if (_offCanvas.width !== fw || _offCanvas.height !== fh) {
       _offCanvas.width = fw; _offCanvas.height = fh;
@@ -114,7 +110,6 @@ const LlpsSliceRenderer = (() => {
   }
 
   function drawScanlineAndScale(ctx, W, H, scanRatio, fovUm, labelText, accent) {
-    // Dashed FRAP scanline y0
     const yPx = Math.round(scanRatio * H);
     ctx.save();
     ctx.strokeStyle = accent || '#f5c451';
@@ -126,13 +121,12 @@ const LlpsSliceRenderer = (() => {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Crisp auto-measured 2.0 um calibration badge (never clips text)
     const label = labelText || `2.0 μm · FOV ${fovUm}×${fovUm} μm`;
     ctx.font = '700 12px monospace';
     const textW = ctx.measureText(label).width;
     const barPx = Math.round((2.0 / Math.max(2, fovUm || 8)) * W);
-    const pillW = Math.min(W - 20, Math.max(barPx + 20, textW + 24));
-    ctx.fillStyle = 'rgba(5, 16, 21, 0.80)';
+    const pillW = Math.min(W - 20, Math.max(barPx + 22, textW + 24));
+    ctx.fillStyle = 'rgba(5, 16, 21, 0.84)';
     ctx.fillRect(10, H - 40, pillW, 28);
     ctx.fillStyle = '#f1f8f5';
     ctx.fillRect(18, H - 18, Math.min(barPx, pillW - 16), 3);
@@ -148,9 +142,7 @@ const LlpsSliceRenderer = (() => {
     ctx.beginPath();
     for (let r = 0; r < N - 1; r++) {
       for (let c = 0; c < N - 1; c++) {
-        const v0 = field[r * N + c];
-        const vr = field[r * N + c + 1];
-        const vd = field[(r + 1) * N + c];
+        const v0 = field[r * N + c], vr = field[r * N + c + 1], vd = field[(r + 1) * N + c];
         if ((v0 < threshold) !== (vr < threshold)) {
           const t = (threshold - v0) / (vr - v0 || 1e-9);
           ctx.moveTo((c + t) * sx, (r + 0.5) * sy - 1.5);
@@ -167,50 +159,61 @@ const LlpsSliceRenderer = (() => {
     ctx.restore();
   }
 
+  function renderCrispKymograph(sim, panes, ui) {
+    const N = sim.cfg.gridSize || 64;
+    const cb = document.body.classList.contains('cb-mode');
+    const baseMap = cb && ui.cmap === 'viridis' ? 'okabe' : ui.cmap;
+    renderFieldHiRes(panes.kymo, sim.kymo, N, sim.kymoCols, baseMap, false);
+    const kCtx = panes.kymo.getContext('2d');
+    const KW = panes.kymo.width, KH = panes.kymo.height;
+    kCtx.save();
+    // Optical laser bleach zone boundaries & time markers
+    kCtx.strokeStyle = 'rgba(245, 196, 81, 0.55)';
+    kCtx.lineWidth = 1.4;
+    kCtx.setLineDash([5, 4]);
+    [0.14, 0.86].forEach(r => {
+      kCtx.beginPath(); kCtx.moveTo(0, r * KH); kCtx.lineTo(KW, r * KH); kCtx.stroke();
+    });
+    kCtx.strokeStyle = 'rgba(255,255,255,0.22)';
+    kCtx.lineWidth = 1;
+    [0.25, 0.5, 0.75].forEach(tx => {
+      kCtx.beginPath(); kCtx.moveTo(tx * KW, 0); kCtx.lineTo(tx * KW, KH - 36); kCtx.stroke();
+    });
+    kCtx.setLineDash([]);
+    kCtx.fillStyle = 'rgba(5, 16, 21, 0.84)';
+    kCtx.fillRect(10, KH - 34, 248, 24);
+    kCtx.fillStyle = '#e7f5f2';
+    kCtx.font = '700 11.5px monospace';
+    kCtx.fillText(`PDE FRAP τ½=${sim.thermo.tHalfS.toFixed(1)}s · Imm=${(sim.thermo.fracImmobile * 100).toFixed(1)}% · 0→320s`, 16, KH - 18, 236);
+    kCtx.restore();
+  }
+
   function drawConfocalMode(sim, panes, ui) {
     const N = sim.cfg.gridSize || 64;
     const cb = document.body.classList.contains('cb-mode');
     const baseMap = cb && ui.cmap === 'viridis' ? 'okabe' : ui.cmap;
+    const zVal = sim.cfg.z !== undefined ? sim.cfg.z : (sim.cfg.zSlice || 0);
 
     // Pane 2: Fresh Cahn-Hilliard cross section + capillary neck contours + FRAP laser spot
     renderFieldHiRes(panes.fresh, sim.sliceFresh, N, N, baseMap, false);
     const fCtx = panes.fresh.getContext('2d');
     const FW = panes.fresh.width, FH = panes.fresh.height;
     if (sim.thermo.phaseSeparated) {
-      drawIsoContours(fCtx, FW, FH, sim.sliceFresh, N, 0.52, 'rgba(245, 196, 81, 0.85)', 1.7);
-      // Draw optical FRAP bleach circle intersecting scanline y0
+      drawIsoContours(fCtx, FW, FH, sim.sliceFresh, N, 0.50, 'rgba(245, 196, 81, 0.88)', 1.8);
       const y0Px = ui.scanRatio * FH;
       fCtx.save();
-      fCtx.strokeStyle = 'rgba(92, 225, 230, 0.72)';
-      fCtx.lineWidth = 1.6;
+      fCtx.strokeStyle = 'rgba(92, 225, 230, 0.82)';
+      fCtx.lineWidth = 1.8;
       fCtx.setLineDash([4, 4]);
-      fCtx.beginPath();
-      fCtx.arc(FW * 0.5, y0Px, FW * 0.14, 0, Math.PI * 2);
-      fCtx.stroke();
+      fCtx.beginPath(); fCtx.arc(FW * 0.5, y0Px, FW * 0.14, 0, Math.PI * 2); fCtx.stroke();
       fCtx.restore();
     }
     drawScanlineAndScale(fCtx, FW, FH, ui.scanRatio, sim.physWidthUm, `2.0 μm · [Cdense]=${Math.round(sim.thermo.cdenseUM)} μM`);
 
-    // Pane 3: Crisp upsampled FRAP Kymograph + laser axis overlays
-    renderFieldHiRes(panes.kymo, sim.kymo, N, sim.kymoCols, baseMap, false);
-    const kCtx = panes.kymo.getContext('2d');
-    const KW = panes.kymo.width, KH = panes.kymo.height;
-    kCtx.save();
-    kCtx.strokeStyle = 'rgba(255,255,255,0.28)';
-    kCtx.lineWidth = 1;
-    kCtx.setLineDash([4, 4]);
-    [0.14, 0.86].forEach(r => {
-      kCtx.beginPath(); kCtx.moveTo(0, r * KH); kCtx.lineTo(KW, r * KH); kCtx.stroke();
-    });
-    kCtx.setLineDash([]);
-    kCtx.fillStyle = 'rgba(5, 16, 21, 0.72)';
-    kCtx.fillRect(10, KH - 30, 175, 20);
-    kCtx.fillStyle = '#e7f5f2';
-    kCtx.font = '700 11.5px monospace';
-    kCtx.fillText(`Bleach τ½=${sim.thermo.tHalfS.toFixed(1)}s · Imm=${(sim.thermo.fracImmobile * 100).toFixed(1)}%`, 16, KH - 16);
-    kCtx.restore();
+    // Pane 3: Crisp 1D Reaction-Diffusion FRAP Kymograph
+    renderCrispKymograph(sim, panes, ui);
 
-    // Pane 4: Aged / Diff / N&B Boundary Variance
+    // Pane 4: Aged / Diff / N&B Boundary Variance + Cross-beta starburst needles
     const isDiff = ui.pane4Mode === 'diff';
     const isBound = ui.pane4Mode === 'boundary';
     const arr4 = isDiff ? sim.sliceDelta : (isBound ? sim.sliceBoundaryVar : sim.sliceAged);
@@ -219,78 +222,114 @@ const LlpsSliceRenderer = (() => {
     const aCtx = panes.aged.getContext('2d');
     const AW = panes.aged.width, AH = panes.aged.height;
     if (isBound && sim.thermo.phaseSeparated) {
-      drawIsoContours(aCtx, AW, AH, sim.sliceBoundaryVar, N, 0.45, '#fde68a', 2.0);
-    } else if (!isDiff && sim.thermo.pullingForcePN > 0 && sim.thermo.phaseSeparated) {
-      // Draw subtle Hsp70/chaperone entropic pulling glyphs around dense aged droplets
-      aCtx.save();
-      aCtx.strokeStyle = '#38bdf8';
-      aCtx.lineWidth = 2;
-      const zValC = sim.cfg.z !== undefined ? sim.cfg.z : (sim.cfg.zSlice || 0);
-      sim.droplets.slice(0, 5).forEach(d => {
-        const dz = zValC - d.z;
-        if (Math.abs(dz) >= d.r) return;
-        const rPx = Math.sqrt(d.r * d.r - dz * dz) * AW * 0.5;
-        const cx = (d.x + 1) * 0.5 * AW, cy = (1 - d.y) * 0.5 * AH;
-        aCtx.beginPath();
-        aCtx.arc(cx, cy, rPx + 7, 0, Math.PI * 1.4);
-        aCtx.stroke();
-      });
-      aCtx.restore();
+      drawIsoContours(aCtx, AW, AH, sim.sliceBoundaryVar, N, 0.44, '#fde68a', 2.0);
+    } else if (!isDiff && sim.thermo.phaseSeparated) {
+      // Render sharp fibril needles when aged + cross-beta high OR Hsp70 rings when rescuing
+      if (sim.thermo.thsSignal > 0.25 && sim.cfg.ageH >= 2.5 && sim.thermo.pullingForcePN < 10) {
+        aCtx.save();
+        aCtx.strokeStyle = 'rgba(251, 113, 133, 0.78)';
+        aCtx.lineWidth = 1.6;
+        sim.droplets.slice(0, 5).forEach(d => {
+          const dz = zVal - d.z;
+          if (Math.abs(dz) >= d.r) return;
+          const rPx = Math.sqrt(d.r * d.r - dz * dz) * AW * 0.5;
+          const cx = (d.x + 1) * 0.5 * AW, cy = (1 - d.y) * 0.5 * AH;
+          for (let ray = 0; ray < 8; ray++) {
+            const ang = (ray / 8) * Math.PI * 2 + (d.fiberAngle || 0);
+            aCtx.beginPath();
+            aCtx.moveTo(cx + Math.cos(ang) * rPx * 0.35, cy + Math.sin(ang) * rPx * 0.35);
+            aCtx.lineTo(cx + Math.cos(ang) * rPx * 1.42, cy + Math.sin(ang) * rPx * 1.42);
+            aCtx.stroke();
+          }
+        });
+        aCtx.restore();
+      } else if (sim.thermo.pullingForcePN > 0) {
+        aCtx.save();
+        aCtx.strokeStyle = '#38bdf8';
+        aCtx.lineWidth = 2.2;
+        sim.droplets.slice(0, 5).forEach(d => {
+          const dz = zVal - d.z;
+          if (Math.abs(dz) >= d.r) return;
+          const rPx = Math.sqrt(d.r * d.r - dz * dz) * AW * 0.5;
+          const cx = (d.x + 1) * 0.5 * AW, cy = (1 - d.y) * 0.5 * AH;
+          aCtx.beginPath(); aCtx.arc(cx, cy, rPx + 7, 0, Math.PI * 1.45); aCtx.stroke();
+        });
+        aCtx.restore();
+      }
     }
     const p4Tag = isDiff ? 'Signed Δ (Aged − Fresh)' : (isBound ? `N&B=${sim.thermo.nbBorder.toFixed(2)} · D=${sim.thermo.ricsBorder.toFixed(2)}` : `Age ${sim.cfg.ageH.toFixed(1)} h · ThS ${(sim.thermo.thsSignal * 100).toFixed(0)}%`);
     drawScanlineAndScale(aCtx, AW, AH, ui.scanRatio, sim.physWidthUm, p4Tag, '#5ce1e6');
   }
 
+  // Shaded 3D Cylinder / Alpha-Helix Segment (Publication Molecular Sprite)
+  function drawShadedHelix(ctx, x, y, w, h, angle, baseCol, hiCol, edgeCol) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    const g = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
+    g.addColorStop(0, edgeCol);
+    g.addColorStop(0.32, hiCol);
+    g.addColorStop(0.75, baseCol);
+    g.addColorStop(1, edgeCol);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.roundRect(-w * 0.5, -h * 0.5, w, h, Math.min(w, h) * 0.4);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.42)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawWaterCluster(ctx, x, y, r, alpha, bound) {
     ctx.save();
     ctx.globalAlpha = alpha;
-    // Oxygen bead
-    ctx.fillStyle = bound ? '#ef4444' : '#38bdf8';
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
-    // Two hydrogens giving unmistakable molecular water look
+    const og = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+    og.addColorStop(0, bound ? '#fca5a5' : '#bae6fd');
+    og.addColorStop(1, bound ? '#b91c1c' : '#0284c7');
+    ctx.fillStyle = og;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#f8fafc';
     ctx.beginPath();
-    ctx.arc(x - r * 0.72, y - r * 0.55, r * 0.48, 0, Math.PI * 2);
-    ctx.arc(x + r * 0.72, y - r * 0.55, r * 0.48, 0, Math.PI * 2);
+    ctx.arc(x - r * 0.72, y - r * 0.56, r * 0.48, 0, Math.PI * 2);
+    ctx.arc(x + r * 0.72, y - r * 0.56, r * 0.48, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
 
-  function drawIdpRibbon(ctx, cx, cy, scale, angle, unfolded, color, withWaterShell) {
+  function drawGlobularAndIdpComplex(ctx, cx, cy, scale, angle, unfolded, withWaterShell) {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(angle);
-    // Compact folded/sticky core vs extended IDR ribbon
-    ctx.strokeStyle = color || '#8b5e34';
-    ctx.lineWidth = unfolded ? 2.8 : 3.6;
+
+    // Flexible disordered loop tails
+    ctx.strokeStyle = unfolded ? '#b91c1c' : '#581c87';
+    ctx.lineWidth = 2.0;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    const loops = unfolded ? 7 : 4;
-    for (let i = 0; i <= 24; i++) {
-      const t = (i / 24) * Math.PI * loops;
-      const rad = scale * (unfolded ? (0.45 + 0.55 * (i / 24)) : (0.52 + 0.24 * Math.sin(t * 2)));
-      const px = Math.cos(t) * rad * (unfolded ? 1.35 : 0.85);
-      const py = Math.sin(t * 0.85) * rad * 0.72;
+    const span = scale * (unfolded ? 1.55 : 0.95);
+    for (let i = 0; i <= 18; i++) {
+      const t = (i / 18) * Math.PI * 3.5;
+      const px = -span + (i / 18) * span * 2.0;
+      const py = Math.sin(t) * scale * (unfolded ? 0.52 : 0.30);
       if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     }
     ctx.stroke();
 
-    // Sticker aromatic core node
-    ctx.fillStyle = unfolded ? '#f59e0b' : '#4c1d95';
-    ctx.beginPath();
-    ctx.arc(0, 0, scale * (unfolded ? 0.24 : 0.36), 0, Math.PI * 2);
-    ctx.fill();
+    // Paired 3D shaded alpha-helical folded subdomains (Ribeiro Fig 5 / Fig 6 Pab1 architecture)
+    drawShadedHelix(ctx, -scale * 0.25, -scale * 0.15, scale * 0.72, scale * 0.34, 0.35, unfolded ? '#d97706' : '#6d28d9', unfolded ? '#fde68a' : '#ddd6fe', unfolded ? '#92400e' : '#3b0764');
+    drawShadedHelix(ctx, scale * 0.22, scale * 0.18, scale * 0.68, scale * 0.32, -0.45, unfolded ? '#b91c1c' : '#4338ca', unfolded ? '#fecaca' : '#c7d2fe', unfolded ? '#7f1d1d' : '#1e1b4b');
 
-    // Ordered hydration ring around monomer (Ribeiro Fig 5a/b)
     if (withWaterShell) {
-      const nW = unfolded ? 12 : 9;
+      // Ordered tetrahedral surface hydration ring (ΔS < 0 shell)
+      ctx.strokeStyle = 'rgba(14, 165, 233, 0.38)';
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath(); ctx.ellipse(0, 0, scale * 1.48, scale * 1.05, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      const nW = unfolded ? 13 : 9;
       for (let i = 0; i < nW; i++) {
         const a = (i / nW) * Math.PI * 2;
-        const rx = Math.cos(a) * scale * (unfolded ? 1.25 : 0.95);
-        const ry = Math.sin(a) * scale * (unfolded ? 0.98 : 0.85);
-        drawWaterCluster(ctx, rx, ry, 2.7, 0.92, true);
+        drawWaterCluster(ctx, Math.cos(a) * scale * 1.48, Math.sin(a) * scale * 1.05, 2.8, 0.94, true);
       }
     }
     ctx.restore();
@@ -300,24 +339,26 @@ const LlpsSliceRenderer = (() => {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(angle);
-    ctx.strokeStyle = '#16a34a';
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    for (let i = 0; i <= 20; i++) {
-      const x = -len * 0.5 + (i / 20) * len;
-      const y = Math.sin((i / 20) * Math.PI * 3) * 8;
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    // Base-pair rungs
+    ctx.strokeStyle = 'rgba(22, 163, 74, 0.55)';
+    ctx.lineWidth = 1.4;
+    for (let i = 1; i < 12; i++) {
+      const x = -len * 0.5 + (i / 12) * len;
+      const y = Math.sin((i / 12) * Math.PI * 3) * 8;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, -y); ctx.stroke();
     }
-    ctx.stroke();
-    ctx.strokeStyle = '#86efac';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    for (let i = 0; i <= 20; i++) {
-      const x = -len * 0.5 + (i / 20) * len;
-      const y = -Math.sin((i / 20) * Math.PI * 3) * 7;
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
+    // Dual phosphate backbones
+    ['#15803d', '#4ade80'].forEach((col, s) => {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i <= 24; i++) {
+        const x = -len * 0.5 + (i / 24) * len;
+        const y = (s === 0 ? 1 : -1) * Math.sin((i / 24) * Math.PI * 3) * 8.5;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
     ctx.restore();
   }
 
@@ -325,113 +366,133 @@ const LlpsSliceRenderer = (() => {
     const rng = seededRng((sim.cfg.seed || 42) + Math.round((sim.cfg.ageH || 1) * 10));
     const isHeatUnfold = (sim.cfg.tempC || 22) >= 35 || sim.spec.id === 'DDX4_NTERM';
     const hasRna = sim.spec.id !== 'TAU_MTBR' && (sim.spec.id.includes('FUS') || sim.spec.id.includes('TDP') || sim.spec.id.includes('HNRNP') || sim.spec.id.includes('MED1') || sim.spec.id.includes('DDX4') || sim.reichmannState.sgPct > 20);
+    const zVal = sim.cfg.z !== undefined ? sim.cfg.z : (sim.cfg.zSlice || 0);
 
-    // Pane 2: Crowded Dilute Bath with Ordered Surface Hydration H2O (Ribeiro Fig 5a left / Fig 6 left)
+    // Pane 2: Crowded Dilute Solute Bath (Ribeiro Fig 5a/b Left & Fig 6 Thermal Partial Unfolding)
     const fCtx = panes.fresh.getContext('2d');
     const FW = panes.fresh.width, FH = panes.fresh.height;
     fCtx.clearRect(0, 0, FW, FH);
-    const bgGrad = fCtx.createRadialGradient(FW * 0.5, FH * 0.5, 20, FW * 0.5, FH * 0.5, FW * 0.72);
-    bgGrad.addColorStop(0, '#f4f8fb');
-    bgGrad.addColorStop(1, '#dce7ef');
+    const bgGrad = fCtx.createRadialGradient(FW * 0.5, FH * 0.5, 25, FW * 0.5, FH * 0.5, FW * 0.72);
+    bgGrad.addColorStop(0, '#f8fbfd');
+    bgGrad.addColorStop(1, '#dce6ef');
     fCtx.fillStyle = bgGrad;
     fCtx.fillRect(0, 0, FW, FH);
 
-    // Grey macromolecular crowders (Ribeiro Fig 5 background)
-    const crowderCount = Math.round(18 + (sim.cfg.pegPct || 10) * 3.8);
+    // Translucent soft-lit macromolecular crowders
+    const crowderCount = Math.round(22 + (sim.cfg.pegPct || 10) * 3.5);
     for (let i = 0; i < crowderCount; i++) {
-      fCtx.fillStyle = i % 2 === 0 ? 'rgba(148, 163, 184, 0.36)' : 'rgba(100, 116, 139, 0.28)';
-      fCtx.beginPath();
-      fCtx.arc(28 + rng() * (FW - 56), 34 + rng() * (FH - 80), 12 + rng() * 18, 0, Math.PI * 2);
-      fCtx.fill();
+      const cx = 24 + rng() * (FW - 48), cy = 28 + rng() * (FH - 74), rad = 14 + rng() * 20;
+      const cg = fCtx.createRadialGradient(cx - rad * 0.3, cy - rad * 0.3, 2, cx, cy, rad);
+      cg.addColorStop(0, 'rgba(203, 213, 225, 0.65)');
+      cg.addColorStop(1, 'rgba(100, 116, 139, 0.30)');
+      fCtx.fillStyle = cg;
+      fCtx.beginPath(); fCtx.arc(cx, cy, rad, 0, Math.PI * 2); fCtx.fill();
     }
-    // Dispersed hydrated IDPs / partially unfolded monomers
-    const nMon = 11;
-    for (let i = 0; i < nMon; i++) {
-      const mx = 62 + rng() * (FW - 124), my = 66 + rng() * (FH - 132);
-      drawIdpRibbon(fCtx, mx, my, 21 + rng() * 6, rng() * Math.PI * 2, isHeatUnfold, isHeatUnfold ? '#b91c1c' : '#581c87', true);
+    for (let i = 0; i < 10; i++) {
+      drawGlobularAndIdpComplex(fCtx, 66 + rng() * (FW - 132), 66 + rng() * (FH - 134), 19 + rng() * 5, rng() * Math.PI * 2, isHeatUnfold, true);
     }
     if (hasRna) {
-      drawRnaHelix(fCtx, FW * 0.28, FH * 0.52, 68, -0.4);
-      drawRnaHelix(fCtx, FW * 0.74, FH * 0.44, 62, 0.65);
+      drawRnaHelix(fCtx, FW * 0.28, FH * 0.52, 72, -0.4);
+      drawRnaHelix(fCtx, FW * 0.74, FH * 0.44, 68, 0.65);
     }
     const waterVolPct = Number(sim.thermo.waterVolPct ?? sim.thermo.hydration?.water_vol_pct ?? sim.spec?.water_vol_pct ?? 70).toFixed(0);
-    drawScanlineAndScale(fCtx, FW, FH, ui.scanRatio, sim.physWidthUm, `Dilute Solute · Bound Hydration Ring (${waterVolPct}% cell H₂O)`, '#0284c7');
+    drawScanlineAndScale(fCtx, FW, FH, ui.scanRatio, sim.physWidthUm, `Dilute Solute · Bound Hydration Shells (${waterVolPct}% cell H₂O)`, '#0284c7');
 
-    // Pane 3: Crisp FRAP recovery kymograph synced to physical trace
-    renderFieldHiRes(panes.kymo, sim.kymo, sim.cfg.gridSize || 64, sim.kymoCols, ui.cmap, false);
+    // Pane 3: Crisp 1D Reaction-Diffusion FRAP Kymograph
+    renderCrispKymograph(sim, panes, ui);
 
-    // Pane 4: LLPS Condensed Coacervate Droplets Liberating Bulk H2O + RNA Scaffolds (Ribeiro Fig 5a/b right)
+    // Pane 4: LLPS Condensed Coacervates + Liberated Bulk H2O + RNA Scaffolds
     const aCtx = panes.aged.getContext('2d');
     const AW = panes.aged.width, AH = panes.aged.height;
     aCtx.clearRect(0, 0, AW, AH);
-    aCtx.fillStyle = '#eef6f9';
+    aCtx.fillStyle = '#eff7fb';
     aCtx.fillRect(0, 0, AW, AH);
 
-    for (let i = 0; i < Math.round(crowderCount * 0.8); i++) {
-      aCtx.fillStyle = 'rgba(148, 163, 184, 0.30)';
-      aCtx.beginPath();
-      aCtx.arc(24 + rng() * (AW - 48), 28 + rng() * (AH - 72), 11 + rng() * 15, 0, Math.PI * 2);
-      aCtx.fill();
+    for (let i = 0; i < Math.round(crowderCount * 0.75); i++) {
+      const cx = 24 + rng() * (AW - 48), cy = 28 + rng() * (AH - 72), rad = 12 + rng() * 17;
+      const cg = aCtx.createRadialGradient(cx - rad * 0.3, cy - rad * 0.3, 2, cx, cy, rad);
+      cg.addColorStop(0, 'rgba(203, 213, 225, 0.55)');
+      cg.addColorStop(1, 'rgba(100, 116, 139, 0.24)');
+      aCtx.fillStyle = cg;
+      aCtx.beginPath(); aCtx.arc(cx, cy, rad, 0, Math.PI * 2); aCtx.fill();
     }
 
-    const zVal = sim.cfg.z !== undefined ? sim.cfg.z : (sim.cfg.zSlice || 0);
     const sliceDrops = sim.droplets.filter(d => Math.abs(zVal - d.z) < d.r).slice(0, 6);
     if (sim.thermo.phaseSeparated && sliceDrops.length > 0) {
       sliceDrops.forEach((d, idx) => {
         const dz = zVal - d.z;
-        const rPx = Math.max(38, Math.sqrt(d.r * d.r - dz * dz) * AW * 0.45);
+        const rPx = Math.max(40, Math.sqrt(d.r * d.r - dz * dz) * AW * 0.45);
         const cx = (d.x + 1) * 0.5 * AW, cy = (1 - d.y) * 0.5 * AH;
-        const dg = aCtx.createRadialGradient(cx, cy, rPx * 0.1, cx, cy, rPx);
-        dg.addColorStop(0, 'rgba(124, 58, 237, 0.25)');
-        dg.addColorStop(0.82, 'rgba(88, 28, 135, 0.16)');
-        dg.addColorStop(1, 'rgba(217, 119, 6, 0.36)');
+        const dg = aCtx.createRadialGradient(cx, cy, rPx * 0.12, cx, cy, rPx);
+        dg.addColorStop(0, 'rgba(109, 40, 217, 0.28)');
+        dg.addColorStop(0.84, 'rgba(88, 28, 135, 0.16)');
+        dg.addColorStop(1, 'rgba(217, 119, 6, 0.42)');
         aCtx.fillStyle = dg;
         aCtx.beginPath(); aCtx.arc(cx, cy, rPx, 0, Math.PI * 2); aCtx.fill();
-        aCtx.strokeStyle = 'rgba(180, 83, 9, 0.65)'; aCtx.lineWidth = 1.8; aCtx.stroke();
+        aCtx.strokeStyle = 'rgba(180, 83, 9, 0.75)'; aCtx.lineWidth = 2; aCtx.stroke();
 
-        const innerCount = Math.min(8, Math.max(3, Math.round(rPx / 12)));
+        const innerCount = Math.min(7, Math.max(3, Math.round(rPx / 14)));
         for (let m = 0; m < innerCount; m++) {
           const ang = (m / innerCount) * Math.PI * 2 + idx;
-          const dist = rPx * 0.42 * rng();
-          drawIdpRibbon(aCtx, cx + Math.cos(ang) * dist, cy + Math.sin(ang) * dist, 15, ang, false, '#4c1d95', false);
+          const dist = rPx * 0.40 * rng();
+          drawGlobularAndIdpComplex(aCtx, cx + Math.cos(ang) * dist, cy + Math.sin(ang) * dist, 14, ang, isHeatUnfold, false);
         }
-        if (hasRna) drawRnaHelix(aCtx, cx, cy, rPx * 1.1, idx * 0.9);
+        if (hasRna) drawRnaHelix(aCtx, cx, cy, rPx * 1.15, idx * 0.85);
       });
     } else {
-      aCtx.fillStyle = '#0f172a';
-      aCtx.font = '700 13px sans-serif';
+      aCtx.fillStyle = '#0f172a'; aCtx.font = '700 13px sans-serif';
       aCtx.fillText('Sub-critical homogeneous phase (ΔG_demix > 0)', 62, AH * 0.48);
     }
 
-    // Liberated bulk H2O molecules released into cytoplasm (Delta S_H2O > 0)
-    const freeWaterCount = sim.thermo.phaseSeparated ? 64 : 18;
+    const freeWaterCount = sim.thermo.phaseSeparated ? 76 : 18;
     for (let w = 0; w < freeWaterCount; w++) {
-      drawWaterCluster(aCtx, 20 + rng() * (AW - 40), 22 + rng() * (AH - 68), 3.1, 0.88, false);
+      drawWaterCluster(aCtx, 20 + rng() * (AW - 40), 22 + rng() * (AH - 68), 3.1, 0.90, false);
     }
     const tdsVal = Number(sim.thermo.minusTdSH2OKj ?? sim.thermo.hydration?.minus_TdS_kJ ?? -2.21).toFixed(2);
     drawScanlineAndScale(aCtx, AW, AH, ui.scanRatio, sim.physWidthUm, `LLPS Released Bulk H₂O (-TΔS=${tdsVal} kJ/mol)`, '#15803d');
   }
 
-  function drawProteasomeBarrel(ctx, x, y, rosActive, label) {
+  function drawProteasome26S(ctx, x, y, rosActive, label) {
     ctx.save();
     ctx.translate(x, y);
-    // 20S catalytic core rings
-    const colors = rosActive ? ['#ea580c', '#c2410c', '#c2410c', '#ea580c'] : ['#db2777', '#0d9488', '#0d9488', '#db2777'];
-    [-12, -4, 4, 12].forEach((dy, i) => {
-      ctx.fillStyle = colors[i];
-      ctx.beginPath();
-      ctx.ellipse(0, dy, 13, 5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.8; ctx.stroke();
+    // 7-ring cylindrical 20S core barrel (alpha7 - beta7 - beta7 - alpha7) with 3D metallic sheen
+    const specs = rosActive
+      ? [['#ea580c', '#fed7aa'], ['#c2410c', '#fdba74'], ['#c2410c', '#fdba74'], ['#ea580c', '#fed7aa']]
+      : [['#be185d', '#fbcfe8'], ['#0f766e', '#99f6e4'], ['#0f766e', '#99f6e4'], ['#be185d', '#fbcfe8']];
+    [-16, -5, 6, 17].forEach((dy, i) => {
+      const g = ctx.createLinearGradient(-16, dy, 16, dy);
+      g.addColorStop(0, specs[i][0]); g.addColorStop(0.42, specs[i][1]); g.addColorStop(1, specs[i][0]);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.ellipse(0, dy, 16, 5.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 0.9; ctx.stroke();
     });
     if (!rosActive) {
-      // 19S regulatory cap attached on 26S proteasome during Normoxia
-      ctx.fillStyle = '#0284c7';
-      ctx.beginPath(); ctx.ellipse(0, -21, 14, 7, 0, 0, Math.PI * 2); ctx.fill();
+      // 19S ATPase lid & base regulatory particle capping 20S during Normoxia
+      const lg = ctx.createLinearGradient(-17, -28, 17, -28);
+      lg.addColorStop(0, '#0369a1'); lg.addColorStop(0.5, '#7dd3fc'); lg.addColorStop(1, '#0369a1');
+      ctx.fillStyle = lg;
+      ctx.beginPath(); ctx.roundRect(-16, -34, 32, 13, 6); ctx.fill();
+    } else {
+      // Cleaved peptide fragments exiting opened alpha-ring gate
+      ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 1.6;
+      [[-8, 30], [0, 34], [9, 29]].forEach(([px, py]) => {
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.quadraticCurveTo(px + 4, py + 6, px - 2, py + 11); ctx.stroke();
+      });
     }
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '700 10.5px monospace';
-    ctx.fillText(label, -26, 29);
+    ctx.fillStyle = '#f8fafc'; ctx.font = '700 10.5px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(label, 0, 48);
+    ctx.restore();
+  }
+
+  function drawHsp70Clamp5Nro(ctx, x, y, forcePN) {
+    ctx.save();
+    ctx.translate(x, y);
+    // NBD bilobe (teal, PDB 5NRO) + SBDbeta + HPD J-domain cap (gold) + Entropic pulling vector
+    drawShadedHelix(ctx, -10, -4, 18, 14, 0.1, '#0f766e', '#5eead4', '#134e4a');
+    drawShadedHelix(ctx, 10, -2, 16, 12, -0.2, '#0284c7', '#7dd3fc', '#0c4a6e');
+    drawShadedHelix(ctx, 0, 9, 14, 9, 0, '#d97706', '#fde68a', '#92400e');
+    ctx.fillStyle = '#7dd3fc'; ctx.font = '700 10.5px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`5NRO Hsp70+JD · ${forcePN} pN`, 0, 29);
     ctx.restore();
   }
 
@@ -445,143 +506,138 @@ const LlpsSliceRenderer = (() => {
         : (sim.reichmannState || { regime: 'Physiological Normoxia', atpPct: 100, polypPct: 2, p26sPct: 78, p20sPct: 22, holdasePct: 8, sgPct: 4 }));
     const isRos = ox.polypPct >= 18;
 
-    // Pane 2: Mogk (2018) Fig 1 Left Zones -> Ribosome -> Intermediates (nm) -> Aggregates (20-200 nm)
+    // Pane 2: Mogk (2018) Fig 1 Stage 1-2 Ultrastructural Cross-Section (Synthesis -> Intermediates -> 20-200 nm Aggregates)
     const fCtx = panes.fresh.getContext('2d');
     const FW = panes.fresh.width, FH = panes.fresh.height;
     fCtx.clearRect(0, 0, FW, FH);
 
     const colW = FW / 3;
     const colsMeta = [
-      { bg: '#dce8df', title: 'Synthesis / Fold', sub: '1-10 nm' },
-      { bg: '#e5e7eb', title: 'Un/Misfolded', sub: 'nm Interm.' },
-      { bg: '#d1d5db', title: 'Aggregates', sub: '20-200 nm' },
+      { top: '#dbe9e0', bot: '#c3dbc9', title: '1 · Ribosome / Fold', sub: '1–10 nm scale' },
+      { top: '#eef2f6', bot: '#cbd5e1', title: '2 · Intermediates', sub: 'nm Cleaved/Misfold' },
+      { top: '#e2e8f0', bot: '#94a3b8', title: '3 · Aggregates', sub: '20–200 nm Fibers' },
     ];
     colsMeta.forEach((cm, i) => {
-      fCtx.fillStyle = cm.bg;
-      fCtx.fillRect(i * colW + 4, 8, colW - 8, FH - 54);
-      fCtx.fillStyle = '#0f2922';
-      fCtx.font = '700 11.5px sans-serif';
-      fCtx.fillText(cm.title, i * colW + 12, 26);
-      fCtx.font = '600 10px monospace';
-      fCtx.fillStyle = '#475569';
-      fCtx.fillText(cm.sub, i * colW + 12, 40);
+      const cg = fCtx.createLinearGradient(0, 8, 0, FH - 48);
+      cg.addColorStop(0, cm.top); cg.addColorStop(1, cm.bot);
+      fCtx.fillStyle = cg;
+      fCtx.beginPath(); fCtx.roundRect(i * colW + 4, 8, colW - 8, FH - 56, 8); fCtx.fill();
+      fCtx.fillStyle = '#0f2922'; fCtx.font = '700 11.5px sans-serif'; fCtx.fillText(cm.title, i * colW + 12, 26);
+      fCtx.font = '600 10px monospace'; fCtx.fillStyle = '#475569'; fCtx.fillText(cm.sub, i * colW + 12, 40);
     });
 
-    // Ribosome + nascent -> folded
-    fCtx.fillStyle = '#b45309';
-    fCtx.beginPath(); fCtx.ellipse(46, 86, 18, 12, 0, 0, Math.PI * 2); fCtx.fill();
-    fCtx.beginPath(); fCtx.ellipse(46, 101, 22, 13, 0, 0, Math.PI * 2); fCtx.fill();
-    drawIdpRibbon(fCtx, 82, 108, 16, 0.3, true, '#334155', false);
-    fCtx.fillStyle = '#1f2937'; fCtx.font = '700 10px sans-serif';
-    fCtx.fillText('Ribosome', 22, 126);
-    drawIdpRibbon(fCtx, 84, 340, 22, 0.8, false, '#475569', false);
-    fCtx.fillText('Native fold', 56, 382);
+    // Col 1: Bilobed shaded 80S/70S ribosome + nascent loop + native ternary fold
+    const rGrad = fCtx.createRadialGradient(48, 86, 3, 52, 92, 28);
+    rGrad.addColorStop(0, '#fcd34d'); rGrad.addColorStop(1, '#92400e');
+    fCtx.fillStyle = rGrad;
+    fCtx.beginPath(); fCtx.ellipse(52, 86, 20, 12, 0, 0, Math.PI * 2); fCtx.fill();
+    fCtx.beginPath(); fCtx.ellipse(52, 102, 25, 14, 0, 0, Math.PI * 2); fCtx.fill();
+    drawGlobularAndIdpComplex(fCtx, 88, 224, 18, 0.3, false, false);
+    drawShadedHelix(fCtx, 74, 345, 42, 16, 0.4, '#475569', '#cbd5e1', '#1e293b');
+    drawShadedHelix(fCtx, 92, 355, 38, 16, -0.5, '#64748b', '#e2e8f0', '#334155');
+    fCtx.fillStyle = '#0f172a'; fCtx.font = '700 10.5px sans-serif';
+    fCtx.fillText('80S Ribosome', 18, 130); fCtx.fillText('Folding Interm.', 24, 260); fCtx.fillText('Native State', 46, 392);
 
-    // Intermediates column: cleaved blue helices, misfolded, unfolded
-    for (let r = 0; r < 3; r++) {
-      fCtx.fillStyle = '#1e40af';
-      fCtx.fillRect(colW + 28 + r * 14, 72 + r * 4, 9, 34);
-    }
-    drawIdpRibbon(fCtx, colW + 84, 210, 22, 0.2, true, '#c2410c', false);
-    drawIdpRibbon(fCtx, colW + 82, 330, 20, -0.5, true, '#b45309', false);
+    // Col 2: Cleaved helical fragments, misfolded oligomer & disordered unfolded polymer
+    drawShadedHelix(fCtx, colW + 52, 86, 12, 36, 0.1, '#1d4ed8', '#93c5fd', '#1e3a8a');
+    drawShadedHelix(fCtx, colW + 72, 90, 12, 36, -0.1, '#1d4ed8', '#93c5fd', '#1e3a8a');
+    drawGlobularAndIdpComplex(fCtx, colW + 82, 212, 20, 0.25, true, false);
+    drawGlobularAndIdpComplex(fCtx, colW + 80, 336, 19, -0.45, true, false);
 
-    // Aggregates 20-200 nm column: Amyloids w/ vs w/o disordered surface + disordered + ROS polyP/Hsp33
+    // Col 3: 20-200 nm Parallel cross-beta amyloid stacks & disordered clusters
     for (let k = 0; k < 5; k++) {
-      fCtx.fillStyle = '#1d4ed8';
-      fCtx.fillRect(colW * 2 + 24 + k * 21, 78, 15, 42);
+      drawShadedHelix(fCtx, colW * 2 + 26 + k * 21, 96, 15, 48, 0.04, '#1e40af', '#60a5fa', '#172554');
+    }
+    for (let k = 0; k < 5; k++) {
+      drawShadedHelix(fCtx, colW * 2 + 26 + k * 21, 204, 14, 44, -0.05, '#0369a1', '#7dd3fc', '#0c4a6e');
     }
     for (let k = 0; k < 14; k++) {
-      fCtx.fillStyle = k % 2 ? '#b45309' : '#334155';
-      fCtx.beginPath();
-      fCtx.arc(colW * 2 + 38 + rng() * 88, 290 + rng() * 76, 5 + rng() * 4, 0, Math.PI * 2);
-      fCtx.fill();
+      drawShadedHelix(fCtx, colW * 2 + 32 + rng() * 94, 294 + rng() * 82, 16, 10, rng() * Math.PI, '#c2410c', '#fdba74', '#7c2d12');
     }
+
     if (isRos) {
-      // Reichmann (2018) ROS response: Hsp33/Get3 + polyP chain shielding unfolding intermediates
-      fCtx.strokeStyle = '#7c3aed';
-      fCtx.lineWidth = 3;
+      // Reichmann polyP polymeric chain + Hsp33 holdase shielding intermediates
+      fCtx.strokeStyle = '#7c3aed'; fCtx.lineWidth = 3.2;
       fCtx.beginPath();
-      for (let i = 0; i < 8; i++) {
-        const px = colW + 18 + i * 24, py = 152 + (i % 2 ? 8 : -8);
+      for (let i = 0; i <= 10; i++) {
+        const px = colW + 14 + i * 24, py = 148 + (i % 2 ? 7 : -7);
         if (i === 0) fCtx.moveTo(px, py); else fCtx.lineTo(px, py);
       }
       fCtx.stroke();
-      fCtx.fillStyle = '#5b21b6'; fCtx.font = '700 10.5px monospace';
-      fCtx.fillText(`ROS polyP ${ox.polypPct}% · Hsp33 ${ox.holdasePct}%`, colW + 14, 144);
+      fCtx.fillStyle = '#4c1d95'; fCtx.font = '700 10.5px monospace';
+      fCtx.fillText(`ROS polyP ${ox.polypPct}% · Hsp33/Get3 ${ox.holdasePct}%`, colW + 12, 138);
     }
-    drawScanlineAndScale(fCtx, FW, FH, ui.scanRatio, sim.physWidthUm, `Mogk Stage 1-2 · ATP=${ox.atpPct}% · SG=${ox.sgPct}%`, '#16a34a');
+    drawScanlineAndScale(fCtx, FW, FH, ui.scanRatio, sim.physWidthUm, `Mogk Stage 1-3 · ATP=${ox.atpPct}% · SG=${ox.sgPct}%`, '#16a34a');
 
-    // Pane 3: Crisp FRAP kymograph
-    renderFieldHiRes(panes.kymo, sim.kymo, sim.cfg.gridSize || 64, sim.kymoCols, ui.cmap, false);
+    // Pane 3: Crisp 1D Reaction-Diffusion FRAP Kymograph
+    renderCrispKymograph(sim, panes, ui);
 
-    // Pane 4: Mogk Fig 1 Right -> Inclusions (>= 2 um), Hsp70(5NRO)+DnaJ Disaggregation, Autophagy (0.5-1 um), Exophers (>= 4 um), 26S/20S
+    // Pane 4: Mogk Fig 1 Right -> Inclusions (>= 2 um), Hsp70(5NRO), 26S/20S Proteasome, Autophagy (0.5-1 um) & Exophers (>= 4 um)
     const aCtx = panes.aged.getContext('2d');
     const AW = panes.aged.width, AH = panes.aged.height;
     aCtx.clearRect(0, 0, AW, AH);
     const darkCell = aCtx.createLinearGradient(0, 0, AW, AH);
-    darkCell.addColorStop(0, '#0c232b');
-    darkCell.addColorStop(1, '#102e35');
-    aCtx.fillStyle = darkCell;
-    aCtx.fillRect(0, 0, AW, AH);
+    darkCell.addColorStop(0, '#071b22'); darkCell.addColorStop(1, '#0e2c36');
+    aCtx.fillStyle = darkCell; aCtx.fillRect(0, 0, AW, AH);
 
-    // Inclusion >= 2 um (Top Left) + Sequestrosome (Bottom Left)
-    aCtx.save();
-    for (let s = 0; s < 14; s++) {
-      const ang = (s / 14) * Math.PI * 2;
-      aCtx.save();
-      aCtx.translate(125, 130);
-      aCtx.rotate(ang);
-      aCtx.fillStyle = s % 2 ? '#1e40af' : '#3b82f6';
-      aCtx.fillRect(10, -6, 36, 12);
-      aCtx.restore();
+    // Inclusion >= 2 um (shaded starburst beta-sheets)
+    for (let s = 0; s < 12; s++) {
+      const ang = (s / 12) * Math.PI * 2;
+      drawShadedHelix(aCtx, 128 + Math.cos(ang) * 32, 126 + Math.sin(ang) * 32, 34, 12, ang, '#1d4ed8', '#93c5fd', '#1e3a8a');
     }
     aCtx.fillStyle = '#e0f2fe'; aCtx.font = '700 11px sans-serif';
-    aCtx.fillText('Inclusion (>= 2 um)', 72, 66);
+    aCtx.fillText('Inclusion (≥ 2 μm · Cross-β)', 54, 60);
 
-    // Hsp70 (5NRO) + DNAJB1 + Hsp110 pulling arms when chaperone selected
-    const pullForce = sim.thermo.pullingForcePN || 0;
-    if (pullForce > 0) {
-      aCtx.strokeStyle = '#38bdf8'; aCtx.lineWidth = 2.6;
-      aCtx.beginPath(); aCtx.arc(125, 130, 56, 0.2, Math.PI * 1.5); aCtx.stroke();
-      aCtx.fillStyle = '#7dd3fc'; aCtx.font = '700 11px monospace';
-      aCtx.fillText(`5NRO Hsp70+JD ${pullForce} pN pull`, 58, 206);
-    }
+    // Hsp70 (PDB 5NRO) + DNAJB1 disaggregation motor
+    const pullForce = sim.thermo.pullingForcePN || 15;
+    drawHsp70Clamp5Nro(aCtx, 128, 206, pullForce);
 
-    // Exopher extrusion (>= 4 um) top-right
-    aCtx.strokeStyle = '#4ade80'; aCtx.lineWidth = 10;
-    aCtx.beginPath(); aCtx.arc(385, 118, 66, -Math.PI * 0.72, Math.PI * 0.75); aCtx.stroke();
-    aCtx.fillStyle = 'rgba(74, 222, 128, 0.14)'; aCtx.fill();
+    // Exopher membrane vesicle (>= 4 um) pinching off top right
+    const exGrad = aCtx.createRadialGradient(384, 122, 10, 384, 122, 72);
+    exGrad.addColorStop(0, 'rgba(34, 197, 94, 0.25)'); exGrad.addColorStop(1, 'rgba(22, 163, 74, 0.08)');
+    aCtx.fillStyle = exGrad; aCtx.strokeStyle = '#4ade80'; aCtx.lineWidth = 8;
+    aCtx.beginPath(); aCtx.arc(384, 122, 66, -Math.PI * 0.72, Math.PI * 0.76); aCtx.stroke(); aCtx.fill();
     for (let k = 0; k < 6; k++) {
-      aCtx.fillStyle = k % 2 ? '#1d4ed8' : '#d97706';
-      aCtx.fillRect(354 + (k % 3) * 18, 92 + Math.floor(k / 3) * 26, 12, 22);
+      drawShadedHelix(aCtx, 360 + (k % 3) * 20, 102 + Math.floor(k / 3) * 28, 12, 22, k * 0.5, k % 2 ? '#1d4ed8' : '#d97706', '#f8fafc', '#0f172a');
     }
-    aCtx.fillStyle = '#bbf7d0'; aCtx.font = '700 11px sans-serif';
-    aCtx.fillText('Exophers (>= 4 um)', 326, 208);
+    aCtx.fillStyle = '#bbf7d0'; aCtx.fillText('Exopher Budding (≥ 4 μm)', 316, 208);
 
-    // Autophagosome (0.5-1 um) + Acidic V-ATPase Lysosome fusion bottom-right (Shemesh + Mogk)
-    aCtx.strokeStyle = '#166534'; aCtx.lineWidth = 4;
-    aCtx.beginPath(); aCtx.arc(335, 345, 58, 0, Math.PI * 2); aCtx.stroke();
-    aCtx.fillStyle = 'rgba(34, 197, 94, 0.18)'; aCtx.fill();
-    aCtx.beginPath(); aCtx.arc(412, 345, 38, 0, Math.PI * 2); aCtx.stroke();
-    aCtx.fillStyle = 'rgba(244, 63, 94, 0.22)'; aCtx.fill();
-    // Protease pac-man icons inside acidic V-ATPase lysosome
-    aCtx.fillStyle = '#fb7185';
+    // Double-Membrane Autophagosome (0.5-1 um) + Acidic V-ATPase Lysosome fusion bottom-right
+    aCtx.strokeStyle = '#15803d'; aCtx.lineWidth = 4;
+    aCtx.fillStyle = 'rgba(22, 163, 74, 0.22)';
+    aCtx.beginPath(); aCtx.arc(328, 342, 54, 0, Math.PI * 2); aCtx.fill(); aCtx.stroke();
+    aCtx.strokeStyle = '#86efac'; aCtx.lineWidth = 1.6;
+    aCtx.beginPath(); aCtx.arc(328, 342, 47, 0, Math.PI * 2); aCtx.stroke();
+
+    aCtx.fillStyle = 'rgba(225, 29, 72, 0.26)'; aCtx.strokeStyle = '#fb7185'; aCtx.lineWidth = 3;
+    aCtx.beginPath(); aCtx.arc(410, 342, 38, 0, Math.PI * 2); aCtx.fill(); aCtx.stroke();
+    aCtx.fillStyle = '#fda4af';
     for (let p = 0; p < 5; p++) {
-      aCtx.beginPath();
-      aCtx.arc(398 + (p % 2) * 24, 326 + Math.floor(p / 2) * 18, 6, 0.4, Math.PI * 1.85);
-      aCtx.fill();
+      aCtx.beginPath(); aCtx.arc(394 + (p % 2) * 24, 326 + Math.floor(p / 2) * 16, 6.5, 0.35, Math.PI * 1.82); aCtx.fill();
     }
-    aCtx.fillStyle = '#dcfce7'; aCtx.fillText('Autophagy (0.5-1 um)', 282, 422);
+    aCtx.fillStyle = '#dcfce7'; aCtx.fillText('Autophagy (0.5–1 μm) + V-ATPase', 268, 418);
 
-    // Bottom Strip: Disaggregation -> 26S / 20S / i20S proteasome degradation
-    drawProteasomeBarrel(aCtx, 130, 355, isRos, isRos ? '20S / i20S ROS' : '26S Proteasome');
-    aCtx.strokeStyle = '#94a3b8'; aCtx.lineWidth = 1.8;
-    aCtx.beginPath(); aCtx.moveTo(125, 222); aCtx.lineTo(125, 310); aCtx.stroke();
-    aCtx.fillStyle = '#e2e8f0'; aCtx.font = '700 10.5px sans-serif';
-    aCtx.fillText('Disaggregation -> Clear', 44, 294);
-    aCtx.restore();
-
+    // Bottom Left: 26S vs ROS-shifted 20S/i20S Proteasome Barrel
+    drawProteasome26S(aCtx, 128, 342, isRos, isRos ? '20S / i20S (ROS Open)' : '26S Proteasome');
+    aCtx.strokeStyle = '#64748b'; aCtx.lineWidth = 1.6;
+    aCtx.beginPath(); aCtx.moveTo(128, 240); aCtx.lineTo(128, 300); aCtx.stroke();
     drawScanlineAndScale(aCtx, AW, AH, ui.scanRatio, sim.physWidthUm, `Clearance · 20S=${ox.p20sPct}% · 26S=${ox.p26sPct}%`, '#4ade80');
+  }
+
+  // Upgrade Pane 1 (#volume 520px) with 3D fibrillar internal inclusions & active mode badge
+  function enhance3DVolume(sim, panes) {
+    const vol = panes.vol;
+    if (!vol || !sim.thermo.phaseSeparated) return;
+    const ctx = vol.getContext('2d');
+    const W = vol.width, H = vol.height;
+    ctx.save();
+    ctx.fillStyle = 'rgba(5, 16, 21, 0.78)';
+    ctx.fillRect(W - 186, 12, 174, 24);
+    ctx.fillStyle = '#7dd3fc';
+    ctx.font = '700 10.5px monospace';
+    const ox = sim.reichmannState;
+    ctx.fillText(`ATP ${ox ? ox.atpPct : 100}% · ThS ${(sim.thermo.thsSignal * 100).toFixed(0)}% · z=${(sim.cfg.z || 0).toFixed(2)}`, W - 180, 28, 162);
+    ctx.restore();
   }
 
   function renderAll(explicitSim) {
@@ -613,6 +669,7 @@ const LlpsSliceRenderer = (() => {
     } else {
       drawConfocalMode(sim, panes, ui);
     }
+    enhance3DVolume(sim, panes);
   }
 
   function bindUi() {

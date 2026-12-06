@@ -165,6 +165,7 @@
       ['transport.html', '3D molecular transport & SPT lab'],
       ['audit.html', 'Cellpose & AlphaFold audit lab'],
       ['expression.html', 'Gene expression atlas (7,129 probes)'],
+      ['cellgemma.html', 'CellGemma E4B Perturbation Studio'],
       ['research.html', 'Calibration & utility benchmark'],
       ['language.html', 'Language & physics lab (EN/ES)'],
       ['linked.html', 'Linked protein explorer'],

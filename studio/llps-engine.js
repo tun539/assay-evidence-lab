@@ -1013,33 +1013,63 @@
 
     const areaPct = (densePixels / total) * 100.0;
 
-    // Pane 3: Scanline FRAP Recovery Kymograph I(u, t) along horizontal row `cfg.scanY` across t = 0..320 s
+    // Pane 3: Genuine 1D Reaction-Diffusion FRAP Recovery PDE along scanline y0 (t = 0..320 s)
+    // Solves dI/dt = d/du(D(u) dI/du) + k_ex(u) * (mobile * I_eq(u) - I)
     const kymoCols = 64;
     const kymo = new Float64Array(N * kymoCols);
     const tauRec = Math.max(3.0, thermo.tHalfS / Math.LN2);
     const scanRowOffset = cfg.scanY * N;
+
+    const eqLum = new Float64Array(N);
+    const diffU = new Float64Array(N);
+    const kEx = new Float64Array(N);
+    const Icur = new Float64Array(N);
+    const Inxt = new Float64Array(N);
 
     for (let col = 0; col < N; col++) {
       const freshVal = sliceFresh[scanRowOffset + col];
       const imm = sliceImmMap[scanRowOffset + col];
       const bVar = sliceBoundaryVar[scanRowOffset + col];
       const isDroplet = freshVal > 0.25;
-      // Boundary lag slows diffusion recovery along phase edge (Strom 2017 RICS 0.10 um^2/s)
-      const boundaryDrag = 1.0 + 1.8 * Math.max(0, bVar - 0.35);
-      const localTau = isDroplet ? tauRec * boundaryDrag : 2.2;
-      const mobile = isDroplet ? (1.0 - imm) : 0.98;
-      // Bleached central zone spans middle 60% of FOV along u; edges act as unbleached reservoir
+      const boundaryDrag = 1.0 + 2.2 * Math.max(0, bVar - 0.35);
+      const localTau = isDroplet ? tauRec * boundaryDrag : 2.5;
+      const mobile = isDroplet ? Math.max(0.04, 1.0 - imm) : 0.98;
+      const baseLum = isDroplet ? (0.34 + 0.66 * freshVal) : 0.24;
       const uNorm = -1.0 + (2.0 * (col + 0.5)) / N;
       const inBleachSpot = Math.abs(uNorm) < 0.72;
 
-      for (let ti = 0; ti < kymoCols; ti++) {
-        const tSec = (ti / (kymoCols - 1)) * 320.0;
-        const rec = inBleachSpot
-          ? (0.08 + mobile * (1.0 - Math.exp(-tSec / localTau)))
-          : 0.96;
-        // Scale fluorescence intensity by condensate presence + normalized baseline contrast
-        const baseLum = isDroplet ? (0.35 + 0.65 * freshVal) : 0.26;
-        kymo[col * kymoCols + ti] = Math.max(0.02, Math.min(1.0, baseLum * rec));
+      eqLum[col] = baseLum;
+      // Local normalized spatial diffusivity slows sharply across N&B borders & immobile fibrillar cores
+      diffU[col] = isDroplet ? Math.max(0.008, 0.14 * mobile / boundaryDrag) : 0.42;
+      kEx[col] = (1.0 / localTau) * (isDroplet ? 0.85 : 1.15);
+      // Initial post-bleach state (0.08 residual inside Gaussian laser bleach profile, bright exterior reservoir)
+      const bleachMask = inBleachSpot ? 0.08 + 0.88 * Math.exp(-Math.pow((0.72 - Math.abs(uNorm)) / 0.10, 2) * 2.5) * (Math.abs(uNorm) > 0.60 ? 0.5 : 0.0) : 0.96;
+      Icur[col] = baseLum * Math.min(0.96, bleachMask);
+      kymo[col * kymoCols + 0] = Math.max(0.02, Math.min(1.0, Icur[col]));
+    }
+
+    const totalSec = 320.0;
+    const subSteps = 6;
+    const dtStep = (totalSec / (kymoCols - 1)) / subSteps;
+    for (let ti = 1; ti < kymoCols; ti++) {
+      for (let sub = 0; sub < subSteps; sub++) {
+        for (let c = 0; c < N; c++) {
+          const cl = Math.max(0, c - 1), cr = Math.min(N - 1, c + 1);
+          const dl = 0.5 * (diffU[c] + diffU[cl]);
+          const dr = 0.5 * (diffU[c] + diffU[cr]);
+          const fluxL = dl * (Icur[c] - Icur[cl]);
+          const fluxR = dr * (Icur[cr] - Icur[c]);
+          // Bounded CFL diffusion + exchange recovery
+          const lapTerm = 0.14 * (fluxR - fluxL);
+          const freshVal = sliceFresh[scanRowOffset + c];
+          const mobileTarget = (freshVal > 0.25 ? Math.max(0.04, 1.0 - sliceImmMap[scanRowOffset + c]) : 0.98) * eqLum[c] + 0.06 * eqLum[c];
+          const reactTerm = Math.min(0.45, kEx[c] * dtStep) * (mobileTarget - Icur[c]);
+          Inxt[c] = Math.max(0.02, Math.min(1.0, Icur[c] + lapTerm + reactTerm));
+        }
+        Icur.set(Inxt);
+      }
+      for (let c = 0; c < N; c++) {
+        kymo[c * kymoCols + ti] = Icur[c];
       }
     }
 
