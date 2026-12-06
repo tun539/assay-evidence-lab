@@ -126,6 +126,10 @@ const SwitchesDeck = (() => {
             <p style="margin:3px 0 0;font-size:12.5px;color:#476257">Reproduces quantitative figures from Ribeiro (2019), Kityk (2018 · PDB 5NRO), Reichmann &amp; Mogk (2018), León-Ortiz (2018 Fig 1/2/5), Babinchak (2020), Schwarz (2018), Sepulveda (2018), Avci (2018), Shemesh (2018), Jee (2018), &amp; Dunlap (2018).</p>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:100%;min-width:0">
+            <select id="sd-cg-pert" class="tw-btn" style="display:none;min-height:32px;font-size:12px;max-width:100%" aria-label="CellGemma perturbation selector">
+              ${typeof CellGemmaEngine !== 'undefined' && CellGemmaEngine.PERTURBATIONS ? CellGemmaEngine.PERTURBATIONS.map(p => `<option value="${p.id}">${p.shortName} · ${p.modality}</option>`).join('') : ''}
+            </select>
+            <a id="sd-cg-link" class="tw-btn" href="cellgemma.html" style="display:none;min-height:32px;font-size:12px;text-decoration:none;align-items:center">CellGemma E4B Studio →</a>
             <select id="sd-subfig" class="tw-btn" style="min-height:32px;font-size:12px;max-width:100%" aria-label="Sub-figure selector">
               <option value="fig2">León-Ortiz Fig 2 (Helicases &amp; DAPI 6 vs 12)</option>
               <option value="fig1">León-Ortiz Fig 1 (mIn1 &amp; NHEJ/TMEJ)</option>
@@ -186,15 +190,22 @@ const SwitchesDeck = (() => {
       document.getElementById('sd-hsp-val').textContent = `${hsp} nM`;
       const sfEl = document.getElementById('sd-subfig');
       if (sfEl) sfEl.style.display = activeTab === 'leon' ? 'inline-block' : 'none';
+      const cgSel = document.getElementById('sd-cg-pert');
+      const cgLink = document.getElementById('sd-cg-link');
+      if (cgSel) cgSel.style.display = activeTab === 'cellgemma' ? 'inline-block' : 'none';
+      if (cgLink) cgLink.style.display = activeTab === 'cellgemma' ? 'inline-flex' : 'none';
 
       let svgHtml = '';
+      let cgRun = null;
       if (activeTab === 'leon' && F) svgHtml = F.renderLeonOrtizPanel(sub);
       else if (activeTab === 'kityk' && F) svgHtml = F.renderKityk5Nro();
       else if (activeTab === 'reichmann' && F) svgHtml = F.renderReichmannMogk(ros);
       else if (activeTab === 'ribeiro' && F) svgHtml = F.renderRibeiroEnergy(sim ? sim.thermo : null);
       else if (activeTab === 'babinchak' && F) svgHtml = F.renderBabinchakAvciShemesh();
       else if (activeTab === 'cellgemma' && F) {
-        const cgRun = typeof CellGemmaEngine !== 'undefined' ? CellGemmaEngine.simulatePerturbation({ perturbationId: 'hocl_oxidative_stress' }) : null;
+        const defaultPert = (document.getElementById('redox-state')?.value || 'normoxia') !== 'normoxia' ? 'hocl_oxidative_stress' : 'heatshock_dnajb1_oe';
+        const pertId = cgSel && cgSel.value ? cgSel.value : defaultPert;
+        cgRun = typeof CellGemmaEngine !== 'undefined' ? CellGemmaEngine.simulatePerturbation({ perturbationId: pertId }) : null;
         svgHtml = F.renderCellGemmaPanel(cgRun);
       }
       else if (activeTab === 'uprosome') svgHtml = renderSchwarzUprSvg('uprosome', serum, mek, hsp);
@@ -206,7 +217,11 @@ const SwitchesDeck = (() => {
       const upr = solveUprPoint(hsp);
       const tel = document.getElementById('sd-telemetry');
       if (tel) {
-        tel.textContent = `Tab: ${activeTab.toUpperCase()} | ROS ATP=${100 - 50 * ros / 100}% polyP=${(2 + 38 * ros / 100).toFixed(0)}% | HSP47 Xbp1=${upr.xbp1SplicingFold}x | Schwarz Thr=${mek ? '0.68' : '0.84'}`;
+        if (activeTab === 'cellgemma' && cgRun) {
+          tel.textContent = `CellGemma E4B [${cgRun.decoder.name}] Pearson Δ r=${cgRun.pearsonDelta.toFixed(3)} (vs 0.327) | Tokens: ${cgRun.residualTokens.slice(0, 5).join(' ')}`;
+        } else {
+          tel.textContent = `Tab: ${activeTab.toUpperCase()} | ROS ATP=${100 - 50 * ros / 100}% polyP=${(2 + 38 * ros / 100).toFixed(0)}% | HSP47 Xbp1=${upr.xbp1SplicingFold}x | Schwarz Thr=${mek ? '0.68' : '0.84'}`;
+        }
       }
     };
 
@@ -217,7 +232,7 @@ const SwitchesDeck = (() => {
         redraw();
       });
     });
-    ['sd-subfig', 'sd-ros', 'sd-serum', 'sd-hsp', 'sd-mek'].forEach(id => {
+    ['sd-subfig', 'sd-cg-pert', 'sd-ros', 'sd-serum', 'sd-hsp', 'sd-mek'].forEach(id => {
       document.getElementById(id)?.addEventListener('input', redraw);
       document.getElementById(id)?.addEventListener('change', redraw);
     });
