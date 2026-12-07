@@ -19,6 +19,8 @@
     cbMode: false,
     leftTab: 'daspappu',
     rightTab: 'layering',
+    mechStep: 3,
+    mechTimer: null,
     selectedResidue: 1,
     tablePage: 0,
     tablePageSize: 15,
@@ -107,6 +109,8 @@
       name: c.name || c.title || c.id,
       family: c.family || c.group || c.category || 'Curated LLPS Construct',
       uniprot: c.uniprot || c.uniprotId || c.uniprot_id || 'P35637',
+      geneSymbol: c.geneSymbol || c.gene_symbol || '',
+      alphagenomeUrl: c.alphagenomeUrl || c.alphagenome_url || '',
       pdbIds: Array.isArray(pdbList) ? pdbList : (c.pdb ? [c.pdb] : []),
       docIds: Array.isArray(docList) ? docList : (c.docId ? [c.docId] : ['DOC-02']),
       linkedLlpsId: c.linkedLlpsId || c.linked_llps_id || 'TAU_2N4R',
@@ -264,6 +268,14 @@
       a2.href = `structure.html?protein=${encodeURIComponent(c.linkedStructureId)}`;
       a2.textContent = `Structure (${c.linkedStructureId})`;
       linksEl.append(a1, ' · ', a2);
+      if (c.alphagenomeUrl) {
+        const a3 = document.createElement('a');
+        a3.href = c.alphagenomeUrl;
+        a3.target = '_blank';
+        a3.rel = 'noopener noreferrer';
+        a3.textContent = `AlphaGenome Atlas (${c.geneSymbol || c.uniprot})`;
+        linksEl.append(' · ', a3);
+      }
     }
     const link3d = get('link-llps-3d');
     if (link3d) link3d.href = `llps.html?construct=${encodeURIComponent(c.linkedLlpsId)}`;
@@ -341,11 +353,26 @@
       ph: state.env.pH,
       clientKey: state.clientKey,
     });
+    const mechanism = E.simulateLlpsMechanism(activeSeq, {
+      rawSeqB: partner.sequence,
+      ph: state.env.pH,
+      saltMM: state.env.saltMM,
+      rnaRatio: state.env.rnaRatio,
+      atpMm: state.env.atpMm,
+      hexPct: state.env.hexPct,
+      tempC: state.env.tempC,
+      proteostasis: state.proteostasis,
+      rosLoad: state.env.rosPct / 100.0,
+      c0UM: state.env.c0UM,
+      mutationTag: construct.mutationTag,
+      clientKey: state.clientKey,
+    });
 
-    state.lastResult = { construct, partner, activeSeq, ...res, layering };
+    state.lastResult = { construct, partner, activeSeq, ...res, layering, mechanism };
 
     renderKpis();
     renderResidueTrack();
+    renderMechanismStage();
     renderLeftPlot();
     renderRightStage();
     renderBenchmarkTable();
@@ -438,6 +465,7 @@
       pills.appendChild(b);
     });
 
+    renderResidueProfileSvg();
     const insp = get('residue-inspector');
     if (insp && m.residues.length) {
       const idx = Math.max(1, Math.min(m.residues.length, state.selectedResidue));
@@ -448,6 +476,333 @@
         : ' · No steric-zipper/LARKS motif overlap';
       insp.textContent = `Residue ${res.name} (${res.aa}${res.index}) · Class: ${res.clsLabel} · q(pH ${state.env.pH.toFixed(1)}) = ${res.qCont >= 0 ? '+' : ''}${res.qCont.toFixed(3)} · KD = ${res.kd.toFixed(1)}${motifTxt}`;
     }
+  }
+
+  function renderResidueProfileSvg() {
+    const svg = get('residue-profile-svg');
+    const patchRow = get('sticker-patches-row');
+    const r = state.lastResult;
+    if (!svg || !r || !r.mechanism) return;
+    const prof = r.mechanism.profile;
+    const L = prof.length || 1;
+    const W = 760, H = 128, padL = 44, padR = 14, padT = 28, padB = 22;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    svg.replaceChildren();
+    svgEl(svg, 'rect', { x: 0, y: 0, width: W, height: H, fill: '#fbfdfb', rx: 6 });
+    const yMid = padT + ph * 0.58;
+    svgEl(svg, 'line', { x1: padL, y1: yMid, x2: W - padR, y2: yMid, stroke: '#d6e3dc', 'stroke-width': 1 });
+
+    // 1. Sliding-window local charge bars (+/-) around yMid
+    const step = Math.max(1, Math.ceil(L / 180));
+    for (let i = 0; i < L; i += step) {
+      const x = padL + (i / Math.max(1, L - 1)) * pw;
+      const q = prof.local_charge[i] || 0;
+      const barH = Math.min(ph * 0.36, Math.abs(q) * ph * 0.48);
+      if (barH > 0.8) {
+        svgEl(svg, 'rect', {
+          x: x - 1.5,
+          y: q >= 0 ? yMid - barH : yMid,
+          width: Math.max(2.2, pw / Math.max(20, L / step) - 0.5),
+          height: barH,
+          fill: q >= 0 ? 'rgba(37, 99, 235, 0.32)' : 'rgba(220, 38, 38, 0.32)',
+        });
+      }
+    }
+
+    // 2. Sticker density curve (teal) and LSPT nucleation risk curve (crimson)
+    const ptsSticker = [];
+    const ptsRisk = [];
+    for (let i = 0; i < L; i += step) {
+      const x = padL + (i / Math.max(1, L - 1)) * pw;
+      const ys = padT + ph - (prof.local_sticker_density[i] || 0) * ph;
+      const yr = padT + ph - (prof.lspt_nucleation_risk[i] || 0) * ph;
+      ptsSticker.push(`${x.toFixed(1)},${ys.toFixed(1)}`);
+      ptsRisk.push(`${x.toFixed(1)},${yr.toFixed(1)}`);
+    }
+    if (ptsSticker.length >= 2) {
+      svgEl(svg, 'polyline', { fill: 'none', stroke: '#0f766e', 'stroke-width': 2.0, points: ptsSticker.join(' ') });
+      svgEl(svg, 'polyline', { fill: 'none', stroke: '#e11d48', 'stroke-width': 1.5, 'stroke-dasharray': '4,3', points: ptsRisk.join(' ') });
+    }
+
+    // Selected residue marker
+    const selIdx = Math.max(1, Math.min(L, state.selectedResidue)) - 1;
+    const selX = padL + (selIdx / Math.max(1, L - 1)) * pw;
+    const selY = padT + ph - (prof.local_sticker_density[selIdx] || 0) * ph;
+    svgEl(svg, 'line', { x1: selX, y1: padT, x2: selX, y2: padT + ph, stroke: '#f59e0b', 'stroke-width': 1.4 });
+    svgEl(svg, 'circle', { cx: selX, cy: selY, r: 4.2, fill: '#f59e0b', stroke: '#0f172a', 'stroke-width': 1.1 });
+
+    svgEl(svg, 'text', { x: padL, y: 11, fill: '#0f766e', 'font-size': 10, 'font-weight': 700 },
+      `Sticker Profile (teal) · Charge Blocks (± blue/red) · LSPT Zippers (crimson dashed) · Valence f_eff=${prof.sticker_valence.toFixed(1)} · p_c=${prof.percolation_pc.toFixed(3)}`);
+    svgEl(svg, 'text', { x: 8, y: padT + 8, fill: '#475569', 'font-size': 9.2 }, '1.0');
+    svgEl(svg, 'text', { x: 8, y: padT + ph, fill: '#475569', 'font-size': 9.2 }, '0.0');
+    svgEl(svg, 'text', { x: padL, y: H - 5, fill: '#475569', 'font-size': 9.2 }, 'N-term (1)');
+    svgEl(svg, 'text', { x: W - padR, y: H - 5, 'text-anchor': 'end', fill: '#475569', 'font-size': 9.2 }, `C-term (${L})`);
+
+    if (patchRow) {
+      patchRow.replaceChildren();
+      const patches = prof.sticker_patches || [];
+      if (patches.length) {
+        patches.slice(0, 8).forEach(p => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'lg-patch-chip';
+          btn.textContent = `${p.start}–${p.end} ${p.dominant_driver} (u=${p.peak_sticker.toFixed(2)})`;
+          btn.onclick = () => {
+            state.selectedResidue = p.start;
+            renderResidueTrack();
+          };
+          patchRow.appendChild(btn);
+        });
+      }
+    }
+  }
+
+  function renderCellGemmaCoupling(r) {
+    const cgEl = get('cg-llps-readout');
+    const cgLink = get('link-cellgemma');
+    const llpsLink = get('link-llps-3d');
+    const CG = typeof window !== 'undefined' ? window.CellGemmaEngine : null;
+    if (!CG || !r) return '';
+
+    const prot = String(state.proteostasis || 'none').toLowerCase();
+    const cId = String(r.construct?.id || '').toUpperCase();
+    const list = CG.PERTURBATIONS || [];
+    const findBy = rx => list.find(p => rx.test(`${p.id} ${p.name || ''}`))?.id;
+
+    let pertId = 'heatshock_dnajb1_oe';
+    if (prot === 'lipoamide') pertId = 'lipoamide_sg_rescue';
+    else if (prot === 'kapbeta2') pertId = 'fus_tardbp_kd_vcc';
+    else if (prot === 'polyp' || Number(state.env?.rosPct || 0) >= 25) {
+      pertId = findBy(/hocl|oxid|ros|arsenite/i) || 'lipoamide_sg_rescue';
+    } else if (cId.includes('ERN1')) {
+      pertId = findBy(/bip|ire1|upr/i) || pertId;
+    } else if (cId.includes('NPM1')) {
+      pertId = 'actd_nucleolar_shutoff';
+    } else if (prot === 'hsp70_hsp110' || prot === 'hsp70_hsp104' || prot === 'shsp') {
+      pertId = 'heatshock_dnajb1_oe';
+    }
+
+    const sim = CG.simulatePerturbation({ perturbationId: pertId, matchAssay: true, modelMode: 'cellgemma' });
+    const toks = (sim.residualTokens || []).slice(0, 4).join(' ');
+    const regime = sim.llpsImpact?.regime || sim.perturbation.shortName;
+    if (cgLink) cgLink.href = `cellgemma.html?pert=${encodeURIComponent(sim.perturbation.id)}`;
+    if (llpsLink && llpsLink.href) {
+      const baseHref = llpsLink.getAttribute('href').split('&pert=')[0];
+      llpsLink.setAttribute('href', `${baseHref}&pert=${encodeURIComponent(sim.perturbation.id)}&proteostasis=${encodeURIComponent(prot)}`);
+    }
+    const summaryText = `CellGemma E4B (${sim.decoder.name}) · ${sim.perturbation.shortName} · Pearson Δ r=${sim.pearsonDelta.toFixed(3)} · Tokens: ${toks} → ${regime}`;
+    if (cgEl) cgEl.textContent = summaryText;
+    return `<p style="margin:6px 0 0;font-size:11.5px;color:#0d4b3f;font-weight:600">CellGemma E4B (r=${sim.pearsonDelta.toFixed(3)} · ${esc(toks)}) → ${esc(regime)}</p>`;
+  }
+
+  function renderMechanismStage() {
+    const r = state.lastResult;
+    const cvs = get('mechanism-canvas');
+    const detailEl = get('mech-stage-detail');
+    const chipEl = get('mech-percolation-chip');
+    const sumEl = get('mech-summary-line');
+    if (!r || !r.mechanism || !cvs) return;
+    const mech = r.mechanism;
+    const step = Math.max(1, Math.min(5, state.mechStep || 3));
+    const stObj = mech.stages[step - 1] || mech.stages[0];
+
+    document.querySelectorAll('[data-mech-step]').forEach(btn => {
+      btn.setAttribute('aria-selected', String(Number(btn.dataset.mechStep) === step));
+    });
+    if (chipEl) {
+      chipEl.textContent = `${mech.percolated ? 'Percolated' : 'Sub-Percolated'} · p=${mech.p_bond.toFixed(3)} vs p_c=${mech.profile.percolation_pc.toFixed(3)}`;
+    }
+    if (sumEl) {
+      sumEl.textContent = audienceText(
+        `Stage ${step}/5 (${stObj.phase_state}): see how sticky amino acids pull protein chains out of water into layered droplets.`,
+        `Stage ${step}/5 (${stObj.title}): ${stObj.phase_state} · ${mech.demix_regime}.`,
+        `Stage ${step}/5 · ${stObj.summary}`
+      );
+    }
+    if (detailEl) {
+      const mPairs = Object.entries(stObj.metrics || {}).map(([k, v]) => `<div><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join('');
+      const stageNotes = [
+        'Weak polyampholyte / polyelectrolyte chains remain hydrated by tetrahedral solvent cages (Rg/R_coil sets hydrophobic & sticker exposure).',
+        'Planar Arg–Tyr cation–pi, Tyr–Tyr pi–pi, and opposite-charge block bridges form while expelling ordered water (-T*DeltaS < 0).',
+        'Once chi_eff > chi_c and [C0] > c_sat, sticker bond density crosses Rubinstein–Semenov p_c to nucleate or spinodally demix droplets.',
+        'Dissimilar scaffolds minimize total interfacial energy when S_B = gamma_AC - (gamma_AB + gamma_BC) > 0, wrapping core A inside dynamic shell B.',
+        'LARKS/steric-zipper motifs slow chain exchange into viscoelastic gels/cross-beta fibrils unless ATP chaperones (15–32 pN) extract monomers.',
+      ];
+      const cgHtml = renderCellGemmaCoupling(r);
+      detailEl.innerHTML = `
+        <div>
+          <span class="tw-pane-tag" style="background:#0d4b3f;color:#fff;margin-bottom:6px;display:inline-block">STAGE ${step} / 5 · ${esc(stObj.phase_state)}</span>
+          <h3 style="margin:4px 0 6px;font-size:15px;color:#0e372d">${esc(stObj.title)}</h3>
+          <p style="margin:0 0 6px">${esc(stObj.summary)}</p>
+          <p style="margin:0;font-size:12px;color:#3d5e54">${esc(stageNotes[step - 1])}</p>
+          ${cgHtml}
+        </div>
+        <div class="lg-mech-kv">${mPairs}</div>
+      `;
+    }
+
+    // Draw synchronized 5-stage molecular canvas using safe Canvas2D primitives
+    const ctx = cvs.getContext('2d');
+    const W = cvs.width || 680, H = cvs.height || 250;
+    ctx.clearRect(0, 0, W, H);
+    const bg = ctx.createRadialGradient(W * 0.35, H * 0.48, 20, W * 0.5, H * 0.5, W * 0.72);
+    bg.addColorStop(0, '#0c2934');
+    bg.addColorStop(1, '#041117');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle 5-column pipeline header boxes at top
+    const colW = (W - 24) / 5;
+    for (let s = 1; s <= 5; s++) {
+      const bx = 12 + (s - 1) * colW;
+      ctx.fillStyle = s === step ? 'rgba(45, 212, 191, 0.24)' : 'rgba(15, 45, 56, 0.65)';
+      ctx.fillRect(bx + 2, 8, colW - 4, 24);
+      ctx.fillStyle = s === step ? '#5ce1e6' : '#8cbab2';
+      ctx.font = s === step ? 'bold 11px monospace' : '10.5px monospace';
+      ctx.fillText(`S${s}: ${['Hydr', 'Bridge', 'Demix', 'Layer', 'LSPT'][s - 1]}`, bx + 10, 24);
+    }
+
+    // Active stage zoomed molecular mechanics on left/center (x=28..420, y=46..235)
+    const cx = 215, cy = 144;
+    const seqSample = (r.activeSeq || 'SYGQ').slice(0, 24);
+    const drawChain = (x0, y0, len, amp, freq, isCondensed) => {
+      ctx.strokeStyle = isCondensed ? '#94a3b8' : '#64748b';
+      ctx.lineWidth = isCondensed ? 2.2 : 1.8;
+      ctx.beginPath();
+      const pts = [];
+      for (let i = 0; i <= 14; i++) {
+        const px = x0 - len * 0.5 + (i / 14) * len;
+        const py = y0 + Math.sin(i * freq + amp) * (isCondensed ? 16 : 9);
+        pts.push([px, py]);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      pts.forEach(([px, py], idx) => {
+        const aa = seqSample[idx % seqSample.length];
+        const isArom = aa === 'Y' || aa === 'F' || aa === 'W';
+        const isCat = aa === 'R' || aa === 'K';
+        const isAni = aa === 'D' || aa === 'E';
+        ctx.fillStyle = isArom ? '#facc15' : (isCat ? '#38bdf8' : (isAni ? '#fb7185' : '#94a3b8'));
+        ctx.beginPath();
+        ctx.arc(px, py, isArom || isCat || isAni ? 4.2 : 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      return pts;
+    };
+
+    if (step === 1) {
+      const p1 = drawChain(cx, cy - 16, 260, 0.2, 0.7, false);
+      // Structured tetrahedral water shells haloing chain
+      p1.forEach(([px, py], i) => {
+        if (i % 2 === 0) {
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(px, py - 14, 5, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(px, py + 14, 5, 0, Math.PI * 2); ctx.stroke();
+        }
+      });
+      ctx.fillStyle = '#bae6fd';
+      ctx.font = 'bold 11.5px monospace';
+      ctx.fillText(`Hydrated Monomer · Rg/Rcoil=${mech.rg_over_rcoil.toFixed(2)} · Cage H2O=${mech.water_shell_pct.toFixed(0)}%`, 32, H - 18);
+    } else if (step === 2) {
+      const pTop = drawChain(cx, cy - 30, 230, 0.4, 1.3, true);
+      const pBot = drawChain(cx, cy + 22, 230, 2.2, 1.3, true);
+      // Cation-pi & pi-pi dashed sticker bridges + released free water droplets outward
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2.0;
+      for (let i = 2; i <= 12; i += 3) {
+        ctx.beginPath(); ctx.moveTo(pTop[i][0], pTop[i][1]); ctx.lineTo(pBot[i][0], pBot[i][1]); ctx.stroke();
+      }
+      ctx.fillStyle = '#38bdf8';
+      [[52, 74], [362, 68], [58, 210], [372, 206], [210, 56]].forEach(([wx, wy]) => {
+        ctx.beginPath(); ctx.arc(wx, wy, 5.2, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.fillStyle = '#fde68a';
+      ctx.font = 'bold 11.5px monospace';
+      ctx.fillText(`Sticker Bridges (R-Y, Y-Y) + Water Expulsion (-T*dS=${r.driving.minus_TdS_H2O_kJ.toFixed(2)} kJ/mol)`, 32, H - 18);
+    } else if (step === 3) {
+      const dg = ctx.createRadialGradient(cx, cy, 12, cx, cy, 78);
+      dg.addColorStop(0, mech.percolated ? '#2dd4bf' : '#64748b');
+      dg.addColorStop(1, 'rgba(13, 84, 96, 0.25)');
+      ctx.fillStyle = dg;
+      ctx.beginPath(); ctx.arc(cx, cy, 76, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#5ce1e6'; ctx.lineWidth = 2.4; ctx.stroke();
+      drawChain(cx, cy - 18, 108, 0.6, 1.6, true);
+      drawChain(cx, cy + 16, 108, 2.0, 1.6, true);
+      // Dilute monomer escape equilibrium arrow
+      drawChain(78, 140, 56, 0.1, 0.8, false);
+      ctx.fillStyle = '#a7f3d0';
+      ctx.font = 'bold 11.5px monospace';
+      ctx.fillText(`${mech.demix_regime} (${r.driving.enrichment.toFixed(1)}x enrich)`, 32, H - 18);
+    } else if (step === 4) {
+      // Nested Core-Shell topology driven by S_A / S_B
+      const lay = r.layering;
+      const shellR = 78, coreR = 42;
+      if (lay.topology.includes('Janus')) {
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.42)';
+        ctx.beginPath(); ctx.arc(cx - 28, cy, 56, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.2; ctx.stroke();
+        ctx.fillStyle = 'rgba(45, 212, 191, 0.42)';
+        ctx.beginPath(); ctx.arc(cx + 28, cy, 56, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 2.2; ctx.stroke();
+      } else {
+        ctx.fillStyle = lay.S_B > 0 ? 'rgba(45, 212, 191, 0.28)' : 'rgba(245, 158, 11, 0.28)';
+        ctx.beginPath(); ctx.arc(cx, cy, shellR, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = lay.S_B > 0 ? '#2dd4bf' : '#fbbf24'; ctx.lineWidth = 2.4; ctx.stroke();
+        ctx.fillStyle = lay.S_B > 0 ? 'rgba(245, 158, 11, 0.72)' : 'rgba(45, 212, 191, 0.72)';
+        ctx.beginPath(); ctx.arc(cx, cy, coreR, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2.0; ctx.stroke();
+      }
+      ctx.fillStyle = '#34d399';
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const cr = lay.client_kp > 2 ? 22 : 60;
+        ctx.beginPath(); ctx.arc(cx + Math.cos(a) * cr, cy + Math.sin(a) * cr, 3.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#99f6e4';
+      ctx.font = 'bold 11.5px monospace';
+      ctx.fillText(`${lay.topology} · S_B=${lay.S_B.toFixed(2)} · Client Kp=${lay.client_kp.toFixed(2)}`, 32, H - 18);
+    } else {
+      // Stage 5: Cross-beta steric zipper arrest + chaperone disaggregase
+      ctx.strokeStyle = '#fb7185';
+      ctx.lineWidth = 3.2;
+      for (let row = -3; row <= 3; row++) {
+        ctx.beginPath();
+        ctx.moveTo(cx - 56, cy + row * 12);
+        ctx.lineTo(cx + 56, cy + row * 12);
+        ctx.stroke();
+      }
+      if (r.aging.chaperone_force_pN > 0) {
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.arc(cx + 78, cy - 10, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 78, cy + 16, 13, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#fda4af';
+      ctx.font = 'bold 11.5px monospace';
+      ctx.fillText(`${r.aging.aging_regime} · F48=${(r.aging.final_state.F * 100).toFixed(0)}% · Pull ${r.aging.chaperone_force_pN.toFixed(0)} pN`, 32, H - 18);
+    }
+
+    // Right column on mechanism canvas: quantitative bar telemetry
+    const rx = 435;
+    ctx.fillStyle = '#e2f6f0';
+    ctx.font = 'bold 11.5px monospace';
+    ctx.fillText('Live Energetic & State Bars', rx, 56);
+    const bars = [
+      ['Cat-pi', Math.min(1, r.driving.u_catpi / 2.5), '#38bdf8', `${r.driving.u_catpi.toFixed(2)}`],
+      ['Pi-pi', Math.min(1, r.driving.u_pipi / 2.5), '#facc15', `${r.driving.u_pipi.toFixed(2)}`],
+      ['p_bond', mech.p_bond, '#2dd4bf', `${mech.p_bond.toFixed(3)}`],
+      ['F(48h)', r.aging.final_state.F, '#fb7185', `${(r.aging.final_state.F * 100).toFixed(0)}%`],
+    ];
+    bars.forEach(([lbl, frac, col, valStr], i) => {
+      const yy = 74 + i * 38;
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '11px monospace';
+      ctx.fillText(`${lbl}: ${valStr}`, rx, yy);
+      ctx.fillStyle = '#12333e';
+      ctx.fillRect(rx, yy + 6, 215, 11);
+      ctx.fillStyle = col;
+      ctx.fillRect(rx, yy + 6, Math.max(4, Math.min(215, frac * 215)), 11);
+    });
   }
 
   function renderLeftPlot() {
@@ -1136,10 +1491,14 @@
         const measText = item.value !== undefined ? `${item.value} ${item.unit ?? ''} (${item.condition ?? item.source ?? ''})`.trim() : '';
         const bodyText = item.summary || item.mechanism || item.description || item.caption || item.panels || measText;
         const meta = item.doi || item.pdbId || item.pdb || item.chemblId || item.uniprot || item.attribution || item.docId || '';
+        const chemInfo = item.physchem
+          ? `<div style="margin-top:4px;font-family:monospace;font-size:10.8px;color:#7ee8ef">${esc(item.physchem.formula)} · MW ${esc(item.physchem.mw_da)} Da · TPSA ${esc(item.physchem.tpsa_A2)} A² · HBD ${item.physchem.hbd}/HBA ${item.physchem.hba}</div>`
+          : '';
         card.innerHTML = `<span class="lg-corpus-tag">${esc(idTag)}</span>`
           + (meta ? `<span class="lg-corpus-tag">${esc(meta)}</span>` : '')
           + `<strong>${esc(title)}</strong>`
           + `<div>${esc(bodyText)}</div>`
+          + chemInfo
           + (kind === 'figures' ? buildPlateSvgHtml(idTag) : '');
         listEl.appendChild(card);
       });
@@ -1353,6 +1712,29 @@
       });
     });
 
+    document.querySelectorAll('[data-mech-step]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mechStep = Number(btn.dataset.mechStep) || 1;
+        renderMechanismStage();
+      });
+    });
+    get('mech-play-btn')?.addEventListener('click', () => {
+      const btn = get('mech-play-btn');
+      if (state.mechTimer) {
+        clearInterval(state.mechTimer);
+        state.mechTimer = null;
+        if (btn) btn.textContent = '▶ Play Stages 1→5';
+      } else {
+        state.mechStep = (state.mechStep % 5) + 1;
+        renderMechanismStage();
+        if (btn) btn.textContent = '⏸ Pause Cascade';
+        state.mechTimer = setInterval(() => {
+          state.mechStep = (state.mechStep % 5) + 1;
+          renderMechanismStage();
+        }, 1250);
+      }
+    });
+
     document.querySelectorAll('[data-rtab]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.rightTab = btn.dataset.rtab;
@@ -1438,6 +1820,15 @@
     wireEvents();
     const params = typeof window !== 'undefined' && window.location ? new URLSearchParams(window.location.search) : null;
     const reqId = params ? params.get('construct') : null;
+    const reqProt = params ? params.get('proteostasis') : null;
+    const reqStep = params ? Number(params.get('step')) : NaN;
+    if (reqProt && E.PROTEOSTASIS_MODES[reqProt] && get('proteostasis-select')) {
+      state.proteostasis = reqProt;
+      get('proteostasis-select').value = reqProt;
+    }
+    if (Number.isFinite(reqStep) && reqStep >= 1 && reqStep <= 5) {
+      state.mechStep = reqStep;
+    }
     const initial = reqId && getConstructList().some(c => c.id === reqId) ? reqId : getConstructList()[0].id;
     if (get('construct-select')) get('construct-select').value = initial;
     loadConstruct(initial);

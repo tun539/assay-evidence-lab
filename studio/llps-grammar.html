@@ -162,6 +162,10 @@
       <span class="lg-leg-chip"><span class="lg-leg-dot" style="background:var(--lg-spc-bg);border-color:var(--lg-spc-bd)"></span>Flexible Spacer (G, P, A, T)</span>
       <span class="lg-leg-chip"><span class="lg-leg-dot" style="background:var(--lg-hyd-bg);border-color:var(--lg-hyd-bd)"></span>Hydrophobic / Redox (V, I, L, M, C)</span>
     </div>
+    <div class="lg-profile-wrap">
+      <svg id="residue-profile-svg" viewBox="0 0 760 128" role="img" aria-label="Sliding-window residue sticker density, charge block pattern, and LSPT risk track"></svg>
+    </div>
+    <div id="sticker-patches-row" class="lg-patch-row" aria-label="Detected contiguous sticker-spacer domain blocks"></div>
     <div id="residue-strip" class="lg-res-strip" role="listbox" aria-label="Residue tiles"></div>
     <div id="motif-pills" class="lg-motif-row" aria-label="Detected structural motifs"></div>
     <div id="residue-inspector" class="lg-res-inspect">Select any residue above to inspect its position, biophysical class, Henderson–Hasselbalch charge q(pH), and overlapping LARKS/zipper/PY-NLS motif.</div>
@@ -198,6 +202,33 @@
       <span class="tw-kpi-label">Layering &amp; 48h Fate</span>
       <span id="kpi-regime" class="tw-verdict good">Core–Shell (S_B &gt; 0)</span>
       <span id="kpi-regime-sub" class="tw-kpi-sub">L / G / F @ 48 h</span>
+    </div>
+  </section>
+
+  <!-- Interactive 5-Stage Amino-Acid LLPS & Phase-Layering Mechanism Walkthrough -->
+  <section id="llps-mechanism-section" class="tw-card" aria-label="Five-stage amino-acid LLPS and core-shell phase-layering cascade">
+    <div class="kw-section-head">
+      <div>
+        <h2>Mechanistic Amino-Acid LLPS &amp; Core–Shell Phase Layering Cascade</h2>
+        <p id="mech-summary-line">Trace how stickers along this polypeptide chain shed structured cage waters, percolate across the binodal, wet partner scaffolds (S_i), and age or clear under ATP disaggregases.</p>
+      </div>
+      <div class="lg-mech-actions">
+        <button id="mech-play-btn" class="tw-btn" type="button">▶ Play Stages 1→5</button>
+        <span id="mech-percolation-chip" class="tw-spec-chip">Sticker Percolation p_bond vs p_c</span>
+      </div>
+    </div>
+    <div id="mech-steps-bar" class="lg-mech-steps" role="tablist" aria-label="Five mechanistic stages of amino-acid LLPS">
+      <button type="button" class="lg-mech-tab" data-mech-step="1" aria-selected="false">1 · Hydrated Chain (Rg, κ, Ω)</button>
+      <button type="button" class="lg-mech-tab" data-mech-step="2" aria-selected="false">2 · Sticker Bridging &amp; ΔS_H2O</button>
+      <button type="button" class="lg-mech-tab" data-mech-step="3" aria-selected="true">3 · Binodal &amp; Percolation (p_c)</button>
+      <button type="button" class="lg-mech-tab" data-mech-step="4" aria-selected="false">4 · Core–Shell Wetting (S_A / S_B)</button>
+      <button type="button" class="lg-mech-tab" data-mech-step="5" aria-selected="false">5 · LARKS / Zippers &amp; Disaggregase</button>
+    </div>
+    <div class="lg-mech-grid">
+      <div class="lg-mech-canvas-box">
+        <canvas id="mechanism-canvas" width="680" height="250" aria-label="Molecular animation of amino-acid LLPS separation and core-shell layering"></canvas>
+      </div>
+      <div id="mech-stage-detail" class="lg-mech-detail">Select a mechanistic stage above to inspect per-residue driving energetics and multiphase interfacial tension.</div>
     </div>
   </section>
 
@@ -240,7 +271,7 @@
             <option value="docs">18 Literature Documents (DOC-01..DOC-18)</option>
             <option value="figures">16 Reference Figure Plates (IMG-01..IMG-16)</option>
             <option value="motifs">90 Structural Motifs (LARKS / Zippers / NLS)</option>
-            <option value="modulators">130 Proteostasis &amp; Small-Molecule Modulators</option>
+            <option value="modulators">136 Proteostasis &amp; Small-Molecule Modulators</option>
             <option value="measurements">750 Experimental Measurements</option>
           </select>
           <input id="corpus-search" type="search" placeholder="Search DOI, protein, PDB, ChEMBL..." aria-label="Search corpus records" style="flex:1 1 160px">
@@ -326,11 +357,12 @@
       </div>
       <div id="grammar-challenge" class="tr-challenge-grid"></div>
       <div id="grammar-feedback" class="tw-explain" style="margin-top:8px"></div>
+      <div id="cg-llps-readout" class="tw-explain" style="margin-top:8px"></div>
       <div class="tw-actions-footer">
         <a id="link-llps-3d" class="tw-btn primary" href="llps.html?construct=FUS_G156E">Open in 3D/FRAP LLPS Lab →</a>
         <a id="link-structure" class="tw-btn" href="structure.html?protein=8AW3">3D Structure Studio →</a>
         <a class="tw-btn" href="condensates.html">Multiscale Condensates →</a>
-        <a class="tw-btn" href="cellgemma.html">CellGemma Perturbations →</a>
+        <a id="link-cellgemma" class="tw-btn" href="cellgemma.html">CellGemma Perturbations →</a>
         <a class="tw-btn" href="simulation.html">MD Force Fields →</a>
         <a class="tw-btn" href="atomistic.html">Atomistic ML →</a>
         <a class="tw-btn" href="training.html?train=ml5-llps-grammar-gbdt">Training Foundry →</a>
@@ -349,6 +381,7 @@
 <script src="studio-ui.js"></script>
 <script src="llps-grammar-data.js"></script>
 <script src="llps-grammar-engine.js"></script>
+<script src="cellgemma-engine.js"></script>
 <script src="llps-grammar-workbench.js"></script>
 <script src="studio-nav.js"></script>
 </body>

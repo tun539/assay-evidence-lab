@@ -99,6 +99,26 @@ const CellGemmaEngine = (() => {
       decoderId: 'parse', modality: 'Cytokine', bridgeHref: 'expression.html', paper: 'Parse-10M & Reichmann i20S',
       deltas: { PSMB8: 2.55, PSMA5: 1.12, HSP90AA1: 0.78, ERN1: 0.64, CDK2: -0.42, MSH2: 0.38 },
     },
+    {
+      id: 'lipoamide_sg_rescue', shortName: 'Lipoamide SG Rescue', name: 'Lipoamide 12.5 μM -> FUS/G3BP1 Stress Granule Fluidity Rescue',
+      decoderId: 'l1000', modality: 'Small Molecule', bridgeHref: 'llps-grammar.html?construct=FUS_G156E&proteostasis=lipoamide&step=5', paper: 'LINCS L1000 & Xue (2025) DOC-02',
+      deltas: { PRDX1: 1.95, NFE2L2: 1.78, HSPA8: 1.25, EIF2AK1: -2.05, G3BP1: -1.68, DDIT3: -1.62, ATF4: -1.38, FUS: -0.92, MAPT: -0.95, TARDBP: -0.84, SQSTM1: -0.76 },
+    },
+    {
+      id: 'fus_tardbp_kd_vcc', shortName: 'FUS+TARDBP CRISPRi', name: 'FUS + TARDBP Dual Knockdown -> RNP Scaffold Depletion',
+      decoderId: 'vcc', modality: 'CRISPRi', bridgeHref: 'llps.html?construct=FUS_WT', paper: 'Virtual Cell Challenge & Wang (2018) DOC-04',
+      deltas: { FUS: -2.52, TARDBP: -2.42, G3BP1: -1.18, SQSTM1: -0.78, SERPINH1: -0.65, DNAJB1: -0.72, XBP1: 0.92, ERN1: 1.15, EIF2AK1: -0.88, CDK2: -0.94 },
+    },
+    {
+      id: 'actd_nucleolar_shutoff', shortName: 'Actinomycin D (Pol I)', name: 'Actinomycin D 50 nM -> Nucleolar FIB1/NPM1 Cap Collapse',
+      decoderId: 'emeraldbay', modality: 'Small Molecule', bridgeHref: 'llps-grammar.html?construct=NPM1_WT&step=4', paper: 'EmeraldBay & Feric (2016) DOC-05',
+      deltas: { DDIT3: 2.05, ATF4: 1.74, HSPA8: 1.48, ERN1: 1.25, FUS: 1.55, CDK2: -2.28, BAG3: 1.38, SQSTM1: 1.28, EIF2AK1: 1.42, NFE2L2: 1.18 },
+    },
+    {
+      id: 'tisch_tumor_niche', shortName: 'TISCH Tumor Hypoxia', name: 'Clinical Tumor Microenvironment -> HSP90 + BiP + i20S Niche',
+      decoderId: 'tisch', modality: 'Clinical ScRNA', bridgeHref: 'expression.html', paper: 'TISCH / Dong Tumor Atlas & Sepulveda UPR',
+      deltas: { HSP90AA1: 2.35, HSPA5: 2.15, PSMB8: 2.02, ERN1: 1.76, CDK2: 1.48, RTEL1: -1.35, BAG3: 1.42, XBP1: 1.65, NFE2L2: 1.45, SQSTM1: 1.24, MAPT: -1.05 },
+    },
   ];
 
   function seededRng(seed) {
@@ -175,6 +195,61 @@ const CellGemmaEngine = (() => {
       });
     }
 
+    const predMap = Object.fromEntries(geneRows.map(r => [r.gene, r.predLfc]));
+    const chapDrive = ((predMap.HSPA8 || 0) + (predMap.DNAJB1 || 0) + (predMap.HSPH1 || 0)) / 3.0;
+    const rosDrive = ((predMap.NFE2L2 || 0) + (predMap.PRDX1 || 0) + (predMap.EIF2AK1 || 0) + (predMap.PSMA5 || 0)) / 4.0;
+    const uprDrive = ((predMap.ERN1 || 0) + (predMap.XBP1 || 0) + (predMap.SERPINH1 || 0) - (predMap.HSPA5 || 0)) / 4.0;
+    const htrecDrive = (predMap.MSH2 || 0) - (predMap.RTEL1 || 0);
+
+    let llpsRegime = 'Basal Proteostasis Homeostasis';
+    let targetConstruct = 'TAU_2N4R';
+    let targetProteostasis = 'none';
+    if (pert.id === 'lipoamide_sg_rescue') {
+      llpsRegime = 'Stress Granule Fluidization (Lipoamide -> Low L/G/F Arrest)';
+      targetConstruct = 'FUS_G156E';
+      targetProteostasis = 'lipoamide';
+    } else if (chapDrive >= 0.9) {
+      llpsRegime = 'Active Hsp70+DNAJB1+Hsp110 Disaggregation (15 pN Pulling)';
+      targetConstruct = 'TAU_2N4R';
+      targetProteostasis = 'hsp70_hsp110';
+    } else if (rosDrive >= 0.8) {
+      llpsRegime = 'HOCl Oxidative Stress: -50% ATP, +40% polyP & 20S Proteasome';
+      targetConstruct = 'FUS_G156E';
+      targetProteostasis = 'polyp';
+    } else if (pert.id === 'actd_nucleolar_shutoff') {
+      llpsRegime = 'Nucleolar rRNA Depletion -> FIB1/NPM1 Cap Layering Inversion';
+      targetConstruct = 'NPM1_WT';
+      targetProteostasis = 'none';
+    } else if (pert.id === 'fus_tardbp_kd_vcc') {
+      llpsRegime = 'RNP Scaffold Depletion -> Raised Apparent c_sat';
+      targetConstruct = 'FUS_WT';
+      targetProteostasis = 'kapbeta2';
+    } else if (uprDrive <= -0.6) {
+      llpsRegime = 'BiP Lock on IRE1alpha-NLD -> Blunted ER UPRosome Clustering';
+      targetConstruct = 'ERN1_IRE1_NLD';
+      targetProteostasis = 'none';
+    } else if (htrecDrive >= 1.5) {
+      llpsRegime = 'RTEL1 Loss -> 27x Ht-REC Homeologous Recombination Surge';
+      targetConstruct = 'FUS_LCD_WT';
+      targetProteostasis = 'none';
+    } else if ((predMap.BAG3 || 0) > 1.2) {
+      llpsRegime = '26S Proteasome Block -> Compensatory BAG3/p62 Aggrephagy';
+      targetConstruct = 'SNCA_SYN';
+      targetProteostasis = 'shsp';
+    }
+
+    const llpsImpact = {
+      regime: llpsRegime,
+      chapDrive: Number(chapDrive.toFixed(3)),
+      rosDrive: Number(rosDrive.toFixed(3)),
+      uprDrive: Number(uprDrive.toFixed(3)),
+      htrecDrive: Number(htrecDrive.toFixed(3)),
+      targetConstruct,
+      targetProteostasis,
+      llpsHref: `llps.html?construct=${encodeURIComponent(targetConstruct === 'NPM1_WT' || targetConstruct === 'FUS_WT' ? 'FUS_G156E' : targetConstruct)}&pert=${encodeURIComponent(pert.id)}`,
+      grammarHref: `llps-grammar.html?construct=${encodeURIComponent(targetConstruct)}&proteostasis=${encodeURIComponent(targetProteostasis)}&step=5`,
+    };
+
     return {
       spec: SPEC,
       perturbation: pert,
@@ -189,6 +264,7 @@ const CellGemmaEngine = (() => {
       residualTokens,
       topGenes: sortedResidual,
       decoders: DECODERS,
+      llpsImpact,
       cells,
     };
   }

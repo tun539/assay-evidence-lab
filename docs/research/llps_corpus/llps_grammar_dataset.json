@@ -6,7 +6,7 @@
     "baselineConstructs": 15,
     "baselineBroadestRecords": 312,
     "constructExpansionFactor": 10.0,
-    "parameterizedExpansionFactor": 14.08,
+    "parameterizedExpansionFactor": 14.1,
     "counts": {
       "corpusDocuments": 18,
       "corpusFigures": 23,
@@ -21,9 +21,9 @@
       "structuralMotifs": 93,
       "phaseLayeringSystems": 45,
       "experimentalMeasurements": 782,
-      "proteostasisAndModulators": 132,
-      "totalCuratedRecords": 1844,
-      "totalParameterizedEntries": 4394
+      "proteostasisAndModulators": 136,
+      "totalCuratedRecords": 1848,
+      "totalParameterizedEntries": 4398
     }
   },
   "corpusDocuments": [
@@ -8156,6 +8156,8 @@
       "name": "Human Tau 2N4R WT (441 aa)",
       "family": "Baseline 15 \u00b7 Kanaan 2020 (Tau)",
       "uniprot": "P10636-8",
+      "geneSymbol": "MAPT",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000186868&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "5O3L",
         "6QJH"
@@ -8188,6 +8190,8 @@
       "name": "Tau P301L FTDP-17 Mutant (441 aa)",
       "family": "Baseline 15 \u00b7 Kanaan 2020 (Tau)",
       "uniprot": "P10636-8",
+      "geneSymbol": "MAPT",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000186868&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "5O3L",
         "6QJH"
@@ -8219,6 +8223,8 @@
       "name": "Tau AT8 Phosphomimetic (S199E/S202E/T205E)",
       "family": "Baseline 15 \u00b7 Kanaan 2020 (Tau)",
       "uniprot": "P10636-8",
+      "geneSymbol": "MAPT",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000186868&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "5O3L"
       ],
@@ -8249,6 +8255,8 @@
       "name": "Tau NTMT Construct (1-380)",
       "family": "Baseline 15 \u00b7 Kanaan 2020 (Tau)",
       "uniprot": "P10636-8",
+      "geneSymbol": "MAPT",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000186868&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "5O3L"
       ],
@@ -8279,6 +8287,8 @@
       "name": "Tau Isolated MTBR Negative Control (225-380)",
       "family": "Baseline 15 \u00b7 Kanaan 2020 (Tau)",
       "uniprot": "P10636-8",
+      "geneSymbol": "MAPT",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000186868&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "5O3L"
       ],
@@ -8309,6 +8319,8 @@
       "name": "Drosophila HP1a (Su(var)205, 206 aa)",
       "family": "Baseline 15 \u00b7 Strom 2017 (HP1a)",
       "uniprot": "P05205",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [
         "3KUP"
       ],
@@ -8339,6 +8351,8 @@
       "name": "Human HP1alpha (CBX5, 191 aa)",
       "family": "Baseline 15 \u00b7 Strom 2017 (HP1a)",
       "uniprot": "P45973",
+      "geneSymbol": "CBX5",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=CBX5&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "3I3C"
       ],
@@ -8369,6 +8383,8 @@
       "name": "FUS ALS Mutant G156E (526 aa)",
       "family": "Baseline 15 \u00b7 Xue 2025 / Babinchak 2020",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "6BWZ",
         "5XRR"
@@ -8401,6 +8417,8 @@
       "name": "Human TDP-43 Full-Length (414 aa)",
       "family": "Baseline 15 \u00b7 Babinchak 2020 (TDP-43)",
       "uniprot": "Q13148",
+      "geneSymbol": "TARDBP",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000120948&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "6N37",
         "7KWZ"
@@ -8432,6 +8450,8 @@
       "name": "Human hnRNPA1-B Isoform (372 aa)",
       "family": "Baseline 15 \u00b7 Babinchak 2020 (hnRNPA1)",
       "uniprot": "P09651",
+      "geneSymbol": "HNRNPA1",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=HNRNPA1&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "7BX7"
       ],
@@ -8463,6 +8483,8 @@
       "name": "Human alpha-Synuclein WT (140 aa)",
       "family": "Baseline 15 \u00b7 Xue 2025 (alpha-Syn)",
       "uniprot": "P37840",
+      "geneSymbol": "SNCA",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=SNCA&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "1XQ8",
         "6A6B"
@@ -8495,6 +8517,8 @@
       "name": "Human MED1 Transcriptional IDR (948-1581)",
       "family": "Baseline 15 \u00b7 Xue 2025 (Super-Enhancer)",
       "uniprot": "Q15648",
+      "geneSymbol": "MED1",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=MED1&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-02"
@@ -8523,6 +8547,8 @@
       "name": "Human DDX4 N-Terminal IDR (1-236)",
       "family": "Baseline 15 \u00b7 Ribeiro 2019 (Hydration)",
       "uniprot": "Q9NQI0",
+      "geneSymbol": "DDX4",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=DDX4&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-05",
@@ -8552,6 +8578,8 @@
       "name": "SPARK PKA Phase-Separation Reporter (HOTag3/6)",
       "family": "Baseline 15 \u00b7 Zhang 2018 (SPARK)",
       "uniprot": "ENGINEERED_SPARK_PKA",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-11"
@@ -8580,6 +8608,8 @@
       "name": "Neurospora FRQ Circadian IDR (989 aa)",
       "family": "Baseline 15 \u00b7 Dunlap 2018 (Clock IDR)",
       "uniprot": "P19970",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-13"
@@ -8608,6 +8638,8 @@
       "name": "Das-Pappu sv1 (EK)25 (kappa=0.0009)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV1",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -8637,6 +8669,8 @@
       "name": "Das-Pappu sv2 (EK)25 (kappa=0.0013)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV2",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -8666,6 +8700,8 @@
       "name": "Das-Pappu sv3 (EK)25 (kappa=0.0016)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV3",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -8695,6 +8731,8 @@
       "name": "Das-Pappu sv4 (EK)25 (kappa=0.0019)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV4",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -8724,6 +8762,8 @@
       "name": "Das-Pappu sv5 (EK)25 (kappa=0.0021)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV5",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -8753,6 +8793,8 @@
       "name": "Das-Pappu sv6 (EK)25 (kappa=0.0022)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV6",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -8782,6 +8824,8 @@
       "name": "Das-Pappu sv7 (EK)25 (kappa=0.0024)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV7",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -8811,6 +8855,8 @@
       "name": "Das-Pappu sv8 (EK)25 (kappa=0.0025)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV8",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -8840,6 +8886,8 @@
       "name": "Das-Pappu sv9 (EK)25 (kappa=0.0028)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV9",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -8869,6 +8917,8 @@
       "name": "Das-Pappu sv10 (EK)25 (kappa=0.0042)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV10",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -8898,6 +8948,8 @@
       "name": "Das-Pappu sv11 (EK)25 (kappa=0.0045)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV11",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -8927,6 +8979,8 @@
       "name": "Das-Pappu sv12 (EK)25 (kappa=0.0048)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV12",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -8956,6 +9010,8 @@
       "name": "Das-Pappu sv13 (EK)25 (kappa=0.0059)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV13",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -8985,6 +9041,8 @@
       "name": "Das-Pappu sv14 (EK)25 (kappa=0.0062)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV14",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -9014,6 +9072,8 @@
       "name": "Das-Pappu sv15 (EK)25 (kappa=0.0085)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV15",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -9043,6 +9103,8 @@
       "name": "Das-Pappu sv16 (EK)25 (kappa=0.0728)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV16",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -9072,6 +9134,8 @@
       "name": "Das-Pappu sv17 (EK)25 (kappa=0.1390)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV17",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -9101,6 +9165,8 @@
       "name": "Das-Pappu sv18 (EK)25 (kappa=0.2052)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV18",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -9130,6 +9196,8 @@
       "name": "Das-Pappu sv19 (EK)25 (kappa=0.2707)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV19",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -9159,6 +9227,8 @@
       "name": "Das-Pappu sv20 (EK)25 (kappa=0.3393)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV20",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -9188,6 +9258,8 @@
       "name": "Das-Pappu sv21 (EK)25 (kappa=0.4123)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV21",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -9217,6 +9289,8 @@
       "name": "Das-Pappu sv22 (EK)25 (kappa=0.4762)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV22",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -9246,6 +9320,8 @@
       "name": "Das-Pappu sv23 (EK)25 (kappa=0.5328)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV23",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -9275,6 +9351,8 @@
       "name": "Das-Pappu sv24 (EK)25 (kappa=0.5965)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV24",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -9304,6 +9382,8 @@
       "name": "Das-Pappu sv25 (EK)25 (kappa=0.6697)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV25",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -9333,6 +9413,8 @@
       "name": "Das-Pappu sv26 (EK)25 (kappa=0.7263)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV26",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -9362,6 +9444,8 @@
       "name": "Das-Pappu sv27 (EK)25 (kappa=0.7982)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV27",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -9391,6 +9475,8 @@
       "name": "Das-Pappu sv28 (EK)25 (kappa=0.8710)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV28",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -9420,6 +9506,8 @@
       "name": "Das-Pappu sv29 (EK)25 (kappa=0.9191)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV29",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -9449,6 +9537,8 @@
       "name": "Das-Pappu sv30 (EK)25 (kappa=1.0000)",
       "family": "Das & Pappu 2013 (sv1-sv30)",
       "uniprot": "SYNTH_SV30",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -9478,6 +9568,8 @@
       "name": "FUS Prion-Like LCD WT (1-214)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "6BWZ",
         "5XRR"
@@ -9510,6 +9602,8 @@
       "name": "FUS Full-Length WT (526 aa)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "6BWZ",
         "5XRR"
@@ -9542,6 +9636,8 @@
       "name": "EWSR1 Prion-Like LCD (1-264)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "Q01844",
+      "geneSymbol": "EWSR1",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=EWSR1&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -9570,6 +9666,8 @@
       "name": "TAF15 Prion-Like LCD (1-208)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "Q92804",
+      "geneSymbol": "TAF15",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=TAF15&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -9598,6 +9696,8 @@
       "name": "hnRNPA1 A1-LCD WT (186-320)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P09651-2",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [
         "7BX7"
       ],
@@ -9629,6 +9729,8 @@
       "name": "FUS LCD Y->S (All Tyr -> Ser)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -9657,6 +9759,8 @@
       "name": "FUS LCD Y->F (Tyr -> Phe)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -9685,6 +9789,8 @@
       "name": "FUS LCD Y->W (Tyr -> Trp)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -9713,6 +9819,8 @@
       "name": "FUS LCD Half Y->S (50% Tyr -> Ser)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -9741,6 +9849,8 @@
       "name": "FUS LCD R->K (Arg -> Lys)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -9769,6 +9879,8 @@
       "name": "FUS LCD R->A (Arg -> Ala)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -9797,6 +9909,8 @@
       "name": "FUS LCD R->G (Arg -> Gly)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -9825,6 +9939,8 @@
       "name": "FUS LCD 50% D->R (Cation-Pi Gain)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -9853,6 +9969,8 @@
       "name": "FUS LCD +6 Y/F (S/G->Y/F Boost)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -9881,6 +9999,8 @@
       "name": "FUS LCD Q->N Spacer Swap",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -9909,6 +10029,8 @@
       "name": "FUS LCD Q->G H-Bond Removal",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -9937,6 +10059,8 @@
       "name": "FUS LCD S->A Spacer Stiffening",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -9965,6 +10089,8 @@
       "name": "FUS LCD Aro+ (+8 Aromatics)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -9993,6 +10119,8 @@
       "name": "FUS LCD Aro- (50% Aromatics Removed)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -10021,6 +10149,8 @@
       "name": "FUS LCD AroPatch (Bimodal Clusters)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -10049,6 +10179,8 @@
       "name": "FUS LCD AroPerfect (Uniform Spacing)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -10077,6 +10209,8 @@
       "name": "FUS LCD ALS Mutant G156E (1-214)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "6BWZ"
       ],
@@ -10108,6 +10242,8 @@
       "name": "FUS Full-Length R->K (Wang 2018)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -10136,6 +10272,8 @@
       "name": "FUS Full-Length R->A (Wang 2018)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -10164,6 +10302,8 @@
       "name": "FUS Full-Length Y->S (Wang 2018)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -10192,6 +10332,8 @@
       "name": "FUS Full-Length K->R (Cation-pi Gain)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -10220,6 +10362,8 @@
       "name": "FUS Truncated Delta-PY-NLS (1-509)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P35637",
+      "geneSymbol": "FUS",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000089280&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -10248,6 +10392,8 @@
       "name": "hnRNPA1 A1-LCD Aro+ (+8 Aromatics)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P09651-2",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -10276,6 +10422,8 @@
       "name": "hnRNPA1 A1-LCD Aro- (-7 Aromatics)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P09651-2",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -10304,6 +10452,8 @@
       "name": "hnRNPA1 A1-LCD AroPatch (Clustered)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P09651-2",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -10332,6 +10482,8 @@
       "name": "hnRNPA1 A1-LCD AroPerfect (Uniform)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P09651-2",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -10360,6 +10512,8 @@
       "name": "hnRNPA1 A1-LCD all-Tyr (F->Y)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P09651-2",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -10388,6 +10542,8 @@
       "name": "hnRNPA1 A1-LCD all-Phe (Y->F)",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P09651-2",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -10416,6 +10572,8 @@
       "name": "hnRNPA1 A1-LCD ALS D262V Zipper",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P09651-2",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [
         "7BX7"
       ],
@@ -10447,6 +10605,8 @@
       "name": "hnRNPA1 A1-LCD ALS D262N Zipper",
       "family": "Wang 2018 / Martin 2020 (Stickers & Spacers)",
       "uniprot": "P09651-2",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [
         "7BX7"
       ],
@@ -10477,6 +10637,8 @@
       "name": "Human Tau 0N3R Fetal Isoform (352 aa)",
       "family": "Tau, TDP-43 & Synuclein Variants",
       "uniprot": "P10636-2",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [
         "5O3L"
       ],
@@ -10507,6 +10669,8 @@
       "name": "Tau K18 4-Repeat Fragment (244-372)",
       "family": "Tau, TDP-43 & Synuclein Variants",
       "uniprot": "P10636-8",
+      "geneSymbol": "MAPT",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000186868&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "5O3L"
       ],
@@ -10537,6 +10701,8 @@
       "name": "Tau P301S PS19 Pathogenic Mutant",
       "family": "Tau, TDP-43 & Synuclein Variants",
       "uniprot": "P10636-8",
+      "geneSymbol": "MAPT",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000186868&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "5O3L"
       ],
@@ -10567,6 +10733,8 @@
       "name": "Tau K274Q Acetylation-Mimetic",
       "family": "Tau, TDP-43 & Synuclein Variants",
       "uniprot": "P10636-8",
+      "geneSymbol": "MAPT",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000186868&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "5O3L"
       ],
@@ -10597,6 +10765,8 @@
       "name": "Tau Delta-PHF6 (Delta 306-311 VQIVYK)",
       "family": "Tau, TDP-43 & Synuclein Variants",
       "uniprot": "P10636-8",
+      "geneSymbol": "MAPT",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000186868&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-01",
@@ -10626,6 +10796,8 @@
       "name": "Tau Double Mutant AT8 + P301L",
       "family": "Tau, TDP-43 & Synuclein Variants",
       "uniprot": "P10636-8",
+      "geneSymbol": "MAPT",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000186868&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-01"
@@ -10654,6 +10826,8 @@
       "name": "TDP-43 C-Terminal LCD (261-414)",
       "family": "Tau, TDP-43 & Synuclein Variants",
       "uniprot": "Q13148",
+      "geneSymbol": "TARDBP",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000120948&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "6N37"
       ],
@@ -10684,6 +10858,8 @@
       "name": "TDP-43 Delta-321-340 (Helix Deleted)",
       "family": "Tau, TDP-43 & Synuclein Variants",
       "uniprot": "Q13148",
+      "geneSymbol": "TARDBP",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000120948&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -10712,6 +10888,8 @@
       "name": "TDP-43 ALS Mutant A315T (414 aa)",
       "family": "Tau, TDP-43 & Synuclein Variants",
       "uniprot": "Q13148",
+      "geneSymbol": "TARDBP",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000120948&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "6N37"
       ],
@@ -10742,6 +10920,8 @@
       "name": "TDP-43 ALS Mutant Q331K (414 aa)",
       "family": "Tau, TDP-43 & Synuclein Variants",
       "uniprot": "Q13148",
+      "geneSymbol": "TARDBP",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000120948&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -10770,6 +10950,8 @@
       "name": "TDP-43 ALS Mutant M337V (414 aa)",
       "family": "Tau, TDP-43 & Synuclein Variants",
       "uniprot": "Q13148",
+      "geneSymbol": "TARDBP",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000120948&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -10798,6 +10980,8 @@
       "name": "TDP-43 LCD 6F/W->A Aromatic Depleted",
       "family": "Tau, TDP-43 & Synuclein Variants",
       "uniprot": "Q13148",
+      "geneSymbol": "TARDBP",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000120948&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-04"
@@ -10826,6 +11010,8 @@
       "name": "Human hnRNPA2 WT (341 aa)",
       "family": "Tau, TDP-43 & Synuclein Variants",
       "uniprot": "P22626-2",
+      "geneSymbol": "HNRNPA2B1",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=HNRNPA2B1&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "6WQK"
       ],
@@ -10857,6 +11043,8 @@
       "name": "Human hnRNPA2 ALS/MSP Mutant D290V",
       "family": "Tau, TDP-43 & Synuclein Variants",
       "uniprot": "P22626-2",
+      "geneSymbol": "HNRNPA2B1",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=HNRNPA2B1&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "6WQK"
       ],
@@ -10888,6 +11076,8 @@
       "name": "alpha-Synuclein PD Mutant A30P",
       "family": "Tau, TDP-43 & Synuclein Variants",
       "uniprot": "P37840",
+      "geneSymbol": "SNCA",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=SNCA&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-02"
@@ -10916,6 +11106,8 @@
       "name": "alpha-Synuclein PD Mutant E46K",
       "family": "Tau, TDP-43 & Synuclein Variants",
       "uniprot": "P37840",
+      "geneSymbol": "SNCA",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=SNCA&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "6A6B"
       ],
@@ -10946,6 +11138,8 @@
       "name": "alpha-Synuclein PD Mutant A53T",
       "family": "Tau, TDP-43 & Synuclein Variants",
       "uniprot": "P37840",
+      "geneSymbol": "SNCA",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=SNCA&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "6A6B"
       ],
@@ -10976,6 +11170,8 @@
       "name": "alpha-Synuclein Delta-NAC (Delta 61-95)",
       "family": "Tau, TDP-43 & Synuclein Variants",
       "uniprot": "P37840",
+      "geneSymbol": "SNCA",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=SNCA&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-02",
@@ -11005,6 +11201,8 @@
       "name": "alpha-Synuclein C-Truncated (1-108)",
       "family": "Tau, TDP-43 & Synuclein Variants",
       "uniprot": "P37840",
+      "geneSymbol": "SNCA",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=SNCA&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-02"
@@ -11033,6 +11231,8 @@
       "name": "Human Mature Islet Amyloid Polypeptide (37 aa)",
       "family": "Tau, TDP-43 & Synuclein Variants",
       "uniprot": "P10997",
+      "geneSymbol": "IAPP",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=IAPP&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "8AWT"
       ],
@@ -11063,6 +11263,8 @@
       "name": "Human IAPP S20G Early-Onset Polymorph (PDB 8AWT)",
       "family": "Tau, TDP-43 & Synuclein Variants",
       "uniprot": "P10997",
+      "geneSymbol": "IAPP",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=IAPP&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "8AWT"
       ],
@@ -11093,6 +11295,8 @@
       "name": "Human Prepro-IAPP Full Length (89 aa)",
       "family": "Tau, TDP-43 & Synuclein Variants",
       "uniprot": "P10997",
+      "geneSymbol": "IAPP",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=IAPP&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-02"
@@ -11121,6 +11325,8 @@
       "name": "DDX4 N1 F->A (Aromatic Phe -> Ala)",
       "family": "DDX4, LAF-1 & Nucleolar Scaffolds",
       "uniprot": "Q9NQI0",
+      "geneSymbol": "DDX4",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=DDX4&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-05",
@@ -11150,6 +11356,8 @@
       "name": "DDX4 N1 R->K (Arg -> Lys)",
       "family": "DDX4, LAF-1 & Nucleolar Scaffolds",
       "uniprot": "Q9NQI0",
+      "geneSymbol": "DDX4",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=DDX4&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-05",
@@ -11179,6 +11387,8 @@
       "name": "DDX4 N1 Charge-Scrambled (CS)",
       "family": "DDX4, LAF-1 & Nucleolar Scaffolds",
       "uniprot": "Q9NQI0",
+      "geneSymbol": "DDX4",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=DDX4&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-05"
@@ -11207,6 +11417,8 @@
       "name": "C. elegans LAF-1 RGG Domain WT (1-168)",
       "family": "DDX4, LAF-1 & Nucleolar Scaffolds",
       "uniprot": "D0PV95",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-05",
@@ -11236,6 +11448,8 @@
       "name": "LAF-1 RGG Charge-Clustered Shuffled Variant",
       "family": "DDX4, LAF-1 & Nucleolar Scaffolds",
       "uniprot": "D0PV95",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-05"
@@ -11264,6 +11478,8 @@
       "name": "Human Nucleophosmin (NPM1, 294 aa)",
       "family": "DDX4, LAF-1 & Nucleolar Scaffolds",
       "uniprot": "P06748",
+      "geneSymbol": "NPM1",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=NPM1&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "5EHD"
       ],
@@ -11295,6 +11511,8 @@
       "name": "NPM1 Acidic A-Tract IDR (118-192)",
       "family": "DDX4, LAF-1 & Nucleolar Scaffolds",
       "uniprot": "P06748",
+      "geneSymbol": "NPM1",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=NPM1&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "5EHD"
       ],
@@ -11325,6 +11543,8 @@
       "name": "NPM1 Basic R-Motif IDR (190-240)",
       "family": "DDX4, LAF-1 & Nucleolar Scaffolds",
       "uniprot": "P06748",
+      "geneSymbol": "NPM1",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=NPM1&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "5EHD"
       ],
@@ -11355,6 +11575,8 @@
       "name": "Human Fibrillarin (FIB1, 321 aa)",
       "family": "DDX4, LAF-1 & Nucleolar Scaffolds",
       "uniprot": "P22087",
+      "geneSymbol": "FBL",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=FBL&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "2IPX"
       ],
@@ -11386,6 +11608,8 @@
       "name": "Fibrillarin N-Terminal GAR Domain (1-82)",
       "family": "DDX4, LAF-1 & Nucleolar Scaffolds",
       "uniprot": "P22087",
+      "geneSymbol": "FBL",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=FBL&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-05"
@@ -11414,6 +11638,8 @@
       "name": "Human G3BP1 Stress Granule Scaffold (466 aa)",
       "family": "DDX4, LAF-1 & Nucleolar Scaffolds",
       "uniprot": "Q13283",
+      "geneSymbol": "G3BP1",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=G3BP1&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "4FCM"
       ],
@@ -11445,6 +11671,8 @@
       "name": "G3BP1 Phosphomimetic S149E (Inhibited)",
       "family": "DDX4, LAF-1 & Nucleolar Scaffolds",
       "uniprot": "Q13283",
+      "geneSymbol": "G3BP1",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=G3BP1&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-14"
@@ -11473,6 +11701,8 @@
       "name": "G3BP1 Non-Phosphorylatable S149A",
       "family": "DDX4, LAF-1 & Nucleolar Scaffolds",
       "uniprot": "Q13283",
+      "geneSymbol": "G3BP1",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=G3BP1&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-14"
@@ -11501,6 +11731,8 @@
       "name": "Yeast Sup35 Prion NM Domain (1-253)",
       "family": "DDX4, LAF-1 & Nucleolar Scaffolds",
       "uniprot": "P05453",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [
         "1YJO"
       ],
@@ -11532,6 +11764,8 @@
       "name": "C. elegans PGL-3 P-Granule Scaffold (693 aa)",
       "family": "DDX4, LAF-1 & Nucleolar Scaffolds",
       "uniprot": "G5EBV6",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-05",
@@ -11561,6 +11795,8 @@
       "name": "C. elegans MEG-3 Pickering Gel Regulator (866 aa)",
       "family": "DDX4, LAF-1 & Nucleolar Scaffolds",
       "uniprot": "G5EDA3",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-05",
@@ -11590,6 +11826,8 @@
       "name": "Drosophila HP1a Dimerization Mutant I191E",
       "family": "DDX4, LAF-1 & Nucleolar Scaffolds",
       "uniprot": "P05205",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-03"
@@ -11618,6 +11856,8 @@
       "name": "Drosophila HP1a PXVXL-Pocket Mutant W200A",
       "family": "DDX4, LAF-1 & Nucleolar Scaffolds",
       "uniprot": "P05205",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-03"
@@ -11646,6 +11886,8 @@
       "name": "Human Hsc70 (HSPA8) WT (646 aa)",
       "family": "Proteostasis, Disaggregase & UPR",
       "uniprot": "P11142",
+      "geneSymbol": "HSPA8",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000109971&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "3HSC"
       ],
@@ -11677,6 +11919,8 @@
       "name": "Human HSPA8 E218A (NBD-JD Bridge)",
       "family": "Proteostasis, Disaggregase & UPR",
       "uniprot": "P11142",
+      "geneSymbol": "HSPA8",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000109971&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-16"
@@ -11705,6 +11949,8 @@
       "name": "Human HSPA8 Q376A (Linker Bridge)",
       "family": "Proteostasis, Disaggregase & UPR",
       "uniprot": "P11142",
+      "geneSymbol": "HSPA8",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000109971&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-16"
@@ -11733,6 +11979,8 @@
       "name": "Human HSPA8 D479A (SBDbeta-JD Salt Bridge)",
       "family": "Proteostasis, Disaggregase & UPR",
       "uniprot": "P11142",
+      "geneSymbol": "HSPA8",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000109971&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-16"
@@ -11761,6 +12009,8 @@
       "name": "Human Hsp40 / Hdj1 (DNAJB1, 340 aa)",
       "family": "Proteostasis, Disaggregase & UPR",
       "uniprot": "P25685",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [
         "3AGZ"
       ],
@@ -11792,6 +12042,8 @@
       "name": "Human Hsp110 (HSPH1, 858 aa)",
       "family": "Proteostasis, Disaggregase & UPR",
       "uniprot": "Q92598",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [],
       "docIds": [
         "DOC-09"
@@ -11820,6 +12072,8 @@
       "name": "Yeast Hsp104 AAA+ Disaggregase WT (908 aa)",
       "family": "Proteostasis, Disaggregase & UPR",
       "uniprot": "P31539",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [
         "5VY9"
       ],
@@ -11850,6 +12104,8 @@
       "name": "Yeast Hsp104 NBD1 Pore-Loop Mutant Y257A",
       "family": "Proteostasis, Disaggregase & UPR",
       "uniprot": "P31539",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [
         "5VY9"
       ],
@@ -11880,6 +12136,8 @@
       "name": "Yeast Hsp104 NBD2 Pore-Loop Mutant Y662A",
       "family": "Proteostasis, Disaggregase & UPR",
       "uniprot": "P31539",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [
         "5VY9"
       ],
@@ -11910,6 +12168,8 @@
       "name": "E. coli DnaK Hsp70 WT (638 aa, PDB 5NRO)",
       "family": "Proteostasis, Disaggregase & UPR",
       "uniprot": "P0A6Y8",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [
         "5NRO",
         "4B9Q"
@@ -11942,6 +12202,8 @@
       "name": "E. coli DnaK Linker Mutant Q378A",
       "family": "Proteostasis, Disaggregase & UPR",
       "uniprot": "P0A6Y8",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [
         "5NRO"
       ],
@@ -11972,6 +12234,8 @@
       "name": "E. coli DnaK SBDbeta Mutant D477A",
       "family": "Proteostasis, Disaggregase & UPR",
       "uniprot": "P0A6Y8",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [
         "5NRO"
       ],
@@ -12002,6 +12266,8 @@
       "name": "E. coli DnaK SBD Clamp Mutant M404A",
       "family": "Proteostasis, Disaggregase & UPR",
       "uniprot": "P0A6Y8",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [
         "5NRO"
       ],
@@ -12032,6 +12298,8 @@
       "name": "E. coli DnaJ Co-Chaperone WT (376 aa, PDB 5NRO)",
       "family": "Proteostasis, Disaggregase & UPR",
       "uniprot": "P08622",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [
         "5NRO",
         "1XBL"
@@ -12063,6 +12331,8 @@
       "name": "Human VCP / p97 (Cdc48) Segregase (806 aa)",
       "family": "Proteostasis, Disaggregase & UPR",
       "uniprot": "P55072",
+      "geneSymbol": "VCP",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=VCP&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "5FTK"
       ],
@@ -12094,6 +12364,8 @@
       "name": "Human Karyopherin-beta2 / TNPO1 (898 aa)",
       "family": "Proteostasis, Disaggregase & UPR",
       "uniprot": "Q92973",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [
         "2QMR"
       ],
@@ -12125,6 +12397,8 @@
       "name": "Human ER Chaperone HSP47 (SERPINH1, 418 aa)",
       "family": "Proteostasis, Disaggregase & UPR",
       "uniprot": "P50454",
+      "geneSymbol": "SERPINH1",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000149257&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "3ZHA"
       ],
@@ -12156,6 +12430,8 @@
       "name": "Human IRE1alpha Luminal Domain (19-443)",
       "family": "Proteostasis, Disaggregase & UPR",
       "uniprot": "O75460",
+      "geneSymbol": "ERN1",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000178607&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "2HZ6"
       ],
@@ -12187,6 +12463,8 @@
       "name": "Human ER Luminal BiP / GRP78 (HSPA5, 654 aa)",
       "family": "Proteostasis, Disaggregase & UPR",
       "uniprot": "P11021",
+      "geneSymbol": "HSPA5",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000044574&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "5E84"
       ],
@@ -12219,6 +12497,8 @@
       "name": "Human Small Heat Shock Protein HSP27 (HSPB1, 205 aa)",
       "family": "Proteostasis, Disaggregase & UPR",
       "uniprot": "P04792",
+      "geneSymbol": "HSPB1",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=HSPB1&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "4MJH"
       ],
@@ -12249,6 +12529,8 @@
       "name": "Human alphaB-Crystallin (HSPB5, 175 aa)",
       "family": "Proteostasis, Disaggregase & UPR",
       "uniprot": "P02511",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [
         "2WJ7"
       ],
@@ -12279,6 +12561,8 @@
       "name": "E. coli Redox Holdase Hsp33 / HslO (292 aa)",
       "family": "Redox, Clock & Genome Stability",
       "uniprot": "P0A6Y5",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [
         "1VQ0"
       ],
@@ -12309,6 +12593,8 @@
       "name": "Yeast Redox-Switch Holdase Get3 (354 aa)",
       "family": "Redox, Clock & Genome Stability",
       "uniprot": "Q12154",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [
         "3SJA"
       ],
@@ -12339,6 +12625,8 @@
       "name": "Human 2-Cys Peroxiredoxin PRDX1 (199 aa)",
       "family": "Redox, Clock & Genome Stability",
       "uniprot": "Q06830",
+      "geneSymbol": "PRDX1",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000117450&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "4XCS"
       ],
@@ -12369,6 +12657,8 @@
       "name": "Human Telomere Helicase RTEL1 (1219 aa)",
       "family": "Redox, Clock & Genome Stability",
       "uniprot": "Q9NZ71",
+      "geneSymbol": "RTEL1",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000258366&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-07"
@@ -12397,6 +12687,8 @@
       "name": "Human Bloom Syndrome Helicase BLM (1417 aa)",
       "family": "Redox, Clock & Genome Stability",
       "uniprot": "P54132",
+      "geneSymbol": "BLM",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=ENSG00000197299&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "4CDG"
       ],
@@ -12427,6 +12719,8 @@
       "name": "Human Mismatch Repair Protein MSH2 (934 aa)",
       "family": "Redox, Clock & Genome Stability",
       "uniprot": "P43246",
+      "geneSymbol": "",
+      "alphagenomeUrl": "",
       "pdbIds": [
         "2O8B"
       ],
@@ -12457,6 +12751,8 @@
       "name": "Human Cryptochrome-1 Circadian Repressor (586 aa)",
       "family": "Redox, Clock & Genome Stability",
       "uniprot": "Q16526",
+      "geneSymbol": "CRY1",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=CRY1&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [
         "7D0M"
       ],
@@ -12487,6 +12783,8 @@
       "name": "Human CRY1 Non-Phospho Mutant S261A",
       "family": "Redox, Clock & Genome Stability",
       "uniprot": "Q16526",
+      "geneSymbol": "CRY1",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=CRY1&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-13"
@@ -12515,6 +12813,8 @@
       "name": "Human CRY1 Phosphomimetic Mutant S243D",
       "family": "Redox, Clock & Genome Stability",
       "uniprot": "Q16526",
+      "geneSymbol": "CRY1",
+      "alphagenomeUrl": "https://deepmind.google.com/science/alphagenome/atlas?q=CRY1&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE",
       "pdbIds": [],
       "docIds": [
         "DOC-13"
@@ -22442,7 +22742,15 @@
       "force_pN": 0.0,
       "ec50_or_kd": "2-8 mM",
       "mechanism": "Amphiphilic triphosphate hydrotrope solubilizing aromatic/cation-pi LLPS droplets.",
-      "docId": "DOC-05"
+      "docId": "DOC-05",
+      "physchem": {
+        "formula": "C10H16N5O13P3",
+        "heavy_atoms": 31,
+        "mw_da": 507.18,
+        "tpsa_A2": 318.4,
+        "hbd": 7,
+        "hba": 18
+      }
     },
     {
       "id": "PROT-002",
@@ -22456,7 +22764,15 @@
       "force_pN": 0.0,
       "ec50_or_kd": "1-5 mM",
       "mechanism": "Powers Hsp70/Hsp104/VCP AAA+ conformational cycles and pulling forces.",
-      "docId": "DOC-09"
+      "docId": "DOC-09",
+      "physchem": {
+        "formula": "C10H16N5O13P3",
+        "heavy_atoms": 31,
+        "mw_da": 507.18,
+        "tpsa_A2": 318.4,
+        "hbd": 7,
+        "hba": 18
+      }
     },
     {
       "id": "PROT-003",
@@ -22470,7 +22786,15 @@
       "force_pN": 0.0,
       "ec50_or_kd": "2-5% w/v",
       "mechanism": "Disrupts weak hydrophobic/aromatic contacts in fresh droplets; aged cores resist (46% HP1a).",
-      "docId": "DOC-03"
+      "docId": "DOC-03",
+      "physchem": {
+        "formula": "C7H16O2",
+        "heavy_atoms": 9,
+        "mw_da": 132.2,
+        "tpsa_A2": 40.5,
+        "hbd": 2,
+        "hba": 2
+      }
     },
     {
       "id": "PROT-004",
@@ -22484,7 +22808,15 @@
       "force_pN": 0.0,
       "ec50_or_kd": "EC50 12.5 uM",
       "mechanism": "Redox-active dithiolane partitioning into FUS/G3BP1 droplets to block gelation.",
-      "docId": "DOC-02"
+      "docId": "DOC-02",
+      "physchem": {
+        "formula": "C8H15NOS2",
+        "heavy_atoms": 12,
+        "mw_da": 205.33,
+        "tpsa_A2": 93.7,
+        "hbd": 1,
+        "hba": 2
+      }
     },
     {
       "id": "PROT-005",
@@ -22498,7 +22830,15 @@
       "force_pN": 0.0,
       "ec50_or_kd": "EC50 4.2 uM",
       "mechanism": "Intercalates RNA/aromatic sticker networks, blocking TDP-43/FUS solidification.",
-      "docId": "DOC-04"
+      "docId": "DOC-04",
+      "physchem": {
+        "formula": "C22H28N4O6",
+        "heavy_atoms": 32,
+        "mw_da": 444.49,
+        "tpsa_A2": 163.2,
+        "hbd": 8,
+        "hba": 10
+      }
     },
     {
       "id": "PROT-006",
@@ -22512,7 +22852,15 @@
       "force_pN": 0.0,
       "ec50_or_kd": "EC50 4.5 uM",
       "mechanism": "Salt formulation inhibiting cytoplasmic RNP condensate maturation.",
-      "docId": "DOC-04"
+      "docId": "DOC-04",
+      "physchem": {
+        "formula": "C22H30Cl2N4O6",
+        "heavy_atoms": 34,
+        "mw_da": 517.4,
+        "tpsa_A2": 163.2,
+        "hbd": 8,
+        "hba": 10
+      }
     },
     {
       "id": "PROT-007",
@@ -22526,7 +22874,15 @@
       "force_pN": 0.0,
       "ec50_or_kd": "IC50 8.5 uM",
       "mechanism": "Redirects cross-beta steric-zipper fibers into non-toxic off-pathway oligomers.",
-      "docId": "DOC-02"
+      "docId": "DOC-02",
+      "physchem": {
+        "formula": "C22H20O11",
+        "heavy_atoms": 33,
+        "mw_da": 460.39,
+        "tpsa_A2": 213.0,
+        "hbd": 8,
+        "hba": 11
+      }
     },
     {
       "id": "PROT-008",
@@ -22540,7 +22896,15 @@
       "force_pN": 0.0,
       "ec50_or_kd": "IC50 5.7 nM",
       "mechanism": "Blocks 26S chymotrypsin-like core, routing misfolded clients to sequestrosomes/aggresomes.",
-      "docId": "DOC-09"
+      "docId": "DOC-09",
+      "physchem": {
+        "formula": "C19H26BN4O4",
+        "heavy_atoms": 28,
+        "mw_da": 385.25,
+        "tpsa_A2": 124.4,
+        "hbd": 4,
+        "hba": 8
+      }
     },
     {
       "id": "PROT-009",
@@ -22554,7 +22918,15 @@
       "force_pN": 0.0,
       "ec50_or_kd": "50 nM",
       "mechanism": "Halts active rRNA transcription, shrinking nucleolar FIB1/NPM1 compartments.",
-      "docId": "DOC-05"
+      "docId": "DOC-05",
+      "physchem": {
+        "formula": "C62H86N12O16",
+        "heavy_atoms": 90,
+        "mw_da": 1255.44,
+        "tpsa_A2": 502.9,
+        "hbd": 5,
+        "hba": 28
+      }
     },
     {
       "id": "PROT-010",
@@ -22568,7 +22940,15 @@
       "force_pN": 0.0,
       "ec50_or_kd": "100 ug/mL",
       "mechanism": "Traps mRNAs on polysomes, dissolving G3BP1 stress granules.",
-      "docId": "DOC-14"
+      "docId": "DOC-14",
+      "physchem": {
+        "formula": "C15H23NO4",
+        "heavy_atoms": 20,
+        "mw_da": 281.35,
+        "tpsa_A2": 83.5,
+        "hbd": 2,
+        "hba": 5
+      }
     },
     {
       "id": "PROT-011",
@@ -22582,7 +22962,15 @@
       "force_pN": 0.0,
       "ec50_or_kd": "200 uM",
       "mechanism": "Releases nascent chains and bare mRNAs to trigger G3BP1 stress granule assembly.",
-      "docId": "DOC-14"
+      "docId": "DOC-14",
+      "physchem": {
+        "formula": "C22H30N7O5",
+        "heavy_atoms": 34,
+        "mw_da": 472.53,
+        "tpsa_A2": 205.1,
+        "hbd": 4,
+        "hba": 12
+      }
     },
     {
       "id": "PROT-012",
@@ -22596,7 +22984,15 @@
       "force_pN": 0.0,
       "ec50_or_kd": "100 nM",
       "mechanism": "Activates autophagy (>=0.5 um clearance) and triggers SPARK FKBP/FRB droplet nucleation (<2 min).",
-      "docId": "DOC-11"
+      "docId": "DOC-11",
+      "physchem": {
+        "formula": "C51H79NO13",
+        "heavy_atoms": 65,
+        "mw_da": 914.19,
+        "tpsa_A2": 255.2,
+        "hbd": 3,
+        "hba": 14
+      }
     },
     {
       "id": "PROT-013",
@@ -22610,7 +23006,15 @@
       "force_pN": 0.0,
       "ec50_or_kd": "500 nM",
       "mechanism": "Shifts Schwarz 2018 Rb-E2F-Cdk2 restriction threshold from 0.84 to 0.68.",
-      "docId": "DOC-08"
+      "docId": "DOC-08",
+      "physchem": {
+        "formula": "C16H14F3IN2O4",
+        "heavy_atoms": 26,
+        "mw_da": 482.2,
+        "tpsa_A2": 98.7,
+        "hbd": 4,
+        "hba": 6
+      }
     },
     {
       "id": "PROT-014",
@@ -22624,7 +23028,15 @@
       "force_pN": 0.0,
       "ec50_or_kd": "10-20 uM",
       "mechanism": "Molecular rotor showing fluorescence turn-on upon binding cross-beta grooves (Ex 440/Em 482 nm).",
-      "docId": "DOC-01"
+      "docId": "DOC-01",
+      "physchem": {
+        "formula": "C16H19N2S",
+        "heavy_atoms": 19,
+        "mw_da": 271.4,
+        "tpsa_A2": 75.5,
+        "hbd": 0,
+        "hba": 2
+      }
     },
     {
       "id": "PROT-015",
@@ -22806,7 +23218,15 @@
       "force_pN": 0.0,
       "ec50_or_kd": "+40% under HOCl",
       "mechanism": "Polyanion stabilizing unfolded proteins into beta-sheet-free states without ATP.",
-      "docId": "DOC-14"
+      "docId": "DOC-14",
+      "physchem": {
+        "formula": "H4O7P2",
+        "heavy_atoms": 9,
+        "mw_da": 177.97,
+        "tpsa_A2": 132.1,
+        "hbd": 4,
+        "hba": 7
+      }
     },
     {
       "id": "PROT-028",
@@ -23156,7 +23576,15 @@
       "force_pN": 0.0,
       "ec50_or_kd": "10% w/v",
       "mechanism": "Excluded-volume crowder releasing ordered hydration water to drive Tau/FUS LLPS.",
-      "docId": "DOC-01"
+      "docId": "DOC-01",
+      "physchem": {
+        "formula": "C2H6O2",
+        "heavy_atoms": 4,
+        "mw_da": 62.07,
+        "tpsa_A2": 40.5,
+        "hbd": 2,
+        "hba": 2
+      }
     },
     {
       "id": "PROT-053",
@@ -23170,7 +23598,15 @@
       "force_pN": 0.0,
       "ec50_or_kd": "5% w/v",
       "mechanism": "Drives crowding-enhanced phase separation as illustrated in Ribeiro 2019 Fig. 5a.",
-      "docId": "DOC-05"
+      "docId": "DOC-05",
+      "physchem": {
+        "formula": "C2H6O2",
+        "heavy_atoms": 4,
+        "mw_da": 62.07,
+        "tpsa_A2": 40.5,
+        "hbd": 2,
+        "hba": 2
+      }
     },
     {
       "id": "PROT-054",
@@ -23590,7 +24026,15 @@
       "force_pN": 0.0,
       "ec50_or_kd": "1.5% w/v",
       "mechanism": "Selectively dissolves ultra-weak hydrophobic/aromatic droplets.",
-      "docId": "DOC-03"
+      "docId": "DOC-03",
+      "physchem": {
+        "formula": "C7H16O2",
+        "heavy_atoms": 9,
+        "mw_da": 132.2,
+        "tpsa_A2": 40.5,
+        "hbd": 2,
+        "hba": 2
+      }
     },
     {
       "id": "PROT-084",
@@ -23604,7 +24048,15 @@
       "force_pN": 0.0,
       "ec50_or_kd": "10.0% w/v",
       "mechanism": "Separates liquid droplets from 46%-resistant mature HP1a/Tau/FUS gels.",
-      "docId": "DOC-03"
+      "docId": "DOC-03",
+      "physchem": {
+        "formula": "C7H16O2",
+        "heavy_atoms": 9,
+        "mw_da": 132.2,
+        "tpsa_A2": 40.5,
+        "hbd": 2,
+        "hba": 2
+      }
     },
     {
       "id": "PROT-085",
@@ -23618,7 +24070,15 @@
       "force_pN": 0.0,
       "ec50_or_kd": "30 uM",
       "mechanism": "Strong suppression of FUS G156E viscoelastic gelation and fiber starbursts.",
-      "docId": "DOC-02"
+      "docId": "DOC-02",
+      "physchem": {
+        "formula": "C8H15NOS2",
+        "heavy_atoms": 12,
+        "mw_da": 205.33,
+        "tpsa_A2": 93.7,
+        "hbd": 1,
+        "hba": 2
+      }
     },
     {
       "id": "PROT-086",
@@ -23678,566 +24138,726 @@
     },
     {
       "id": "PROT-090",
-      "name": "Hsp70+DNAJB1+Hsp110 + ATP (4 mM) (pH 6.2)",
-      "category": "Disaggregase + Cofactor",
-      "pathwayTier": "Tau_2N4R / P301L Rescue",
-      "uniprot": "P11142",
-      "pdbId": "3HSC",
-      "chemblId": "CHEMBL2106579",
+      "name": "BAG3-HSPB8-HSPA8 CASA Motor Complex",
+      "category": "Chaperone-Assisted Aggrephagy",
+      "pathwayTier": "Sequestrosome -> Autophagosome",
+      "uniprot": "O95817",
+      "pdbId": "",
+      "chemblId": "",
       "smiles": "",
-      "force_pN": 15.0,
-      "ec50_or_kd": "4 mM ATP @ pH 6.2",
-      "mechanism": "Pathway-calibrated Disaggregase + Cofactor intervention evaluated at pH 6.2 for Tau_2N4R / P301L Rescue.",
+      "force_pN": 14.0,
+      "ec50_or_kd": "Co-chaperone complex",
+      "mechanism": "Links Hsp70 substrate unloading directly to LC3/SQSTM1 selective macroautophagy.",
       "docId": "DOC-09"
     },
     {
       "id": "PROT-091",
-      "name": "Hsp104 + Hsp70 + ATP (4 mM) (pH 6.2)",
-      "category": "Disaggregase + Cofactor",
-      "pathwayTier": "FUS_G156E / Sup35 Rescue",
-      "uniprot": "P31539",
-      "pdbId": "5VY9",
+      "name": "TRiC / CCT Chaperonin Ring",
+      "category": "ATP-Driven Encapsulation Chaperone",
+      "pathwayTier": "PolyQ / Huntingtin Suppression",
+      "uniprot": "P17987",
+      "pdbId": "4V94",
       "chemblId": "CHEMBL2106579",
       "smiles": "",
-      "force_pN": 32.0,
-      "ec50_or_kd": "4 mM ATP @ pH 6.2",
-      "mechanism": "Pathway-calibrated Disaggregase + Cofactor intervention evaluated at pH 6.2 for FUS_G156E / Sup35 Rescue.",
+      "force_pN": 22.0,
+      "ec50_or_kd": "1-4 mM ATP",
+      "mechanism": "Ring-shaped folding chamber capping exon-1 polyQ amyloid nuclei.",
       "docId": "DOC-09"
     },
     {
       "id": "PROT-092",
-      "name": "Hsp70 + Lipoamide (12.5 uM) (pH 6.2)",
-      "category": "Chaperone + Small Molecule",
-      "pathwayTier": "Dual SG Fluidity Rescue",
-      "uniprot": "P11142",
-      "pdbId": "3HSC",
-      "chemblId": "CHEMBL1403899",
+      "name": "HSP90AA1-CDC37-p23 Kinome Chaperone",
+      "category": "Foldase Buffer Complex",
+      "pathwayTier": "Client Kinase Stabilization",
+      "uniprot": "P07900",
+      "pdbId": "5FWK",
+      "chemblId": "CHEMBL2106579",
       "smiles": "",
-      "force_pN": 15.0,
-      "ec50_or_kd": "12.5 uM @ pH 6.2",
-      "mechanism": "Pathway-calibrated Chaperone + Small Molecule intervention evaluated at pH 6.2 for Dual SG Fluidity Rescue.",
-      "docId": "DOC-02"
+      "force_pN": 8.0,
+      "ec50_or_kd": "KD 1-5 uM",
+      "mechanism": "Stabilizes folded conformational states of signaling kinases (IRE1alpha, CDK2, MAPK).",
+      "docId": "DOC-06"
     },
     {
       "id": "PROT-093",
-      "name": "Kapbeta2 + Mitoxantrone (4.2 uM) (pH 6.2)",
-      "category": "Karyopherin + Small Molecule",
-      "pathwayTier": "FUS/TDP-43 Dual Rescue",
-      "uniprot": "Q92973",
-      "pdbId": "2QMR",
-      "chemblId": "CHEMBL58",
+      "name": "Ufd1-Npl4 Cdc48/p97 Co-Factor Heterodimer",
+      "category": "Ubiquitin-Binding AAA+ Adapter",
+      "pathwayTier": "ERAD-M & RNP Extraction",
+      "uniprot": "Q92890",
+      "pdbId": "6OA9",
+      "chemblId": "",
       "smiles": "",
-      "force_pN": 12.0,
-      "ec50_or_kd": "4.2 uM @ pH 6.2",
-      "mechanism": "Pathway-calibrated Karyopherin + Small Molecule intervention evaluated at pH 6.2 for FUS/TDP-43 Dual Rescue.",
-      "docId": "DOC-04"
+      "force_pN": 24.0,
+      "ec50_or_kd": "K48 polyUb",
+      "mechanism": "Decodes K48-linked ubiquitin chains to pull clients into the p97 hexamer pore.",
+      "docId": "DOC-15"
     },
     {
       "id": "PROT-094",
-      "name": "polyP + Hsp33 (ROS Stress) (pH 6.2)",
-      "category": "Redox Holdase + polyP",
-      "pathwayTier": "ATP-Depleted Protection",
-      "uniprot": "P0A6Y5",
-      "pdbId": "1VQ0",
+      "name": "OPTN (Optineurin) TBK1-Phospho Receptor",
+      "category": "Selective Aggrephagy Receptor",
+      "pathwayTier": "Fibril & Mitochondria Clearance",
+      "uniprot": "Q96CV9",
+      "pdbId": "",
       "chemblId": "",
       "smiles": "",
       "force_pN": 0.0,
-      "ec50_or_kd": "50% ATP @ pH 6.2",
-      "mechanism": "Pathway-calibrated Redox Holdase + polyP intervention evaluated at pH 6.2 for ATP-Depleted Protection.",
-      "docId": "DOC-14"
+      "ec50_or_kd": "Ser177 phospho",
+      "mechanism": "TBK1 phosphorylation boosts OPTN ubiquitin and LC3 binding inside inclusions.",
+      "docId": "DOC-09"
     },
     {
       "id": "PROT-095",
-      "name": "sHsp (HSPB1) + Hsp70 + Hsp110 (pH 6.2)",
-      "category": "Co-Aggregation Holdase + Motor",
-      "pathwayTier": "Pre-Seeded Fibril Extraction",
-      "uniprot": "P04792",
-      "pdbId": "4MJH",
-      "chemblId": "CHEMBL2106579",
+      "name": "NBR1 Aggrephagy Co-Scaffold",
+      "category": "Phagophore Bridging Receptor",
+      "pathwayTier": "p62/SQSTM1 Co-Condensation",
+      "uniprot": "Q14596",
+      "pdbId": "",
+      "chemblId": "",
       "smiles": "",
-      "force_pN": 15.0,
-      "ec50_or_kd": "Co-assembled @ pH 6.2",
-      "mechanism": "Pathway-calibrated Co-Aggregation Holdase + Motor intervention evaluated at pH 6.2 for Pre-Seeded Fibril Extraction.",
+      "force_pN": 0.0,
+      "ec50_or_kd": "PB1 + LIR",
+      "mechanism": "Co-condenses with p62/SQSTM1 and polyubiquitin chains to nucleate autophagosomes.",
       "docId": "DOC-09"
     },
     {
       "id": "PROT-096",
-      "name": "VCP/p97 + 26S Proteasome (pH 6.2)",
-      "category": "Segregase + Protease",
-      "pathwayTier": "ERAD-M / RNP Clearance",
-      "uniprot": "P55072",
-      "pdbId": "5FTK",
-      "chemblId": "CHEMBL2106579",
+      "name": "HDAC6 Dynein-Aggresome Transporter",
+      "category": "Microtubule Retrograde Shuttle",
+      "pathwayTier": "MTOC Aggresome Consolidation",
+      "uniprot": "Q9UBN7",
+      "pdbId": "",
+      "chemblId": "",
       "smiles": "",
-      "force_pN": 24.0,
-      "ec50_or_kd": "ATP-coupled @ pH 6.2",
-      "mechanism": "Pathway-calibrated Segregase + Protease intervention evaluated at pH 6.2 for ERAD-M / RNP Clearance.",
-      "docId": "DOC-15"
+      "force_pN": 0.0,
+      "ec50_or_kd": "ZnF-UBP",
+      "mechanism": "Transports ubiquitylated micro-aggregates along microtubules to perinuclear aggresomes.",
+      "docId": "DOC-09"
     },
     {
       "id": "PROT-097",
-      "name": "HSP47 + IRE1alpha-NLD Complex (pH 6.2)",
-      "category": "UPR Activation Complex",
-      "pathwayTier": "ER Stress Clustering",
-      "uniprot": "P50454",
-      "pdbId": "3ZHA",
+      "name": "PARP1 + Poly(ADP-Ribose) Parthanatos Scaffold",
+      "category": "Poly-ADP-Ribose Polymer",
+      "pathwayTier": "FUS / TDP-43 Seed Coacervation",
+      "uniprot": "P09874",
+      "pdbId": "",
       "chemblId": "",
       "smiles": "",
       "force_pN": 0.0,
-      "ec50_or_kd": "KD 74.9 nM @ pH 6.2",
-      "mechanism": "Pathway-calibrated UPR Activation Complex intervention evaluated at pH 6.2 for ER Stress Clustering.",
-      "docId": "DOC-12"
-    },
-    {
-      "id": "PROT-098",
-      "name": "EGCG (8.5 uM) + Hsp70+Hsp110 (pH 6.2)",
-      "category": "Remodeler + Disaggregase",
-      "pathwayTier": "Synergistic Fibril Clearance",
-      "uniprot": "P11142",
-      "pdbId": "",
-      "chemblId": "CHEMBL297453",
-      "smiles": "",
-      "force_pN": 15.0,
-      "ec50_or_kd": "8.5 uM @ pH 6.2",
-      "mechanism": "Pathway-calibrated Remodeler + Disaggregase intervention evaluated at pH 6.2 for Synergistic Fibril Clearance.",
-      "docId": "DOC-02"
-    },
-    {
-      "id": "PROT-099",
-      "name": "1,6-Hexanediol (5%) + ATP (8 mM) (pH 6.2)",
-      "category": "Hydrophobic + Hydrotropic Wash",
-      "pathwayTier": "Complete Fresh Droplet Dissolution",
-      "uniprot": "",
-      "pdbId": "",
-      "chemblId": "CHEMBL458616",
-      "smiles": "",
-      "force_pN": 0.0,
-      "ec50_or_kd": "5% + 8 mM @ pH 6.2",
-      "mechanism": "Pathway-calibrated Hydrophobic + Hydrotropic Wash intervention evaluated at pH 6.2 for Complete Fresh Droplet Dissolution.",
-      "docId": "DOC-05"
-    },
-    {
-      "id": "PROT-100",
-      "name": "Hsp70+DNAJB1+Hsp110 + ATP (4 mM) (pH 6.8)",
-      "category": "Disaggregase + Cofactor",
-      "pathwayTier": "Tau_2N4R / P301L Rescue",
-      "uniprot": "P11142",
-      "pdbId": "3HSC",
-      "chemblId": "CHEMBL2106579",
-      "smiles": "",
-      "force_pN": 15.0,
-      "ec50_or_kd": "4 mM ATP @ pH 6.8",
-      "mechanism": "Pathway-calibrated Disaggregase + Cofactor intervention evaluated at pH 6.8 for Tau_2N4R / P301L Rescue.",
-      "docId": "DOC-09"
-    },
-    {
-      "id": "PROT-101",
-      "name": "Hsp104 + Hsp70 + ATP (4 mM) (pH 6.8)",
-      "category": "Disaggregase + Cofactor",
-      "pathwayTier": "FUS_G156E / Sup35 Rescue",
-      "uniprot": "P31539",
-      "pdbId": "5VY9",
-      "chemblId": "CHEMBL2106579",
-      "smiles": "",
-      "force_pN": 32.0,
-      "ec50_or_kd": "4 mM ATP @ pH 6.8",
-      "mechanism": "Pathway-calibrated Disaggregase + Cofactor intervention evaluated at pH 6.8 for FUS_G156E / Sup35 Rescue.",
-      "docId": "DOC-09"
-    },
-    {
-      "id": "PROT-102",
-      "name": "Hsp70 + Lipoamide (12.5 uM) (pH 6.8)",
-      "category": "Chaperone + Small Molecule",
-      "pathwayTier": "Dual SG Fluidity Rescue",
-      "uniprot": "P11142",
-      "pdbId": "3HSC",
-      "chemblId": "CHEMBL1403899",
-      "smiles": "",
-      "force_pN": 15.0,
-      "ec50_or_kd": "12.5 uM @ pH 6.8",
-      "mechanism": "Pathway-calibrated Chaperone + Small Molecule intervention evaluated at pH 6.8 for Dual SG Fluidity Rescue.",
-      "docId": "DOC-02"
-    },
-    {
-      "id": "PROT-103",
-      "name": "Kapbeta2 + Mitoxantrone (4.2 uM) (pH 6.8)",
-      "category": "Karyopherin + Small Molecule",
-      "pathwayTier": "FUS/TDP-43 Dual Rescue",
-      "uniprot": "Q92973",
-      "pdbId": "2QMR",
-      "chemblId": "CHEMBL58",
-      "smiles": "",
-      "force_pN": 12.0,
-      "ec50_or_kd": "4.2 uM @ pH 6.8",
-      "mechanism": "Pathway-calibrated Karyopherin + Small Molecule intervention evaluated at pH 6.8 for FUS/TDP-43 Dual Rescue.",
+      "ec50_or_kd": "PAR chains",
+      "mechanism": "Poly(ADP-ribose) seeds rapid LLPS of FUS/TDP-43 at DNA damage tracks.",
       "docId": "DOC-04"
     },
     {
-      "id": "PROT-104",
-      "name": "polyP + Hsp33 (ROS Stress) (pH 6.8)",
-      "category": "Redox Holdase + polyP",
-      "pathwayTier": "ATP-Depleted Protection",
-      "uniprot": "P0A6Y5",
-      "pdbId": "1VQ0",
+      "id": "PROT-098",
+      "name": "PARG Poly(ADP-Ribose) Glycohydrolase",
+      "category": "PAR Polymer Eraser",
+      "pathwayTier": "DNA-Damage Droplet Dissolution",
+      "uniprot": "Q86W56",
+      "pdbId": "",
       "chemblId": "",
       "smiles": "",
       "force_pN": 0.0,
-      "ec50_or_kd": "50% ATP @ pH 6.8",
-      "mechanism": "Pathway-calibrated Redox Holdase + polyP intervention evaluated at pH 6.8 for ATP-Depleted Protection.",
+      "ec50_or_kd": "Hydrolysis",
+      "mechanism": "Cleaves PAR polymers after repair to dissolve transient FUS damage condensates.",
+      "docId": "DOC-04"
+    },
+    {
+      "id": "PROT-099",
+      "name": "DYRK3 Stress-Granule Dissolution Kinase",
+      "category": "Condensate Disassembly Kinase",
+      "pathwayTier": "Mitotic / Recovery SG Dispersal",
+      "uniprot": "O43781",
+      "pdbId": "",
+      "chemblId": "",
+      "smiles": "",
+      "force_pN": 0.0,
+      "ec50_or_kd": "ATP-dependent",
+      "mechanism": "Phosphorylates P-body/SG scaffolds to dissolve liquid-like condensates during recovery.",
+      "docId": "DOC-04"
+    },
+    {
+      "id": "PROT-100",
+      "name": "CK2 (Casein Kinase 2) G3BP1-S149 Switch",
+      "category": "Regulatory Acidic-Loop Kinase",
+      "pathwayTier": "SG Threshold Gatekeeper",
+      "uniprot": "P68400",
+      "pdbId": "",
+      "chemblId": "",
+      "smiles": "",
+      "force_pN": 0.0,
+      "ec50_or_kd": "S149/S232",
+      "mechanism": "Phosphorylates G3BP1 acidic region, raising RNA c_sat and suppressing spontaneous SG.",
       "docId": "DOC-14"
     },
     {
-      "id": "PROT-105",
-      "name": "sHsp (HSPB1) + Hsp70 + Hsp110 (pH 6.8)",
-      "category": "Co-Aggregation Holdase + Motor",
-      "pathwayTier": "Pre-Seeded Fibril Extraction",
-      "uniprot": "P04792",
-      "pdbId": "4MJH",
-      "chemblId": "CHEMBL2106579",
-      "smiles": "",
-      "force_pN": 15.0,
-      "ec50_or_kd": "Co-assembled @ pH 6.8",
-      "mechanism": "Pathway-calibrated Co-Aggregation Holdase + Motor intervention evaluated at pH 6.8 for Pre-Seeded Fibril Extraction.",
-      "docId": "DOC-09"
-    },
-    {
-      "id": "PROT-106",
-      "name": "VCP/p97 + 26S Proteasome (pH 6.8)",
-      "category": "Segregase + Protease",
-      "pathwayTier": "ERAD-M / RNP Clearance",
-      "uniprot": "P55072",
-      "pdbId": "5FTK",
-      "chemblId": "CHEMBL2106579",
-      "smiles": "",
-      "force_pN": 24.0,
-      "ec50_or_kd": "ATP-coupled @ pH 6.8",
-      "mechanism": "Pathway-calibrated Segregase + Protease intervention evaluated at pH 6.8 for ERAD-M / RNP Clearance.",
-      "docId": "DOC-15"
-    },
-    {
-      "id": "PROT-107",
-      "name": "HSP47 + IRE1alpha-NLD Complex (pH 6.8)",
-      "category": "UPR Activation Complex",
-      "pathwayTier": "ER Stress Clustering",
-      "uniprot": "P50454",
-      "pdbId": "3ZHA",
+      "id": "PROT-101",
+      "name": "PRMT1 Arginine Methyltransferase",
+      "category": "Asymmetric Dimethylarginine Writer",
+      "pathwayTier": "Cation-Pi Attenuation (FUS)",
+      "uniprot": "Q99873",
+      "pdbId": "",
       "chemblId": "",
       "smiles": "",
       "force_pN": 0.0,
-      "ec50_or_kd": "KD 74.9 nM @ pH 6.8",
-      "mechanism": "Pathway-calibrated UPR Activation Complex intervention evaluated at pH 6.8 for ER Stress Clustering.",
+      "ec50_or_kd": "ADMA on RGG",
+      "mechanism": "Methylates FUS/DDX4 RGG arginines, weakening Arg-Tyr cation-pi and raising c_sat.",
+      "docId": "DOC-04"
+    },
+    {
+      "id": "PROT-102",
+      "name": "PRMT5 Symmetric Arginine Methyltransferase",
+      "category": "SDMA PTM Writer",
+      "pathwayTier": "Spliceosomal RNP Partitioning",
+      "uniprot": "O14744",
+      "pdbId": "",
+      "chemblId": "",
+      "smiles": "",
+      "force_pN": 0.0,
+      "ec50_or_kd": "SDMA",
+      "mechanism": "Tunes Tudor-domain recruitment and nucleolar/Cajal-body phase partitioning.",
+      "docId": "DOC-05"
+    },
+    {
+      "id": "PROT-103",
+      "name": "GSK-3beta Tau AT8/PHF1 Kinase",
+      "category": "Proline-Directed Tau Kinase",
+      "pathwayTier": "NT-MTBR Electrostatic Tuning",
+      "uniprot": "P49841",
+      "pdbId": "",
+      "chemblId": "",
+      "smiles": "",
+      "force_pN": 0.0,
+      "ec50_or_kd": "S199/S202/T205",
+      "mechanism": "Hyperphosphorylates Tau proline-rich domain, modulating LLPS and oligomerization.",
+      "docId": "DOC-01"
+    },
+    {
+      "id": "PROT-104",
+      "name": "PP2A (PPP2CA) Tau & MEG-3 Phosphatase",
+      "category": "Stress/Condensate Phosphatase",
+      "pathwayTier": "Phase-State Reset",
+      "uniprot": "P67775",
+      "pdbId": "",
+      "chemblId": "",
+      "smiles": "",
+      "force_pN": 0.0,
+      "ec50_or_kd": "Active trimer",
+      "mechanism": "Dephosphorylates MEG-3 / Tau switches to tune viscoelastic shell stiffness.",
+      "docId": "DOC-05"
+    },
+    {
+      "id": "PROT-105",
+      "name": "MBK-2 DYRK-Family Polarity Kinase",
+      "category": "P-Granule Dissolution Switch",
+      "pathwayTier": "Embryonic Asymmetric Segregation",
+      "uniprot": "Q9XTF3",
+      "pdbId": "",
+      "chemblId": "",
+      "smiles": "",
+      "force_pN": 0.0,
+      "ec50_or_kd": "Ser/Thr motif",
+      "mechanism": "Dissolves anterior MEG-3/PGL-3 droplets via multisite phosphorylation.",
+      "docId": "DOC-05"
+    },
+    {
+      "id": "PROT-106",
+      "name": "mTORC1 Nutrient-Sensing Kinase",
+      "category": "Autophagy Gatekeeper",
+      "pathwayTier": "Lysosomal Inhibition",
+      "uniprot": "P42345",
+      "pdbId": "",
+      "chemblId": "CHEMBL413",
+      "smiles": "",
+      "force_pN": 0.0,
+      "ec50_or_kd": "Rapamycin-sens.",
+      "mechanism": "Suppresses ULK1-driven aggrephagy under nutrient sufficiency.",
+      "docId": "DOC-09"
+    },
+    {
+      "id": "PROT-107",
+      "name": "PERK (EIF2AK3) ER-Stress Kinase",
+      "category": "Integrated Stress Response Sensor",
+      "pathwayTier": "eIF2alpha-P Translation Halt",
+      "uniprot": "Q9NZJ5",
+      "pdbId": "",
+      "chemblId": "",
+      "smiles": "",
+      "force_pN": 0.0,
+      "ec50_or_kd": "ER lumen oligomer",
+      "mechanism": "Clusters during ER overload to phosphorylate eIF2alpha and nucleate stress granules.",
       "docId": "DOC-12"
     },
     {
       "id": "PROT-108",
-      "name": "EGCG (8.5 uM) + Hsp70+Hsp110 (pH 6.8)",
-      "category": "Remodeler + Disaggregase",
-      "pathwayTier": "Synergistic Fibril Clearance",
-      "uniprot": "P11142",
+      "name": "GCN2 (EIF2AK4) Starvation Kinase",
+      "category": "Amino-Acid Stress Sensor",
+      "pathwayTier": "Ribosome Collision -> SG",
+      "uniprot": "Q9P2K8",
       "pdbId": "",
-      "chemblId": "CHEMBL297453",
-      "smiles": "",
-      "force_pN": 15.0,
-      "ec50_or_kd": "8.5 uM @ pH 6.8",
-      "mechanism": "Pathway-calibrated Remodeler + Disaggregase intervention evaluated at pH 6.8 for Synergistic Fibril Clearance.",
-      "docId": "DOC-02"
-    },
-    {
-      "id": "PROT-109",
-      "name": "1,6-Hexanediol (5%) + ATP (8 mM) (pH 6.8)",
-      "category": "Hydrophobic + Hydrotropic Wash",
-      "pathwayTier": "Complete Fresh Droplet Dissolution",
-      "uniprot": "",
-      "pdbId": "",
-      "chemblId": "CHEMBL458616",
-      "smiles": "",
-      "force_pN": 0.0,
-      "ec50_or_kd": "5% + 8 mM @ pH 6.8",
-      "mechanism": "Pathway-calibrated Hydrophobic + Hydrotropic Wash intervention evaluated at pH 6.8 for Complete Fresh Droplet Dissolution.",
-      "docId": "DOC-05"
-    },
-    {
-      "id": "PROT-110",
-      "name": "Hsp70+DNAJB1+Hsp110 + ATP (4 mM) (pH 7.4)",
-      "category": "Disaggregase + Cofactor",
-      "pathwayTier": "Tau_2N4R / P301L Rescue",
-      "uniprot": "P11142",
-      "pdbId": "3HSC",
-      "chemblId": "CHEMBL2106579",
-      "smiles": "",
-      "force_pN": 15.0,
-      "ec50_or_kd": "4 mM ATP @ pH 7.4",
-      "mechanism": "Pathway-calibrated Disaggregase + Cofactor intervention evaluated at pH 7.4 for Tau_2N4R / P301L Rescue.",
-      "docId": "DOC-09"
-    },
-    {
-      "id": "PROT-111",
-      "name": "Hsp104 + Hsp70 + ATP (4 mM) (pH 7.4)",
-      "category": "Disaggregase + Cofactor",
-      "pathwayTier": "FUS_G156E / Sup35 Rescue",
-      "uniprot": "P31539",
-      "pdbId": "5VY9",
-      "chemblId": "CHEMBL2106579",
-      "smiles": "",
-      "force_pN": 32.0,
-      "ec50_or_kd": "4 mM ATP @ pH 7.4",
-      "mechanism": "Pathway-calibrated Disaggregase + Cofactor intervention evaluated at pH 7.4 for FUS_G156E / Sup35 Rescue.",
-      "docId": "DOC-09"
-    },
-    {
-      "id": "PROT-112",
-      "name": "Hsp70 + Lipoamide (12.5 uM) (pH 7.4)",
-      "category": "Chaperone + Small Molecule",
-      "pathwayTier": "Dual SG Fluidity Rescue",
-      "uniprot": "P11142",
-      "pdbId": "3HSC",
-      "chemblId": "CHEMBL1403899",
-      "smiles": "",
-      "force_pN": 15.0,
-      "ec50_or_kd": "12.5 uM @ pH 7.4",
-      "mechanism": "Pathway-calibrated Chaperone + Small Molecule intervention evaluated at pH 7.4 for Dual SG Fluidity Rescue.",
-      "docId": "DOC-02"
-    },
-    {
-      "id": "PROT-113",
-      "name": "Kapbeta2 + Mitoxantrone (4.2 uM) (pH 7.4)",
-      "category": "Karyopherin + Small Molecule",
-      "pathwayTier": "FUS/TDP-43 Dual Rescue",
-      "uniprot": "Q92973",
-      "pdbId": "2QMR",
-      "chemblId": "CHEMBL58",
-      "smiles": "",
-      "force_pN": 12.0,
-      "ec50_or_kd": "4.2 uM @ pH 7.4",
-      "mechanism": "Pathway-calibrated Karyopherin + Small Molecule intervention evaluated at pH 7.4 for FUS/TDP-43 Dual Rescue.",
-      "docId": "DOC-04"
-    },
-    {
-      "id": "PROT-114",
-      "name": "polyP + Hsp33 (ROS Stress) (pH 7.4)",
-      "category": "Redox Holdase + polyP",
-      "pathwayTier": "ATP-Depleted Protection",
-      "uniprot": "P0A6Y5",
-      "pdbId": "1VQ0",
       "chemblId": "",
       "smiles": "",
       "force_pN": 0.0,
-      "ec50_or_kd": "50% ATP @ pH 7.4",
-      "mechanism": "Pathway-calibrated Redox Holdase + polyP intervention evaluated at pH 7.4 for ATP-Depleted Protection.",
+      "ec50_or_kd": "Uncharged tRNA",
+      "mechanism": "Halts bulk translation upon starvation, liberating mRNAs for RNP condensation.",
+      "docId": "DOC-14"
+    },
+    {
+      "id": "PROT-109",
+      "name": "IRE1alpha + XBP1u/s Splicing Complex",
+      "category": "UPRosome RNase Machine",
+      "pathwayTier": "ER Homeostasis Recovery",
+      "uniprot": "O75460",
+      "pdbId": "3P23",
+      "chemblId": "",
+      "smiles": "",
+      "force_pN": 0.0,
+      "ec50_or_kd": "HSP47-gated",
+      "mechanism": "HSP47 displacement of BiP drives XBP1 pre-mRNA cleavage to upregulate ER chaperones.",
+      "docId": "DOC-06"
+    },
+    {
+      "id": "PROT-110",
+      "name": "ATF6 ER-to-Golgi Transcription Arm",
+      "category": "Lipid & Chaperone Biogenesis TF",
+      "pathwayTier": "ER Capacity Expansion",
+      "uniprot": "P18850",
+      "pdbId": "",
+      "chemblId": "",
+      "smiles": "",
+      "force_pN": 0.0,
+      "ec50_or_kd": "S1P/S2P cleavage",
+      "mechanism": "Co-induces HSPA5/BiP and ERAD machinery alongside IRE1alpha.",
+      "docId": "DOC-12"
+    },
+    {
+      "id": "PROT-111",
+      "name": "SEL1L-HRD1 ERAD Membrane Complex",
+      "category": "Retrotranslocon Scaffold",
+      "pathwayTier": "Lumenal & Membrane Turnover",
+      "uniprot": "Q9UBV2",
+      "pdbId": "",
+      "chemblId": "",
+      "smiles": "",
+      "force_pN": 0.0,
+      "ec50_or_kd": "Hrd1 E3 partner",
+      "mechanism": "Pairs with Dfm1/Derlin-1 and VCP/p97 to extract misfolded ER membrane polypeptides.",
+      "docId": "DOC-15"
+    },
+    {
+      "id": "PROT-112",
+      "name": "Calnexin (CANX) ER Lectin Chaperone",
+      "category": "Glycoprotein Folding Sensor",
+      "pathwayTier": "ER Quality Control",
+      "uniprot": "P27824",
+      "pdbId": "",
+      "chemblId": "",
+      "smiles": "",
+      "force_pN": 0.0,
+      "ec50_or_kd": "Ca2+/ATP",
+      "mechanism": "Retains monoglucosylated ER glycoproteins away from premature aggregate buildup.",
+      "docId": "DOC-15"
+    },
+    {
+      "id": "PROT-113",
+      "name": "P4HB / PDI Protein Disulfide Isomerase",
+      "category": "ER Thiol-Disulfide Foldase",
+      "pathwayTier": "Oxidative Folding & Redox",
+      "uniprot": "P07237",
+      "pdbId": "",
+      "chemblId": "",
+      "smiles": "",
+      "force_pN": 0.0,
+      "ec50_or_kd": "CXXC active site",
+      "mechanism": "Catalyzes native disulfide isomerization before ERAD sorting.",
+      "docId": "DOC-12"
+    },
+    {
+      "id": "PROT-114",
+      "name": "LONP1 Mitochondrial Matrix AAA+ Protease",
+      "category": "Mitochondrial Quality Protease",
+      "pathwayTier": "Oxidized Matrix Aggregate Scan",
+      "uniprot": "P36776",
+      "pdbId": "7KRL",
+      "chemblId": "",
+      "smiles": "",
+      "force_pN": 20.0,
+      "ec50_or_kd": "ATP-dependent",
+      "mechanism": "Clears oxidatively damaged mitochondrial polypeptides before proteotoxic spillover.",
       "docId": "DOC-14"
     },
     {
       "id": "PROT-115",
-      "name": "sHsp (HSPB1) + Hsp70 + Hsp110 (pH 7.4)",
-      "category": "Co-Aggregation Holdase + Motor",
-      "pathwayTier": "Pre-Seeded Fibril Extraction",
-      "uniprot": "P04792",
-      "pdbId": "4MJH",
-      "chemblId": "CHEMBL2106579",
-      "smiles": "",
-      "force_pN": 15.0,
-      "ec50_or_kd": "Co-assembled @ pH 7.4",
-      "mechanism": "Pathway-calibrated Co-Aggregation Holdase + Motor intervention evaluated at pH 7.4 for Pre-Seeded Fibril Extraction.",
-      "docId": "DOC-09"
-    },
-    {
-      "id": "PROT-116",
-      "name": "VCP/p97 + 26S Proteasome (pH 7.4)",
-      "category": "Segregase + Protease",
-      "pathwayTier": "ERAD-M / RNP Clearance",
-      "uniprot": "P55072",
-      "pdbId": "5FTK",
-      "chemblId": "CHEMBL2106579",
-      "smiles": "",
-      "force_pN": 24.0,
-      "ec50_or_kd": "ATP-coupled @ pH 7.4",
-      "mechanism": "Pathway-calibrated Segregase + Protease intervention evaluated at pH 7.4 for ERAD-M / RNP Clearance.",
-      "docId": "DOC-15"
-    },
-    {
-      "id": "PROT-117",
-      "name": "HSP47 + IRE1alpha-NLD Complex (pH 7.4)",
-      "category": "UPR Activation Complex",
-      "pathwayTier": "ER Stress Clustering",
-      "uniprot": "P50454",
-      "pdbId": "3ZHA",
+      "name": "ClpXP Mitochondrial Protease Complex",
+      "category": "Compartmentalized AAA+ Protease",
+      "pathwayTier": "UPRmt Proteostasis Clearance",
+      "uniprot": "O76031",
+      "pdbId": "",
       "chemblId": "",
       "smiles": "",
-      "force_pN": 0.0,
-      "ec50_or_kd": "KD 74.9 nM @ pH 7.4",
-      "mechanism": "Pathway-calibrated UPR Activation Complex intervention evaluated at pH 7.4 for ER Stress Clustering.",
-      "docId": "DOC-12"
-    },
-    {
-      "id": "PROT-118",
-      "name": "EGCG (8.5 uM) + Hsp70+Hsp110 (pH 7.4)",
-      "category": "Remodeler + Disaggregase",
-      "pathwayTier": "Synergistic Fibril Clearance",
-      "uniprot": "P11142",
-      "pdbId": "",
-      "chemblId": "CHEMBL297453",
-      "smiles": "",
-      "force_pN": 15.0,
-      "ec50_or_kd": "8.5 uM @ pH 7.4",
-      "mechanism": "Pathway-calibrated Remodeler + Disaggregase intervention evaluated at pH 7.4 for Synergistic Fibril Clearance.",
-      "docId": "DOC-02"
-    },
-    {
-      "id": "PROT-119",
-      "name": "1,6-Hexanediol (5%) + ATP (8 mM) (pH 7.4)",
-      "category": "Hydrophobic + Hydrotropic Wash",
-      "pathwayTier": "Complete Fresh Droplet Dissolution",
-      "uniprot": "",
-      "pdbId": "",
-      "chemblId": "CHEMBL458616",
-      "smiles": "",
-      "force_pN": 0.0,
-      "ec50_or_kd": "5% + 8 mM @ pH 7.4",
-      "mechanism": "Pathway-calibrated Hydrophobic + Hydrotropic Wash intervention evaluated at pH 7.4 for Complete Fresh Droplet Dissolution.",
-      "docId": "DOC-05"
-    },
-    {
-      "id": "PROT-120",
-      "name": "Hsp70+DNAJB1+Hsp110 + ATP (4 mM) (pH 7.8)",
-      "category": "Disaggregase + Cofactor",
-      "pathwayTier": "Tau_2N4R / P301L Rescue",
-      "uniprot": "P11142",
-      "pdbId": "3HSC",
-      "chemblId": "CHEMBL2106579",
-      "smiles": "",
-      "force_pN": 15.0,
-      "ec50_or_kd": "4 mM ATP @ pH 7.8",
-      "mechanism": "Pathway-calibrated Disaggregase + Cofactor intervention evaluated at pH 7.8 for Tau_2N4R / P301L Rescue.",
-      "docId": "DOC-09"
-    },
-    {
-      "id": "PROT-121",
-      "name": "Hsp104 + Hsp70 + ATP (4 mM) (pH 7.8)",
-      "category": "Disaggregase + Cofactor",
-      "pathwayTier": "FUS_G156E / Sup35 Rescue",
-      "uniprot": "P31539",
-      "pdbId": "5VY9",
-      "chemblId": "CHEMBL2106579",
-      "smiles": "",
-      "force_pN": 32.0,
-      "ec50_or_kd": "4 mM ATP @ pH 7.8",
-      "mechanism": "Pathway-calibrated Disaggregase + Cofactor intervention evaluated at pH 7.8 for FUS_G156E / Sup35 Rescue.",
-      "docId": "DOC-09"
-    },
-    {
-      "id": "PROT-122",
-      "name": "Hsp70 + Lipoamide (12.5 uM) (pH 7.8)",
-      "category": "Chaperone + Small Molecule",
-      "pathwayTier": "Dual SG Fluidity Rescue",
-      "uniprot": "P11142",
-      "pdbId": "3HSC",
-      "chemblId": "CHEMBL1403899",
-      "smiles": "",
-      "force_pN": 15.0,
-      "ec50_or_kd": "12.5 uM @ pH 7.8",
-      "mechanism": "Pathway-calibrated Chaperone + Small Molecule intervention evaluated at pH 7.8 for Dual SG Fluidity Rescue.",
-      "docId": "DOC-02"
-    },
-    {
-      "id": "PROT-123",
-      "name": "Kapbeta2 + Mitoxantrone (4.2 uM) (pH 7.8)",
-      "category": "Karyopherin + Small Molecule",
-      "pathwayTier": "FUS/TDP-43 Dual Rescue",
-      "uniprot": "Q92973",
-      "pdbId": "2QMR",
-      "chemblId": "CHEMBL58",
-      "smiles": "",
-      "force_pN": 12.0,
-      "ec50_or_kd": "4.2 uM @ pH 7.8",
-      "mechanism": "Pathway-calibrated Karyopherin + Small Molecule intervention evaluated at pH 7.8 for FUS/TDP-43 Dual Rescue.",
-      "docId": "DOC-04"
-    },
-    {
-      "id": "PROT-124",
-      "name": "polyP + Hsp33 (ROS Stress) (pH 7.8)",
-      "category": "Redox Holdase + polyP",
-      "pathwayTier": "ATP-Depleted Protection",
-      "uniprot": "P0A6Y5",
-      "pdbId": "1VQ0",
-      "chemblId": "",
-      "smiles": "",
-      "force_pN": 0.0,
-      "ec50_or_kd": "50% ATP @ pH 7.8",
-      "mechanism": "Pathway-calibrated Redox Holdase + polyP intervention evaluated at pH 7.8 for ATP-Depleted Protection.",
+      "force_pN": 18.0,
+      "ec50_or_kd": "ATP-dependent",
+      "mechanism": "Thread-and-degrade complex eliminating misfolded inner-matrix proteins.",
       "docId": "DOC-14"
     },
     {
-      "id": "PROT-125",
-      "name": "sHsp (HSPB1) + Hsp70 + Hsp110 (pH 7.8)",
-      "category": "Co-Aggregation Holdase + Motor",
-      "pathwayTier": "Pre-Seeded Fibril Extraction",
-      "uniprot": "P04792",
-      "pdbId": "4MJH",
+      "id": "PROT-116",
+      "name": "DnaK + DnaJ (JD) + Misfolded sigma32",
+      "category": "5NRO Allosteric Clamp State",
+      "pathwayTier": "NBD-SBD Interdomain Docking",
+      "uniprot": "P0A6Y8",
+      "pdbId": "5NRO",
+      "chemblId": "",
+      "smiles": "",
+      "force_pN": 14.0,
+      "ec50_or_kd": "PDB 5NRO",
+      "mechanism": "Kityk et al. (2018) crystal state capturing JD HPD loop docked on ATP-bound NBD.",
+      "docId": "DOC-16"
+    },
+    {
+      "id": "PROT-117",
+      "name": "Hsp70-DNAJB1-Hsp110 + Fibril Tip Complex",
+      "category": "Synergistic Amyloid Extractor",
+      "pathwayTier": "Unit-by-Unit Monomer Pulling",
+      "uniprot": "P11142",
+      "pdbId": "3HSC",
       "chemblId": "CHEMBL2106579",
       "smiles": "",
       "force_pN": 15.0,
-      "ec50_or_kd": "Co-assembled @ pH 7.8",
-      "mechanism": "Pathway-calibrated Co-Aggregation Holdase + Motor intervention evaluated at pH 7.8 for Pre-Seeded Fibril Extraction.",
+      "ec50_or_kd": "10-20 pN pull",
+      "mechanism": "Extracts monomers from mature cross-beta Tau/alpha-Syn fibrils without Hsp104.",
       "docId": "DOC-09"
     },
     {
+      "id": "PROT-118",
+      "name": "TMAO (Trimethylamine N-Oxide)",
+      "category": "Protective Osmolyte",
+      "pathwayTier": "Compact Fold & Hydration Shell",
+      "uniprot": "",
+      "pdbId": "",
+      "chemblId": "CHEMBL1234981",
+      "smiles": "C[N+](C)(C)[O-]",
+      "force_pN": 0.0,
+      "ec50_or_kd": "0.5-1.0 M",
+      "mechanism": "Promotes backbone exclusion and stabilizes compact globular vs extended states.",
+      "docId": "DOC-05",
+      "physchem": {
+        "formula": "C3H9NO",
+        "heavy_atoms": 5,
+        "mw_da": 75.11,
+        "tpsa_A2": 33.0,
+        "hbd": 0,
+        "hba": 2
+      }
+    },
+    {
+      "id": "PROT-119",
+      "name": "Glycine Betaine Osmolyte",
+      "category": "Zwitterionic Osmoprotectant",
+      "pathwayTier": "Hydration Shell Preservation",
+      "uniprot": "",
+      "pdbId": "",
+      "chemblId": "CHEMBL1201164",
+      "smiles": "C[N+](C)(C)CC(=O)[O-]",
+      "force_pN": 0.0,
+      "ec50_or_kd": "0.4 M",
+      "mechanism": "Stabilizes native folding intermediates under osmotic and thermal stress.",
+      "docId": "DOC-05",
+      "physchem": {
+        "formula": "C5H11NO2",
+        "heavy_atoms": 8,
+        "mw_da": 117.15,
+        "tpsa_A2": 50.1,
+        "hbd": 0,
+        "hba": 3
+      }
+    },
+    {
+      "id": "PROT-120",
+      "name": "Spermidine Polyamine",
+      "category": "Trivalent Biogenic Polyamine",
+      "pathwayTier": "RNA Coacervation & Autophagy",
+      "uniprot": "",
+      "pdbId": "",
+      "chemblId": "CHEMBL123182",
+      "smiles": "NCCCNCCCCN",
+      "force_pN": 0.0,
+      "ec50_or_kd": "0.5-2 mM",
+      "mechanism": "Crosslinks polyanionic RNA phosphate backbones and induces autophagic flux.",
+      "docId": "DOC-04",
+      "physchem": {
+        "formula": "C7H19N3",
+        "heavy_atoms": 10,
+        "mw_da": 145.25,
+        "tpsa_A2": 64.1,
+        "hbd": 3,
+        "hba": 3
+      }
+    },
+    {
+      "id": "PROT-121",
+      "name": "Spermine Polyamine",
+      "category": "Tetravalent Biogenic Polyamine",
+      "pathwayTier": "Strong RNP Complex Coacervation",
+      "uniprot": "",
+      "pdbId": "",
+      "chemblId": "CHEMBL225072",
+      "smiles": "NCCCNCCCCNCCCN",
+      "force_pN": 0.0,
+      "ec50_or_kd": "0.2-1 mM",
+      "mechanism": "Lowers RNA condensation threshold via multivalent +4 electrostatic bridging.",
+      "docId": "DOC-05",
+      "physchem": {
+        "formula": "C10H26N4",
+        "heavy_atoms": 14,
+        "mw_da": 202.35,
+        "tpsa_A2": 76.1,
+        "hbd": 4,
+        "hba": 4
+      }
+    },
+    {
+      "id": "PROT-122",
+      "name": "Sodium Arsenite (AsO2-)",
+      "category": "Acute Oxidative SG Trigger",
+      "pathwayTier": "eIF2alpha-P + G3BP1 Condensation",
+      "uniprot": "",
+      "pdbId": "",
+      "chemblId": "CHEMBL1200668",
+      "smiles": "[O-][As]=O",
+      "force_pN": 0.0,
+      "ec50_or_kd": "500 uM",
+      "mechanism": "Canonical oxidative stress trigger inducing cytosolic G3BP1/FUS stress granules.",
+      "docId": "DOC-14",
+      "physchem": {
+        "formula": "AsO2",
+        "heavy_atoms": 3,
+        "mw_da": 106.92,
+        "tpsa_A2": 26.3,
+        "hbd": 0,
+        "hba": 2
+      }
+    },
+    {
+      "id": "PROT-123",
+      "name": "Geldanamycin",
+      "category": "Hsp90 N-Terminal ATPase Inhibitor",
+      "pathwayTier": "HSF1 Heat-Shock Induction",
+      "uniprot": "",
+      "pdbId": "",
+      "chemblId": "CHEMBL278315",
+      "smiles": "CO[C@H]1/C=C\\C=C(\\C)C(=O)NC2=CC(=O)C(NC)=CC2=O",
+      "force_pN": 0.0,
+      "ec50_or_kd": "IC50 50 nM",
+      "mechanism": "Releases HSF1 from Hsp90 repression to transcriptionally amplify HSPA1A/DNAJB1.",
+      "docId": "DOC-09",
+      "physchem": {
+        "formula": "C15H17N2O4",
+        "heavy_atoms": 21,
+        "mw_da": 289.31,
+        "tpsa_A2": 92.3,
+        "hbd": 2,
+        "hba": 6
+      }
+    },
+    {
+      "id": "PROT-124",
+      "name": "VER-155008",
+      "category": "Hsp70 / Hsc70 ATP-Site Inhibitor",
+      "pathwayTier": "Disaggregase Blockade Probe",
+      "uniprot": "",
+      "pdbId": "",
+      "chemblId": "CHEMBL1165363",
+      "smiles": "Nc1nc(Cl)nc2c1ncn2[C@@H]1O[C@H](CNc2ccc(C#N)cc2OCc2ccccc2)[C@@H](O)[C@H]1O",
+      "force_pN": 0.0,
+      "ec50_or_kd": "IC50 0.5 uM",
+      "mechanism": "Competitively inhibits Hsp70 ATPase, halting 15 pN entropic pulling and fibril clearance.",
+      "docId": "DOC-09",
+      "physchem": {
+        "formula": "C24H23ClN7O4",
+        "heavy_atoms": 36,
+        "mw_da": 508.94,
+        "tpsa_A2": 188.0,
+        "hbd": 4,
+        "hba": 11
+      }
+    },
+    {
+      "id": "PROT-125",
+      "name": "ISRIB (trans-ISRIB)",
+      "category": "eIF2B ISR Inhibitor",
+      "pathwayTier": "Stress Granule Dissolver",
+      "uniprot": "",
+      "pdbId": "",
+      "chemblId": "CHEMBL3126397",
+      "smiles": "O=C(COc1ccc(Cl)cc1)NC1CCC(NC(=O)COc2ccc(Cl)cc2)CC1",
+      "force_pN": 0.0,
+      "ec50_or_kd": "IC50 5 nM",
+      "mechanism": "Restores eIF2B GEF activity, reversing stress granule arrest in neurodegenerative models.",
+      "docId": "DOC-04",
+      "physchem": {
+        "formula": "C22H26Cl2N2O4",
+        "heavy_atoms": 30,
+        "mw_da": 453.36,
+        "tpsa_A2": 92.3,
+        "hbd": 2,
+        "hba": 6
+      }
+    },
+    {
       "id": "PROT-126",
-      "name": "VCP/p97 + 26S Proteasome (pH 7.8)",
-      "category": "Segregase + Protease",
-      "pathwayTier": "ERAD-M / RNP Clearance",
-      "uniprot": "P55072",
-      "pdbId": "5FTK",
-      "chemblId": "CHEMBL2106579",
-      "smiles": "",
-      "force_pN": 24.0,
-      "ec50_or_kd": "ATP-coupled @ pH 7.8",
-      "mechanism": "Pathway-calibrated Segregase + Protease intervention evaluated at pH 7.8 for ERAD-M / RNP Clearance.",
-      "docId": "DOC-15"
+      "name": "Salubrinal",
+      "category": "eIF2alpha Phosphatase Inhibitor",
+      "pathwayTier": "Prolonged SG / UPR Arrest",
+      "uniprot": "",
+      "pdbId": "",
+      "chemblId": "CHEMBL510035",
+      "smiles": "O=C(NC(C(Cl)(Cl)Cl)NC(=S)Nc1ccc2ncccc2c1)/C=C/c1ccccc1",
+      "force_pN": 0.0,
+      "ec50_or_kd": "15-50 uM",
+      "mechanism": "Inhibits PP1/GADD34 dephosphorylation, locking translation pause during ER stress.",
+      "docId": "DOC-12",
+      "physchem": {
+        "formula": "C21H19Cl3N4OS",
+        "heavy_atoms": 30,
+        "mw_da": 481.82,
+        "tpsa_A2": 91.4,
+        "hbd": 3,
+        "hba": 5
+      }
     },
     {
       "id": "PROT-127",
-      "name": "HSP47 + IRE1alpha-NLD Complex (pH 7.8)",
-      "category": "UPR Activation Complex",
-      "pathwayTier": "ER Stress Clustering",
-      "uniprot": "P50454",
-      "pdbId": "3ZHA",
-      "chemblId": "",
-      "smiles": "",
+      "name": "Resveratrol",
+      "category": "Stilbene Polyphenol Modulator",
+      "pathwayTier": "Amyloid & SIRT1 Remodeling",
+      "uniprot": "",
+      "pdbId": "",
+      "chemblId": "CHEMBL165",
+      "smiles": "Oc1ccc(/C=C/c2cc(O)cc(O)c2)cc1",
       "force_pN": 0.0,
-      "ec50_or_kd": "KD 74.9 nM @ pH 7.8",
-      "mechanism": "Pathway-calibrated UPR Activation Complex intervention evaluated at pH 7.8 for ER Stress Clustering.",
-      "docId": "DOC-12"
+      "ec50_or_kd": "20-50 uM",
+      "mechanism": "Attenuates cross-beta stacking while promoting SIRT1/autophagy proteostasis.",
+      "docId": "DOC-02",
+      "physchem": {
+        "formula": "C14H14O3",
+        "heavy_atoms": 17,
+        "mw_da": 230.26,
+        "tpsa_A2": 60.7,
+        "hbd": 3,
+        "hba": 3
+      }
     },
     {
       "id": "PROT-128",
-      "name": "EGCG (8.5 uM) + Hsp70+Hsp110 (pH 7.8)",
-      "category": "Remodeler + Disaggregase",
-      "pathwayTier": "Synergistic Fibril Clearance",
-      "uniprot": "P11142",
+      "name": "Curcumin",
+      "category": "Diferuloylmethane Fibril Binder",
+      "pathwayTier": "Oligomer / Amyloid Disruption",
+      "uniprot": "",
       "pdbId": "",
-      "chemblId": "CHEMBL297453",
-      "smiles": "",
-      "force_pN": 15.0,
-      "ec50_or_kd": "8.5 uM @ pH 7.8",
-      "mechanism": "Pathway-calibrated Remodeler + Disaggregase intervention evaluated at pH 7.8 for Synergistic Fibril Clearance.",
-      "docId": "DOC-02"
+      "chemblId": "CHEMBL140",
+      "smiles": "COc1cc(/C=C/C(=O)CC(=O)/C=C/c2ccc(O)c(OC)c2)ccc1O",
+      "force_pN": 0.0,
+      "ec50_or_kd": "10-25 uM",
+      "mechanism": "Intercalates aromatic pockets on Tau/Abeta oligomers to curb cross-beta growth.",
+      "docId": "DOC-01",
+      "physchem": {
+        "formula": "C21H21O6",
+        "heavy_atoms": 27,
+        "mw_da": 369.39,
+        "tpsa_A2": 108.7,
+        "hbd": 2,
+        "hba": 6
+      }
     },
     {
       "id": "PROT-129",
-      "name": "1,6-Hexanediol (5%) + ATP (8 mM) (pH 7.8)",
-      "category": "Hydrophobic + Hydrotropic Wash",
-      "pathwayTier": "Complete Fresh Droplet Dissolution",
+      "name": "Guanidinium Chloride (GdnHCl)",
+      "category": "Strong Chaotrope Reference",
+      "pathwayTier": "Complete Fibril/Sticker Denaturant",
       "uniprot": "",
       "pdbId": "",
-      "chemblId": "CHEMBL458616",
-      "smiles": "",
+      "chemblId": "CHEMBL263883",
+      "smiles": "NC(=[NH2+])N.[Cl-]",
       "force_pN": 0.0,
-      "ec50_or_kd": "5% + 8 mM @ pH 7.8",
-      "mechanism": "Pathway-calibrated Hydrophobic + Hydrotropic Wash intervention evaluated at pH 7.8 for Complete Fresh Droplet Dissolution.",
-      "docId": "DOC-05"
+      "ec50_or_kd": "2-6 M",
+      "mechanism": "Solvates amide backbones and disrupts even mature Hsp104-resistant prion cores.",
+      "docId": "DOC-09",
+      "physchem": {
+        "formula": "CH6ClN3",
+        "heavy_atoms": 5,
+        "mw_da": 95.53,
+        "tpsa_A2": 78.1,
+        "hbd": 3,
+        "hba": 3
+      }
     },
     {
       "id": "PROT-130",
+      "name": "Heparin Polyanion (16 kDa)",
+      "category": "Polyanionic Fibril Nucleator",
+      "pathwayTier": "Tau ThS+ Amyloid Induction",
+      "uniprot": "",
+      "pdbId": "",
+      "chemblId": "",
+      "smiles": "",
+      "force_pN": 0.0,
+      "ec50_or_kd": "0.25 mg/mL",
+      "mechanism": "Overrides Tau MTBR charge repulsion to rapidly convert soluble drops into ThS+ ribbons.",
+      "docId": "DOC-01"
+    },
+    {
+      "id": "PROT-131",
+      "name": "Ribosomal / 5.8S RNA Scaffold",
+      "category": "Structured rRNA Co-Scaffold",
+      "pathwayTier": "Nucleolar DFC/GC Boundary",
+      "uniprot": "",
+      "pdbId": "",
+      "chemblId": "",
+      "smiles": "",
+      "force_pN": 0.0,
+      "ec50_or_kd": "Pol I transcript",
+      "mechanism": "Maintains concentric FIB1 core inside NPM1 shell via Feric et al. (2016) tension balance.",
+      "docId": "DOC-05"
+    },
+    {
+      "id": "PROT-132",
+      "name": "SYTO RNAselect / Hoechst Probe",
+      "category": "Nucleic-Acid Co-Condensate Marker",
+      "pathwayTier": "DNA / RNA Partitioning Probe",
+      "uniprot": "",
+      "pdbId": "",
+      "chemblId": "",
+      "smiles": "",
+      "force_pN": 0.0,
+      "ec50_or_kd": "1-5 uM",
+      "mechanism": "Tracks chromatin DNA vs nascent RNA colocalization inside HP1a and MED1 droplets.",
+      "docId": "DOC-03"
+    },
+    {
+      "id": "PROT-133",
+      "name": "Lipoic Acid (Oxidized Hydrotrope)",
+      "category": "Dithiolane Reference Control",
+      "pathwayTier": "Weak SG Fluidizer",
+      "uniprot": "",
+      "pdbId": "",
+      "chemblId": "CHEMBL391188",
+      "smiles": "O=C(O)CCCCC1CCSS1",
+      "force_pN": 0.0,
+      "ec50_or_kd": "50 uM",
+      "mechanism": "Carboxylate analog showing lower condensate partitioning than neutral amide Lipoamide.",
+      "docId": "DOC-02",
+      "physchem": {
+        "formula": "C8H14O2S2",
+        "heavy_atoms": 12,
+        "mw_da": 206.32,
+        "tpsa_A2": 87.9,
+        "hbd": 1,
+        "hba": 2
+      }
+    },
+    {
+      "id": "PROT-134",
       "name": "2,5-Hexanediol Negative Control",
       "category": "Aliphatic Isomer Control",
       "pathwayTier": "Specificity Control",
@@ -24248,10 +24868,18 @@
       "force_pN": 0.0,
       "ec50_or_kd": "5% w/v",
       "mechanism": "Less hydrophobic isomer control exhibiting weaker LLPS dissolution than 1,6-Hexanediol.",
-      "docId": "DOC-04"
+      "docId": "DOC-04",
+      "physchem": {
+        "formula": "C6H14O2",
+        "heavy_atoms": 8,
+        "mw_da": 118.18,
+        "tpsa_A2": 40.5,
+        "hbd": 2,
+        "hba": 2
+      }
     },
     {
-      "id": "PROT-131",
+      "id": "PROT-135",
       "name": "Sorbitol Osmolyte Crowder",
       "category": "Osmolyte Stabilizer",
       "pathwayTier": "Hydration Shell Restructuring",
@@ -24262,10 +24890,18 @@
       "force_pN": 0.0,
       "ec50_or_kd": "0.4 M",
       "mechanism": "Hyperosmotic osmolyte promoting stress-granule condensation via water exclusion.",
-      "docId": "DOC-05"
+      "docId": "DOC-05",
+      "physchem": {
+        "formula": "C6H14O6",
+        "heavy_atoms": 12,
+        "mw_da": 182.17,
+        "tpsa_A2": 121.4,
+        "hbd": 6,
+        "hba": 6
+      }
     },
     {
-      "id": "PROT-132",
+      "id": "PROT-136",
       "name": "Trehalose Chemical Chaperone",
       "category": "Disaccharide Osmolyte",
       "pathwayTier": "Hydration & Fibril Suppression",
@@ -24276,7 +24912,15 @@
       "force_pN": 0.0,
       "ec50_or_kd": "0.2 M",
       "mechanism": "Stabilizes native hydration shells and suppresses cross-beta LSPT maturation.",
-      "docId": "DOC-05"
+      "docId": "DOC-05",
+      "physchem": {
+        "formula": "C12H22O11",
+        "heavy_atoms": 23,
+        "mw_da": 342.3,
+        "tpsa_A2": 213.0,
+        "hbd": 8,
+        "hba": 11
+      }
     }
   ]
 }

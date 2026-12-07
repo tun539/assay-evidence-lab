@@ -172,6 +172,39 @@ class SequenceGrammarTests(unittest.TestCase):
         )
         self.assertLess(ev_lipo["aging"]["final_state"]["F"], ev_none["aging"]["final_state"]["F"])
 
+    def test_residue_llps_profile_and_5stage_mechanism(self) -> None:
+        ds = json.loads(DATASET_PATH.read_text(encoding="utf-8"))
+        by_id = {c["id"]: c for c in ds["constructs"]}
+
+        fus_seq = by_id["FUS_LCD_WT"]["sequence"]
+        tau_seq = by_id["TAU_2N4R"]["sequence"]
+        sv30_seq = by_id["DAS_SV30"]["sequence"]
+        gly_seq = "GGGGGGGGGGGGGGGG"
+
+        prof_fus = sg.compute_residue_llps_profile(fus_seq, ph=7.4, salt_mM=150.0, window=5)
+        prof_gly = sg.compute_residue_llps_profile(gly_seq, ph=7.4, salt_mM=150.0, window=5)
+        prof_tau = sg.compute_residue_llps_profile(tau_seq, ph=7.4, salt_mM=150.0, window=5)
+        prof_sv30 = sg.compute_residue_llps_profile(sv30_seq, ph=7.4, salt_mM=150.0, window=5)
+
+        self.assertEqual(len(prof_fus["local_sticker_density"]), len(fus_seq))
+        self.assertEqual(len(prof_fus["residues"]), len(fus_seq))
+        self.assertGreater(prof_fus["mean_sticker_density"], prof_gly["mean_sticker_density"] + 0.25)
+        self.assertGreater(len(prof_fus["sticker_patches"]), 0)
+
+        # Tau PHF6 steric zipper spans 306..311 -> lspt_nucleation_risk must spike inside 306..311
+        self.assertGreater(max(prof_tau["lspt_nucleation_risk"][305:311]), 0.70)
+        # SV30 is E25K25 -> anionic N-half (< 0), cationic C-half (> 0)
+        self.assertLess(prof_sv30["local_charge"][2], -0.8)
+        self.assertGreater(prof_sv30["local_charge"][-3], 0.8)
+
+        mech_fus = sg.simulate_llps_mechanism(fus_seq, by_id["NPM1_WT"]["sequence"], temp_C=22.0, salt_mM=150.0, c0_uM=10.0)
+        mech_res = sg.simulate_llps_mechanism(fus_seq, by_id["NPM1_WT"]["sequence"], chaperone="hsp70_hsp104", atp_mM=4.0, mutation_tag="G156E")
+        self.assertEqual(len(mech_fus["stages"]), 5)
+        self.assertTrue(all(st["stage"] == idx + 1 for idx, st in enumerate(mech_fus["stages"])))
+        self.assertTrue(mech_fus["percolated"])
+        self.assertGreater(mech_fus["water_shell_pct"], 40.0)
+        self.assertLess(mech_res["stages"][4]["metrics"]["F48"], 0.45)
+
 
 if __name__ == "__main__":
     unittest.main()

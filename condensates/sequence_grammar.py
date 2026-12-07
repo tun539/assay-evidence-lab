@@ -881,3 +881,288 @@ def evaluate_construct(
         "driving": driving,
         "aging": aging,
     }
+
+
+def _intrinsic_sticker_weight(aa: str, ph: float) -> float:
+    if aa == "W":
+        return 1.00
+    if aa == "Y":
+        return 0.90
+    if aa == "R":
+        return 0.86
+    if aa == "F":
+        return 0.68
+    if aa == "Q":
+        return 0.42
+    if aa == "N":
+        return 0.38
+    if aa == "K":
+        return 0.34
+    if aa == "H":
+        qh = 1.0 / (1.0 + (10.0 ** (ph - 6.0)))
+        return 0.14 + 0.26 * qh
+    if aa == "S":
+        return 0.24
+    if aa in ("D", "E"):
+        return 0.22
+    if aa in ("C", "M"):
+        return 0.24
+    if aa in ("V", "I", "L"):
+        return 0.22
+    return 0.06
+
+
+def compute_residue_llps_profile(
+    raw_seq: str,
+    ph: float = 7.4,
+    salt_mM: float = 150.0,
+    window: int = 5,
+) -> dict[str, Any]:
+    """Compute sliding-window residue interaction density, local charge blocks, LSPT motif risk, and Rubinstein-Semenov percolation."""
+    metrics = compute_sequence_metrics(raw_seq, ph=ph)
+    seq = metrics["sequence"]
+    L = metrics["length"]
+    half = max(1, int(window) // 2)
+    f_scr = math.exp(-max(0.0, salt_mM) / 220.0)
+
+    q_cont = [_continuous_residue_charge(aa, ph) for aa in seq]
+    kd_norm = [(KYTE_DOOLITTLE[aa] + 4.5) / 9.0 for aa in seq]
+    intrinsic = [_intrinsic_sticker_weight(aa, ph) for aa in seq]
+
+    motifs = metrics["motifs"]
+    motif_risk = [0.0] * L
+    for hit in motifs["larks_hits"]:
+        for p in range(max(0, hit["start"] - 1), min(L, hit["end"])):
+            motif_risk[p] += 0.45
+    for hit in motifs["zipper_hits"]:
+        for p in range(max(0, hit["start"] - 1), min(L, hit["end"])):
+            motif_risk[p] += 0.85
+
+    local_charge: list[float] = []
+    local_hydropathy: list[float] = []
+    local_sticker_density: list[float] = []
+    lspt_nucleation_risk: list[float] = []
+    residue_records: list[dict[str, Any]] = []
+
+    for i in range(L):
+        lo = max(0, i - half)
+        hi = min(L, i + half + 1)
+        wlen = float(hi - lo)
+        mean_q = sum(q_cont[lo:hi]) / wlen
+        mean_h = sum(kd_norm[lo:hi]) / wlen
+        mean_int = sum(intrinsic[lo:hi]) / wlen
+        arom_win = sum(1.0 for k in range(lo, hi) if seq[k] in AROMATIC_STICKERS) / wlen
+
+        aa_i = seq[i]
+        qi = q_cont[i]
+        pair_sum = 0.0
+        j_lo = max(0, i - 12)
+        j_hi = min(L, i + 13)
+        for j in range(j_lo, j_hi):
+            if j == i:
+                continue
+            dist = abs(j - i)
+            w_d = math.exp(-dist / 6.0)
+            aa_j = seq[j]
+            qj = q_cont[j]
+            pair_e = 0.0
+            if (aa_i == "R" and aa_j in AROMATIC_STICKERS) or (aa_j == "R" and aa_i in AROMATIC_STICKERS):
+                pair_e += 1.05 if (aa_i == "W" or aa_j == "W") else (0.95 if (aa_i == "Y" or aa_j == "Y") else 0.62)
+            elif (aa_i == "K" and aa_j in AROMATIC_STICKERS) or (aa_j == "K" and aa_i in AROMATIC_STICKERS):
+                pair_e += 0.40 if (aa_i == "Y" or aa_j == "Y") else 0.24
+            elif aa_i in AROMATIC_STICKERS and aa_j in AROMATIC_STICKERS:
+                pair_e += 0.68
+            if qi * qj < -0.15:
+                pair_e += 0.42 * f_scr
+            if aa_i in POLAR_STICKERS and aa_j in POLAR_STICKERS:
+                pair_e += 0.24
+            pair_sum += pair_e * w_d
+
+        pair_norm = min(1.0, pair_sum / 2.2)
+        sticker_d = max(0.0, min(1.0, 0.52 * mean_int + 0.48 * pair_norm))
+        risk_i = max(0.0, min(1.0, motif_risk[i] + 0.35 * arom_win + (0.12 if mean_h > 0.62 else 0.0)))
+
+        local_charge.append(round(mean_q, 5))
+        local_hydropathy.append(round(mean_h, 5))
+        local_sticker_density.append(round(sticker_d, 5))
+        lspt_nucleation_risk.append(round(risk_i, 5))
+        residue_records.append({
+            "pos": i + 1,
+            "aa": aa_i,
+            "charge_q": round(qi, 4),
+            "local_charge": round(mean_q, 4),
+            "local_hydropathy": round(mean_h, 4),
+            "sticker_density": round(sticker_d, 4),
+            "lspt_risk": round(risk_i, 4),
+        })
+
+    c = metrics["counts"]
+    sticker_valence = (
+        1.00 * c["R"]
+        + 0.42 * c["K"]
+        + 1.00 * c["Y"]
+        + 0.72 * c["F"]
+        + 1.15 * c["W"]
+        + 0.22 * (c["Q"] + c["N"] + 0.60 * c["S"])
+        + 0.35 * (motifs["larks_count"] + motifs["zipper_count"])
+    )
+    percolation_pc = 1.0 / max(1.0, sticker_valence - 1.0)
+
+    mean_sd = sum(local_sticker_density) / L
+    patch_thresh = max(0.35, mean_sd + 0.03)
+    patches: list[dict[str, Any]] = []
+    p_start = -1
+    for i, val in enumerate(local_sticker_density):
+        if val >= patch_thresh and p_start == -1:
+            p_start = i
+        elif val < patch_thresh and p_start != -1:
+            if i - p_start >= 3:
+                sub = seq[p_start:i]
+                n_a = sum(1 for x in sub if x in AROMATIC_STICKERS)
+                n_r = sum(1 for x in sub if x in CATIONIC_STICKERS)
+                dom = "Cation-pi (R/K-Y)" if (n_a > 0 and n_r > 0) else ("Pi-pi Aromatic" if n_a > 0 else ("Electrostatic Block" if any(x in ANIONIC_RESIDUES or x in CATIONIC_STICKERS for x in sub) else "Polar / LARKS Zipper"))
+                patches.append({
+                    "start": p_start + 1,
+                    "end": i,
+                    "length": i - p_start,
+                    "seq": sub,
+                    "peak_sticker": max(local_sticker_density[p_start:i]),
+                    "dominant_driver": dom,
+                })
+            p_start = -1
+    if p_start != -1 and L - p_start >= 3:
+        sub = seq[p_start:L]
+        n_a = sum(1 for x in sub if x in AROMATIC_STICKERS)
+        n_r = sum(1 for x in sub if x in CATIONIC_STICKERS)
+        dom = "Cation-pi (R/K-Y)" if (n_a > 0 and n_r > 0) else ("Pi-pi Aromatic" if n_a > 0 else ("Electrostatic Block" if any(x in ANIONIC_RESIDUES or x in CATIONIC_STICKERS for x in sub) else "Polar / LARKS Zipper"))
+        patches.append({
+            "start": p_start + 1,
+            "end": L,
+            "length": L - p_start,
+            "seq": sub,
+            "peak_sticker": max(local_sticker_density[p_start:L]),
+            "dominant_driver": dom,
+        })
+
+    return {
+        "length": L,
+        "window": window,
+        "sticker_valence": round(sticker_valence, 4),
+        "percolation_pc": round(percolation_pc, 5),
+        "mean_sticker_density": round(sum(local_sticker_density) / L, 5),
+        "peak_sticker_density": round(max(local_sticker_density), 5),
+        "mean_lspt_risk": round(sum(lspt_nucleation_risk) / L, 5),
+        "local_charge": local_charge,
+        "local_hydropathy": local_hydropathy,
+        "local_sticker_density": local_sticker_density,
+        "lspt_nucleation_risk": lspt_nucleation_risk,
+        "sticker_patches": patches[:16],
+        "residues": residue_records,
+    }
+
+
+def simulate_llps_mechanism(
+    raw_seq_a: str,
+    raw_seq_b: str | None = None,
+    ph: float = 7.4,
+    salt_mM: float = 150.0,
+    rna_ratio: float = 0.2,
+    atp_mM: float = 0.0,
+    hex_pct: float = 0.0,
+    temp_C: float = 22.0,
+    peg_pct: float = 5.0,
+    chaperone: str = "none",
+    modulator: str = "none",
+    ros_load: float = 0.0,
+    c0_uM: float = 5.0,
+    mutation_tag: str = "",
+) -> dict[str, Any]:
+    """5-stage quantitative mechanistic breakdown of amino-acid sequence LLPS and multiphase core-shell layering."""
+    ev = evaluate_construct(
+        raw_seq_a,
+        ph=ph,
+        salt_mM=salt_mM,
+        rna_ratio=rna_ratio,
+        atp_mM=atp_mM,
+        hex_pct=hex_pct,
+        temp_C=temp_C,
+        peg_pct=peg_pct,
+        chaperone=chaperone,
+        modulator=modulator,
+        ros_load=ros_load,
+        mutation_tag=mutation_tag,
+    )
+    m = ev["metrics"]
+    d = ev["driving"]
+    a = ev["aging"]
+    profile = compute_residue_llps_profile(m["sequence"], ph=ph, salt_mM=salt_mM, window=5)
+    partner_seq = raw_seq_b if (raw_seq_b and len(normalize_sequence(raw_seq_b, strict=False)["sequence"]) > 0) else "DDDDEDDDDDEEEEEKKKGQGYSYSYSSYGQGPGGGKKKKKK"
+    layering = solve_phase_layering(m["sequence"], partner_seq, salt_mM=salt_mM, rna_ratio=rna_ratio, temp_C=temp_C, peg_pct=peg_pct, ph=ph)
+
+    rg_coil_proxy = max(0.45, min(1.35, 1.08 - 0.36 * profile["mean_sticker_density"] - 0.18 * (m["kappa"] if m["fcr"] > 0.16 else 0.0) + 0.14 * abs(m["ncpr_ph"])))
+    water_shell_pct = max(35.0, min(92.0, 74.0 - 18.0 * m["f_aromatic"] - 10.0 * max(0.0, m["h_norm"] - 0.4) + 12.0 * m["fcr"] - 0.25 * max(0.0, temp_C - 20.0)))
+    supersat = (c0_uM / d["csat_uM"]) if (d["phase_separated"] and d["csat_uM"] > 0 and math.isfinite(d["csat_uM"])) else 0.0
+    p_bond = 1.0 / (1.0 + math.exp(-5.5 * (d["chi_eff"] - d["chi_c"] + 0.012)))
+    if not d["phase_separated"] or supersat < 1.0:
+        p_bond *= 0.42
+        demix_regime = "Single-Phase Hydrated Coil (c0 < c_sat)"
+    elif supersat >= 2.2 and (d["chi_eff"] - d["chi_c"]) > 0.045:
+        demix_regime = "Spinodal Decomposition + Rapid Network Percolation"
+    else:
+        demix_regime = "Binodal Nucleation & Growth (Sticker Percolated)"
+
+    stages = [
+        {
+            "stage": 1,
+            "id": "hydration_ensemble",
+            "title": "1. Hydrated Chain Ensemble & Charge/Sticker Patterning",
+            "phase_state": m["das_pappu_region"],
+            "summary": f"{m['length']} aa chain ({m['das_pappu_region']}); kappa={m['kappa']:.3f}, omega_arom={m['omega_arom']:.3f}; structured cage water ~{water_shell_pct:.0f}%.",
+            "metrics": {"rg_over_rcoil": round(rg_coil_proxy, 4), "water_shell_pct": round(water_shell_pct, 2), "kappa": round(m["kappa"], 4), "omega_arom": round(m["omega_arom"], 4)},
+        },
+        {
+            "stage": 2,
+            "id": "sticker_dehydration",
+            "title": "2. Residue Sticker Bridging & Entropic Water Release",
+            "phase_state": d["thermo_mode"],
+            "summary": f"Cation-pi={d['u_catpi']:.2f}, pi-pi={d['u_pipi']:.2f}, QNS={d['u_qns']:.2f}; bulk water expulsion contributes -T*DeltaS={d['minus_TdS_H2O_kJ']:.2f} kJ/mol (dG={d['dG_demix_kJ']:.2f} kJ/mol).",
+            "metrics": {"u_catpi": round(d["u_catpi"], 4), "u_pipi": round(d["u_pipi"], 4), "dG_demix_kJ": round(d["dG_demix_kJ"], 4), "dchi_rna": round(d["dchi_rna"], 5)},
+        },
+        {
+            "stage": 3,
+            "id": "binodal_percolation",
+            "title": "3. Critical Demixing, Coacervation & Sticker Percolation",
+            "phase_state": demix_regime,
+            "summary": f"chi_eff={d['chi_eff']:.3f} vs chi_c={d['chi_c']:.3f}; c_sat={(round(d['csat_uM'], 2) if math.isfinite(d['csat_uM']) else 'inf')} uM; p_bond={p_bond:.3f} vs p_c={profile['percolation_pc']:.3f}.",
+            "metrics": {"supersaturation": round(supersat, 3), "p_bond": round(p_bond, 4), "percolation_pc": profile["percolation_pc"], "enrichment": round(d["enrichment"], 2)},
+        },
+        {
+            "stage": 4,
+            "id": "multiphase_layering",
+            "title": "4. Multiphase Interfacial Tension & Core-Shell Wetting",
+            "phase_state": layering["topology"],
+            "summary": f"gamma_AC={layering['gamma_AC_uN_m']:.2f}, gamma_BC={layering['gamma_BC_uN_m']:.2f}, gamma_AB={layering['gamma_AB_uN_m']:.2f} uN/m -> S_A={layering['S_A']:.2f}, S_B={layering['S_B']:.2f}; Client K_p={layering['client_kp']:.2f}.",
+            "metrics": {"gamma_AB": round(layering["gamma_AB_uN_m"], 4), "S_A": round(layering["S_A"], 4), "S_B": round(layering["S_B"], 4), "client_kp": round(layering["client_kp"], 3)},
+        },
+        {
+            "stage": 5,
+            "id": "lspt_disaggregation",
+            "title": "5. Kinetic Arrest (LARKS / Steric Zippers) & Disaggregase Clearance",
+            "phase_state": a["aging_regime"],
+            "summary": f"48h fate: L={a['final_state']['L']*100:.0f}%, G={a['final_state']['G']*100:.0f}%, F={a['final_state']['F']*100:.0f}% under {chaperone} ({a['chaperone_force_pN']:.0f} pN) + {modulator}.",
+            "metrics": {"L48": round(a["final_state"]["L"], 4), "G48": round(a["final_state"]["G"], 4), "F48": round(a["final_state"]["F"], 4), "force_pN": a["chaperone_force_pN"]},
+        },
+    ]
+
+    return {
+        "evaluation": ev,
+        "profile": profile,
+        "layering": layering,
+        "rg_over_rcoil": rg_coil_proxy,
+        "water_shell_pct": water_shell_pct,
+        "supersaturation": supersat,
+        "p_bond": p_bond,
+        "percolated": bool(p_bond >= profile["percolation_pc"] and d["phase_separated"]),
+        "demix_regime": demix_regime,
+        "stages": stages,
+    }

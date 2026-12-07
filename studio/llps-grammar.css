@@ -355,7 +355,123 @@ body.cb-mode {
   color: var(--kw-muted);
 }
 
+/* Sliding-window residue profile & contiguous sticker patches */
+.lg-profile-wrap {
+  width: 100%;
+  background: #fbfdfb;
+  border: 1px solid #d7e4dc;
+  border-radius: 10px;
+  padding: 6px 8px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+#residue-profile-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.lg-patch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.lg-patch-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid #9bd5ce;
+  background: #effaf7;
+  color: #0b4c42;
+  font: 700 11.5px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+  cursor: pointer;
+}
+.lg-patch-chip:hover {
+  background: #d8f3ec;
+}
+
+/* 5-Stage Mechanistic Amino-Acid LLPS & Layering Walkthrough */
+.lg-mech-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.lg-mech-steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.lg-mech-tab {
+  padding: 8px 9px;
+  border-radius: 9px;
+  border: 1px solid #c9dcd1;
+  background: #f4f9f6;
+  color: #1d4438;
+  font: 700 11.8px/1.28 Inter, system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.lg-mech-tab[aria-selected="true"] {
+  background: #0d4b3f;
+  border-color: #0d4b3f;
+  color: #ffffff;
+}
+.lg-mech-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+.lg-mech-canvas-box {
+  background: #06181f;
+  border: 1px solid #204a59;
+  border-radius: 10px;
+  overflow: hidden;
+  padding: 6px;
+}
+#mechanism-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 6px;
+}
+.lg-mech-detail {
+  background: #f4faf7;
+  border: 1px solid #cce0d5;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.52;
+  color: #16332a;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lg-mech-kv {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 4px;
+}
+.lg-mech-kv div {
+  background: #ffffff;
+  border: 1px solid #d6e6dd;
+  border-radius: 7px;
+  padding: 6px 8px;
+  font-size: 11.8px;
+}
+.lg-mech-kv strong {
+  display: block;
+  font-size: 13px;
+  color: #0d4b3f;
+  font-family: ui-monospace, monospace;
+}
+
 @media (max-width: 1080px) {
+  .lg-mech-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lg-mech-grid { grid-template-columns: 1fr; }
   .lg-env-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lg-partner-grid, .lg-lookup-grid { grid-template-columns: 1fr; }
 }
@@ -363,7 +479,27 @@ body.cb-mode {
   .lg-lab-grid { grid-template-columns: 1fr; }
   .lg-corpus-grid { grid-template-columns: 1fr; }
 }
+#llps-mechanism-section,
+#llps-mechanism-section > *,
+.lg-mech-grid > *,
+.lg-mech-canvas-box,
+.lg-mech-detail,
+.lg-mech-kv > *,
+.lg-profile-wrap,
+.lg-patch-row {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.lg-patch-chip,
+#mech-percolation-chip,
+.lg-mech-tab,
+.lg-mech-detail .tw-pane-tag {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 @media (max-width: 600px) {
-  .lg-filter-row, .lg-env-grid { grid-template-columns: 1fr; }
+  .lg-filter-row, .lg-env-grid, .lg-mech-steps, .lg-mech-kv { grid-template-columns: 1fr; }
   .lg-res-tile { width: 19px; height: 22px; font-size: 10.5px; }
 }

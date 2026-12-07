@@ -1,0 +1,204 @@
+{
+  "schema": "llps-mechanism-audit/1",
+  "verdict": "PASS",
+  "construct_count": 150,
+  "percolated_constructs_10uM": 97,
+  "layer_systems_checked": 45,
+  "spreading_identity_exact": true,
+  "topology_distribution": {
+    "Concentric Core-Shell (A core inside B shell)": 12,
+    "Partial Wetting / Janus Demixed": 13,
+    "Inverted Core-Shell (B core inside A shell)": 11,
+    "Homogeneous Co-Mixed Condensate": 9
+  },
+  "fus_g156e_regime_matrix": {
+    "normoxia_unsupervised": {
+      "L48": 0.0002,
+      "G48": 0.0027,
+      "F48": 0.9971,
+      "force_pN": 0.0,
+      "topology": "Concentric Core-Shell (A core inside B shell)"
+    },
+    "hsp70_dnaJB1_15pN": {
+      "L48": 0.2632,
+      "G48": 0.2211,
+      "F48": 0.5156,
+      "force_pN": 15.0,
+      "topology": "Concentric Core-Shell (A core inside B shell)"
+    },
+    "hsp104_aaa_32pN": {
+      "L48": 0.4862,
+      "G48": 0.2615,
+      "F48": 0.2523,
+      "force_pN": 32.0,
+      "topology": "Concentric Core-Shell (A core inside B shell)"
+    },
+    "kapbeta2_pynls_12pN": {
+      "L48": 0.3286,
+      "G48": 0.2394,
+      "F48": 0.432,
+      "force_pN": 12.0,
+      "topology": "Concentric Core-Shell (A core inside B shell)"
+    },
+    "hocl_ros_polyp_rescue": {
+      "L48": 0.1021,
+      "G48": 0.1124,
+      "F48": 0.7855,
+      "force_pN": 0.0,
+      "topology": "Concentric Core-Shell (A core inside B shell)"
+    },
+    "lipoamide_modulator": {
+      "L48": 0.1181,
+      "G48": 0.1758,
+      "F48": 0.7061,
+      "force_pN": 0.0,
+      "topology": "Concentric Core-Shell (A core inside B shell)"
+    }
+  },
+  "sample_profiles": [
+    {
+      "id": "TAU_2N4R",
+      "length": 441,
+      "sticker_valence": 52.88,
+      "percolation_pc": 0.01928,
+      "mean_sticker_density": 0.14564,
+      "peak_lspt_risk": 1.0,
+      "p_bond": 0.59736,
+      "percolated": true,
+      "demix_regime": "Spinodal Decomposition + Rapid Network Percolation",
+      "F48_unsupervised": 0.6659
+    },
+    {
+      "id": "TAU_P301L",
+      "length": 441,
+      "sticker_valence": 52.88,
+      "percolation_pc": 0.01928,
+      "mean_sticker_density": 0.14582,
+      "peak_lspt_risk": 1.0,
+      "p_bond": 0.59934,
+      "percolated": true,
+      "demix_regime": "Spinodal Decomposition + Rapid Network Percolation",
+      "F48_unsupervised": 0.9366
+    },
+    {
+      "id": "TAU_AT8",
+      "length": 441,
+      "sticker_valence": 52.616,
+      "percolation_pc": 0.01937,
+      "mean_sticker_density": 0.14536,
+      "peak_lspt_risk": 1.0,
+      "p_bond": 0.59415,
+      "percolated": true,
+      "demix_regime": "Spinodal Decomposition + Rapid Network Percolation",
+      "F48_unsupervised": 0.8614
+    },
+    {
+      "id": "TAU_NTMT",
+      "length": 380,
+      "sticker_valence": 47.0,
+      "percolation_pc": 0.02174,
+      "mean_sticker_density": 0.14497,
+      "peak_lspt_risk": 1.0,
+      "p_bond": 0.58745,
+      "percolated": true,
+      "demix_regime": "Binodal Nucleation & Growth (Sticker Percolated)",
+      "F48_unsupervised": 0.6663
+    },
+    {
+      "id": "TAU_MTBR",
+      "length": 156,
+      "sticker_valence": 22.632,
+      "percolation_pc": 0.04623,
+      "mean_sticker_density": 0.16533,
+      "peak_lspt_risk": 1.0,
+      "p_bond": 0.21402,
+      "percolated": false,
+      "demix_regime": "Single-Phase Hydrated Coil (c0 < c_sat)",
+      "F48_unsupervised": 0.0547
+    },
+    {
+      "id": "HP1A_DROME",
+      "length": 206,
+      "sticker_valence": 40.838,
+      "percolation_pc": 0.0251,
+      "mean_sticker_density": 0.22807,
+      "peak_lspt_risk": 0.26,
+      "p_bond": 0.23232,
+      "percolated": true,
+      "demix_regime": "Single-Phase Hydrated Coil (c0 < c_sat)",
+      "F48_unsupervised": 0.2839
+    },
+    {
+      "id": "CBX5_HUMAN",
+      "length": 191,
+      "sticker_valence": 39.94,
+      "percolation_pc": 0.02568,
+      "mean_sticker_density": 0.23894,
+      "peak_lspt_risk": 0.26,
+      "p_bond": 0.64406,
+      "percolated": true,
+      "demix_regime": "Spinodal Decomposition + Rapid Network Percolation",
+      "F48_unsupervised": 0.2462
+    },
+    {
+      "id": "FUS_G156E",
+      "length": 526,
+      "sticker_valence": 119.136,
+      "percolation_pc": 0.00846,
+      "mean_sticker_density": 0.2451,
+      "peak_lspt_risk": 1.0,
+      "p_bond": 0.71415,
+      "percolated": true,
+      "demix_regime": "Spinodal Decomposition + Rapid Network Percolation",
+      "F48_unsupervised": 0.9971
+    },
+    {
+      "id": "TDP43_LCD",
+      "length": 414,
+      "sticker_valence": 76.342,
+      "percolation_pc": 0.01327,
+      "mean_sticker_density": 0.22109,
+      "peak_lspt_risk": 0.52,
+      "p_bond": 0.67672,
+      "percolated": true,
+      "demix_regime": "Spinodal Decomposition + Rapid Network Percolation",
+      "F48_unsupervised": 0.3303
+    },
+    {
+      "id": "HNRNPA1_RAC",
+      "length": 372,
+      "sticker_valence": 83.474,
+      "percolation_pc": 0.01213,
+      "mean_sticker_density": 0.22915,
+      "peak_lspt_risk": 1.0,
+      "p_bond": 0.71094,
+      "percolated": true,
+      "demix_regime": "Spinodal Decomposition + Rapid Network Percolation",
+      "F48_unsupervised": 0.8908
+    },
+    {
+      "id": "SNCA_SYN",
+      "length": 140,
+      "sticker_valence": 14.948,
+      "percolation_pc": 0.07169,
+      "mean_sticker_density": 0.13165,
+      "peak_lspt_risk": 0.97,
+      "p_bond": 0.21028,
+      "percolated": false,
+      "demix_regime": "Single-Phase Hydrated Coil (c0 < c_sat)",
+      "F48_unsupervised": 0.0407
+    },
+    {
+      "id": "MED1_BRD4_SE",
+      "length": 634,
+      "sticker_valence": 90.592,
+      "percolation_pc": 0.01116,
+      "mean_sticker_density": 0.20583,
+      "peak_lspt_risk": 0.45,
+      "p_bond": 0.20862,
+      "percolated": false,
+      "demix_regime": "Single-Phase Hydrated Coil (c0 < c_sat)",
+      "F48_unsupervised": 0.0145
+    }
+  ]
+}

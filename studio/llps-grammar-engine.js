@@ -1120,6 +1120,284 @@
     return seq;
   }
 
+  function intrinsicStickerWeight(aa, ph = 7.4) {
+    if (aa === 'W') return 1.00;
+    if (aa === 'Y') return 0.90;
+    if (aa === 'R') return 0.86;
+    if (aa === 'F') return 0.68;
+    if (aa === 'Q') return 0.42;
+    if (aa === 'N') return 0.38;
+    if (aa === 'K') return 0.34;
+    if (aa === 'H') {
+      const qh = 1.0 / (1.0 + Math.pow(10.0, ph - 6.0));
+      return 0.14 + 0.26 * qh;
+    }
+    if (aa === 'S') return 0.24;
+    if (aa === 'D' || aa === 'E') return 0.22;
+    if (aa === 'C' || aa === 'M') return 0.24;
+    if (aa === 'V' || aa === 'I' || aa === 'L') return 0.22;
+    return 0.06;
+  }
+
+  function computeResidueLlpsProfile(rawSeq, opts = {}) {
+    const ph = Number.isFinite(opts.ph) ? opts.ph : 7.4;
+    const saltMM = Number.isFinite(opts.saltMM) ? opts.saltMM : (Number.isFinite(opts.salt_mM) ? opts.salt_mM : 150.0);
+    const windowSize = Number.isFinite(opts.window) ? opts.window : 5;
+    const metrics = computeSequenceMetrics(rawSeq, ph);
+    const seq = metrics.sequence;
+    const L = metrics.length;
+    const half = Math.max(1, Math.floor(windowSize / 2));
+    const fScr = Math.exp(-Math.max(0.0, saltMM) / 220.0);
+
+    const qCont = new Array(L);
+    const kdNorm = new Array(L);
+    const intrinsic = new Array(L);
+    for (let i = 0; i < L; i++) {
+      const aa = seq[i];
+      qCont[i] = residueCharge(aa, ph);
+      kdNorm[i] = ((KYTE_DOOLITTLE[aa] || 0.0) + 4.5) / 9.0;
+      intrinsic[i] = intrinsicStickerWeight(aa, ph);
+    }
+
+    const motifs = metrics.motifs;
+    const motifRisk = new Array(L).fill(0.0);
+    for (const hit of motifs.larks_hits || []) {
+      for (let p = Math.max(0, hit.start - 1); p < Math.min(L, hit.end); p++) motifRisk[p] += 0.45;
+    }
+    for (const hit of motifs.zipper_hits || []) {
+      for (let p = Math.max(0, hit.start - 1); p < Math.min(L, hit.end); p++) motifRisk[p] += 0.85;
+    }
+
+    const local_charge = [];
+    const local_hydropathy = [];
+    const local_sticker_density = [];
+    const lspt_nucleation_risk = [];
+    const residues = [];
+
+    for (let i = 0; i < L; i++) {
+      const lo = Math.max(0, i - half);
+      const hi = Math.min(L, i + half + 1);
+      const wlen = hi - lo;
+      let sumQ = 0.0, sumH = 0.0, sumInt = 0.0, aromCnt = 0;
+      for (let k = lo; k < hi; k++) {
+        sumQ += qCont[k];
+        sumH += kdNorm[k];
+        sumInt += intrinsic[k];
+        if (AROMATIC_STICKERS.has(seq[k])) aromCnt++;
+      }
+      const meanQ = sumQ / wlen;
+      const meanH = sumH / wlen;
+      const meanInt = sumInt / wlen;
+      const aromWin = aromCnt / wlen;
+
+      const aaI = seq[i];
+      const qi = qCont[i];
+      let pairSum = 0.0;
+      const jLo = Math.max(0, i - 12);
+      const jHi = Math.min(L, i + 13);
+      for (let j = jLo; j < jHi; j++) {
+        if (j === i) continue;
+        const dist = Math.abs(j - i);
+        const wD = Math.exp(-dist / 6.0);
+        const aaJ = seq[j];
+        const qj = qCont[j];
+        let pairE = 0.0;
+        if ((aaI === 'R' && AROMATIC_STICKERS.has(aaJ)) || (aaJ === 'R' && AROMATIC_STICKERS.has(aaI))) {
+          pairE += (aaI === 'W' || aaJ === 'W') ? 1.05 : ((aaI === 'Y' || aaJ === 'Y') ? 0.95 : 0.62);
+        } else if ((aaI === 'K' && AROMATIC_STICKERS.has(aaJ)) || (aaJ === 'K' && AROMATIC_STICKERS.has(aaI))) {
+          pairE += (aaI === 'Y' || aaJ === 'Y') ? 0.40 : 0.24;
+        } else if (AROMATIC_STICKERS.has(aaI) && AROMATIC_STICKERS.has(aaJ)) {
+          pairE += 0.68;
+        }
+        if (qi * qj < -0.15) pairE += 0.42 * fScr;
+        if (POLAR_STICKERS.has(aaI) && POLAR_STICKERS.has(aaJ)) pairE += 0.24;
+        pairSum += pairE * wD;
+      }
+
+      const pairNorm = Math.min(1.0, pairSum / 2.2);
+      const stickerD = Math.max(0.0, Math.min(1.0, 0.52 * meanInt + 0.48 * pairNorm));
+      const riskI = Math.max(0.0, Math.min(1.0, motifRisk[i] + 0.35 * aromWin + (meanH > 0.62 ? 0.12 : 0.0)));
+
+      local_charge.push(Number(meanQ.toFixed(5)));
+      local_hydropathy.push(Number(meanH.toFixed(5)));
+      local_sticker_density.push(Number(stickerD.toFixed(5)));
+      lspt_nucleation_risk.push(Number(riskI.toFixed(5)));
+      residues.push({
+        pos: i + 1,
+        aa: aaI,
+        charge_q: Number(qi.toFixed(4)),
+        local_charge: Number(meanQ.toFixed(4)),
+        local_hydropathy: Number(meanH.toFixed(4)),
+        sticker_density: Number(stickerD.toFixed(4)),
+        lspt_risk: Number(riskI.toFixed(4)),
+      });
+    }
+
+    const c = metrics.counts;
+    const sticker_valence = (
+      1.00 * (c.R || 0)
+      + 0.42 * (c.K || 0)
+      + 1.00 * (c.Y || 0)
+      + 0.72 * (c.F || 0)
+      + 1.15 * (c.W || 0)
+      + 0.22 * ((c.Q || 0) + (c.N || 0) + 0.60 * (c.S || 0))
+      + 0.35 * (motifs.larks_count + motifs.zipper_count)
+    );
+    const percolation_pc = 1.0 / Math.max(1.0, sticker_valence - 1.0);
+
+    const sticker_patches = [];
+    let pStart = -1;
+    const pushPatch = (sIdx, eIdx) => {
+      const sub = seq.slice(sIdx, eIdx);
+      let nA = 0, nR = 0, hasChg = false;
+      let peak = 0;
+      for (let k = sIdx; k < eIdx; k++) {
+        if (local_sticker_density[k] > peak) peak = local_sticker_density[k];
+      }
+      for (const ch of sub) {
+        if (AROMATIC_STICKERS.has(ch)) nA++;
+        if (CATIONIC_STICKERS.has(ch)) nR++;
+        if (ANIONIC_RESIDUES.has(ch) || CATIONIC_STICKERS.has(ch)) hasChg = true;
+      }
+      const dom = (nA > 0 && nR > 0) ? 'Cation-pi (R/K-Y)' : (nA > 0 ? 'Pi-pi Aromatic' : (hasChg ? 'Electrostatic Block' : 'Polar / LARKS Zipper'));
+      sticker_patches.push({
+        start: sIdx + 1,
+        end: eIdx,
+        length: eIdx - sIdx,
+        seq: sub,
+        peak_sticker: peak,
+        dominant_driver: dom,
+      });
+    };
+    const meanSd = local_sticker_density.reduce((s, v) => s + v, 0) / L;
+    const patchThresh = Math.max(0.35, meanSd + 0.03);
+    for (let i = 0; i < L; i++) {
+      if (local_sticker_density[i] >= patchThresh && pStart === -1) pStart = i;
+      else if (local_sticker_density[i] < patchThresh && pStart !== -1) {
+        if (i - pStart >= 3) pushPatch(pStart, i);
+        pStart = -1;
+      }
+    }
+    if (pStart !== -1 && L - pStart >= 3) pushPatch(pStart, L);
+
+    return {
+      length: L,
+      window: windowSize,
+      sticker_valence: Number(sticker_valence.toFixed(4)),
+      percolation_pc: Number(percolation_pc.toFixed(5)),
+      mean_sticker_density: Number((local_sticker_density.reduce((s, v) => s + v, 0) / L).toFixed(5)),
+      peak_sticker_density: Number(Math.max(...local_sticker_density).toFixed(5)),
+      mean_lspt_risk: Number((lspt_nucleation_risk.reduce((s, v) => s + v, 0) / L).toFixed(5)),
+      local_charge,
+      local_hydropathy,
+      local_sticker_density,
+      lspt_nucleation_risk,
+      sticker_patches: sticker_patches.slice(0, 16),
+      residues,
+    };
+  }
+
+  function simulateLlpsMechanism(rawSeqA, opts = {}) {
+    const ph = Number.isFinite(opts.ph) ? opts.ph : 7.4;
+    const saltMM = Number.isFinite(opts.saltMM) ? opts.saltMM : (Number.isFinite(opts.salt_mM) ? opts.salt_mM : 150.0);
+    const rnaRatio = Number.isFinite(opts.rnaRatio) ? opts.rnaRatio : (Number.isFinite(opts.rna_ratio) ? opts.rna_ratio : 0.2);
+    const atpMm = Number.isFinite(opts.atpMm) ? opts.atpMm : (Number.isFinite(opts.atp_mM) ? opts.atp_mM : 0.0);
+    const hexPct = Number.isFinite(opts.hexPct) ? opts.hexPct : (Number.isFinite(opts.hex_pct) ? opts.hex_pct : 0.0);
+    const tempC = Number.isFinite(opts.tempC) ? opts.tempC : (Number.isFinite(opts.temp_C) ? opts.temp_C : 22.0);
+    const pegPct = Number.isFinite(opts.pegPct) ? opts.pegPct : (Number.isFinite(opts.peg_pct) ? opts.peg_pct : 5.0);
+    const protSel = opts.proteostasis && PROTEOSTASIS_MODES[opts.proteostasis]
+      ? PROTEOSTASIS_MODES[opts.proteostasis]
+      : null;
+    const chaperone = opts.chaperone || (protSel ? protSel.chaperone : 'none');
+    const modulator = opts.modulator || (protSel ? protSel.modulator : 'none');
+    const rosLoad = Number.isFinite(opts.rosLoad) ? opts.rosLoad : (Number.isFinite(opts.ros_load) ? opts.ros_load : 0.0);
+    const c0UM = Number.isFinite(opts.c0UM) ? opts.c0UM : (Number.isFinite(opts.c0_uM) ? opts.c0_uM : 5.0);
+    const mutationTag = String(opts.mutationTag || opts.mutation_tag || '');
+    const clientKey = opts.clientKey || 'RNA_POLII_CTD';
+
+    const ev = evaluateConstruct(rawSeqA, {
+      ph, saltMM, rnaRatio, atpMm, hexPct, tempC, pegPct, chaperone, modulator, rosLoad, mutationTag,
+    });
+    const m = ev.metrics;
+    const d = ev.driving;
+    const a = ev.aging;
+    const profile = computeResidueLlpsProfile(m.sequence, { ph, saltMM, window: 5 });
+    const rawB = opts.rawSeqB || opts.partnerSeq || '';
+    const normB = rawB ? normalizeSequence(rawB, false).sequence : '';
+    const partnerSeq = normB || 'DDDDEDDDDDEEEEEKKKGQGYSYSYSSYGQGPGGGKKKKKK';
+    const layering = solvePhaseLayering(m.sequence, partnerSeq, { saltMM, rnaRatio, tempC, pegPct, ph, clientKey });
+
+    const rg_over_rcoil = Math.max(0.45, Math.min(1.35, 1.08 - 0.36 * profile.mean_sticker_density - 0.18 * (m.fcr > 0.16 ? m.kappa : 0.0) + 0.14 * Math.abs(m.ncpr_ph)));
+    const water_shell_pct = Math.max(35.0, Math.min(92.0, 74.0 - 18.0 * m.f_aromatic - 10.0 * Math.max(0.0, m.h_norm - 0.4) + 12.0 * m.fcr - 0.25 * Math.max(0.0, tempC - 20.0)));
+    const supersaturation = (d.phase_separated && Number.isFinite(d.csat_uM) && d.csat_uM > 0) ? (c0UM / d.csat_uM) : 0.0;
+    let p_bond = 1.0 / (1.0 + Math.exp(-5.5 * (d.chi_eff - d.chi_c + 0.012)));
+    let demix_regime = 'Binodal Nucleation & Growth (Sticker Percolated)';
+    if (!d.phase_separated || supersaturation < 1.0) {
+      p_bond *= 0.42;
+      demix_regime = 'Single-Phase Hydrated Coil (c0 < c_sat)';
+    } else if (supersaturation >= 2.2 && (d.chi_eff - d.chi_c) > 0.045) {
+      demix_regime = 'Spinodal Decomposition + Rapid Network Percolation';
+    }
+    const percolated = Boolean(p_bond >= profile.percolation_pc && d.phase_separated);
+    const csatText = Number.isFinite(d.csat_uM) ? d.csat_uM.toFixed(2) : 'inf';
+
+    const stages = [
+      {
+        stage: 1,
+        id: 'hydration_ensemble',
+        title: '1. Hydrated Chain Ensemble & Charge/Sticker Patterning',
+        phase_state: m.das_pappu_region,
+        summary: `${m.length} aa chain (${m.das_pappu_label}); kappa=${m.kappa.toFixed(3)}, omega_arom=${m.omega_arom.toFixed(3)}; structured cage water ~${water_shell_pct.toFixed(0)}%.`,
+        metrics: { rg_over_rcoil: Number(rg_over_rcoil.toFixed(4)), water_shell_pct: Number(water_shell_pct.toFixed(2)), kappa: Number(m.kappa.toFixed(4)), omega_arom: Number(m.omega_arom.toFixed(4)) },
+      },
+      {
+        stage: 2,
+        id: 'sticker_dehydration',
+        title: '2. Residue Sticker Bridging & Entropic Water Release',
+        phase_state: d.thermo_mode,
+        summary: `Cation-pi=${d.u_catpi.toFixed(2)}, pi-pi=${d.u_pipi.toFixed(2)}, QNS=${d.u_qns.toFixed(2)}; bulk water expulsion contributes -T*DeltaS=${d.minus_TdS_H2O_kJ.toFixed(2)} kJ/mol (dG=${d.dG_demix_kJ.toFixed(2)} kJ/mol).`,
+        metrics: { u_catpi: Number(d.u_catpi.toFixed(4)), u_pipi: Number(d.u_pipi.toFixed(4)), dG_demix_kJ: Number(d.dG_demix_kJ.toFixed(4)), dchi_rna: Number(d.dchi_rna.toFixed(5)) },
+      },
+      {
+        stage: 3,
+        id: 'binodal_percolation',
+        title: '3. Critical Demixing, Coacervation & Sticker Percolation',
+        phase_state: demix_regime,
+        summary: `chi_eff=${d.chi_eff.toFixed(3)} vs chi_c=${d.chi_c.toFixed(3)}; c_sat=${csatText} uM; p_bond=${p_bond.toFixed(3)} vs p_c=${profile.percolation_pc.toFixed(3)}.`,
+        metrics: { supersaturation: Number(supersaturation.toFixed(3)), p_bond: Number(p_bond.toFixed(4)), percolation_pc: profile.percolation_pc, enrichment: Number(d.enrichment.toFixed(2)) },
+      },
+      {
+        stage: 4,
+        id: 'multiphase_layering',
+        title: '4. Multiphase Interfacial Tension & Core-Shell Wetting',
+        phase_state: layering.topology,
+        summary: `gamma_AC=${layering.gamma_AC_uN_m.toFixed(2)}, gamma_BC=${layering.gamma_BC_uN_m.toFixed(2)}, gamma_AB=${layering.gamma_AB_uN_m.toFixed(2)} uN/m -> S_A=${layering.S_A.toFixed(2)}, S_B=${layering.S_B.toFixed(2)}; Client K_p=${layering.client_kp.toFixed(2)}.`,
+        metrics: { gamma_AB: Number(layering.gamma_AB_uN_m.toFixed(4)), S_A: Number(layering.S_A.toFixed(4)), S_B: Number(layering.S_B.toFixed(4)), client_kp: Number(layering.client_kp.toFixed(3)) },
+      },
+      {
+        stage: 5,
+        id: 'lspt_disaggregation',
+        title: '5. Kinetic Arrest (LARKS / Steric Zippers) & Disaggregase Clearance',
+        phase_state: a.aging_regime,
+        summary: `48h fate: L=${(a.final_state.L * 100).toFixed(0)}%, G=${(a.final_state.G * 100).toFixed(0)}%, F=${(a.final_state.F * 100).toFixed(0)}% under ${chaperone} (${a.chaperone_force_pN.toFixed(0)} pN) + ${modulator}.`,
+        metrics: { L48: Number(a.final_state.L.toFixed(4)), G48: Number(a.final_state.G.toFixed(4)), F48: Number(a.final_state.F.toFixed(4)), force_pN: a.chaperone_force_pN },
+      },
+    ];
+
+    return {
+      evaluation: ev,
+      profile,
+      layering,
+      rg_over_rcoil,
+      water_shell_pct,
+      supersaturation,
+      p_bond,
+      percolated,
+      demix_regime,
+      stages,
+    };
+  }
+
   const API = {
     STANDARD_AAS,
     KYTE_DOOLITTLE,
@@ -1152,6 +1430,8 @@
     simulateAgingODE,
     evaluateConstruct,
     mutateSequence,
+    computeResidueLlpsProfile,
+    simulateLlpsMechanism,
   };
 
   root.LlpsGrammarEngine = API;
