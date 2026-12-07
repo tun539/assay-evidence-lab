@@ -21,9 +21,9 @@
     "structuralMotifs": 93,
     "phaseLayeringSystems": 45,
     "experimentalMeasurements": 782,
-    "proteostasisAndModulators": 132,
-    "totalCuratedRecords": 1844,
-    "totalParameterizedEntries": 4394
+    "proteostasisAndModulators": 136,
+    "totalCuratedRecords": 1848,
+    "totalParameterizedEntries": 4398
   },
   "baseline_6a7d563": {
     "constructs": 15,
@@ -32,7 +32,7 @@
   },
   "expansion_factors": {
     "constructs_vs_15": 10.0,
-    "curated_records_vs_103_active_engine": 17.9,
-    "parameterized_entries_vs_312_broadest": 14.08
+    "curated_records_vs_103_active_engine": 17.94,
+    "parameterized_entries_vs_312_broadest": 14.1
   }
 }

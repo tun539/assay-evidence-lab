@@ -279,6 +279,8 @@ const E = require('./llps-grammar-engine.js');
         '  "mtbr": sg.evaluate_construct(s3, salt_mM=150.0, temp_C=22.0),',
         '  "layer": sg.solve_phase_layering(s1, s2, salt_mM=150.0, rna_ratio=0.2, temp_C=22.0),',
         '  "nuc": sg.solve_phase_layering(sf, sn, salt_mM=150.0, temp_C=22.0),',
+        '  "prof_fus": sg.compute_residue_llps_profile(s1, ph=7.4, salt_mM=150.0, window=5),',
+        '  "mech_fus": sg.simulate_llps_mechanism(s1, sn, salt_mM=150.0, rna_ratio=0.2, temp_C=22.0, c0_uM=10.0),',
         '})))',
       ].join('\n');
       const pyRun = spawnSync(pyExe, ['-c', pyScript], { encoding: 'utf8' });
@@ -311,6 +313,21 @@ const E = require('./llps-grammar-engine.js');
       for (const comp of ['L', 'G', 'F']) {
         assert.ok(Math.abs(jsFus.aging.final_state[comp] - py.fus.aging.final_state[comp]) < 1e-4, `FUS ODE ${comp}(48h) parity drift`);
       }
+      const jsProfFus = E.computeResidueLlpsProfile(sFus, { ph: 7.4, saltMM: 150.0, window: 5 });
+      const jsMechFus = E.simulateLlpsMechanism(sFus, { rawSeqB: sNpm1, saltMM: 150.0, rnaRatio: 0.2, tempC: 22.0, c0UM: 10.0 });
+      assert.equal(jsProfFus.length, py.prof_fus.length);
+      assert.ok(Math.abs(jsProfFus.sticker_valence - py.prof_fus.sticker_valence) < 1e-4, 'FUS sticker_valence parity drift');
+      assert.ok(Math.abs(jsProfFus.percolation_pc - py.prof_fus.percolation_pc) < 1e-5, 'FUS percolation_pc parity drift');
+      assert.ok(Math.abs(jsProfFus.mean_sticker_density - py.prof_fus.mean_sticker_density) < 1e-4, 'FUS mean_sticker_density parity drift');
+      for (let i = 0; i < jsProfFus.length; i += 17) {
+        assert.ok(Math.abs(jsProfFus.local_sticker_density[i] - py.prof_fus.local_sticker_density[i]) < 1e-4, `Sticker density parity drift at ${i}`);
+        assert.ok(Math.abs(jsProfFus.lspt_nucleation_risk[i] - py.prof_fus.lspt_nucleation_risk[i]) < 1e-4, `LSPT risk parity drift at ${i}`);
+      }
+      assert.equal(jsMechFus.stages.length, 5);
+      assert.equal(jsMechFus.percolated, py.mech_fus.percolated);
+      assert.ok(Math.abs(jsMechFus.p_bond - py.mech_fus.p_bond) < 1e-4, 'p_bond parity drift');
+      assert.ok(Math.abs(jsMechFus.water_shell_pct - py.mech_fus.water_shell_pct) < 1e-4, 'water_shell_pct parity drift');
+
       for (const [label, jsL, pyL] of [['FUS+TAU', jsLay, py.layer], ['FIB1+NPM1', jsNuc, py.nuc]]) {
         assert.equal(jsL.topology, pyL.topology, `${label} topology parity drift`);
         for (const k of ['gamma_AC_uN_m', 'gamma_BC_uN_m', 'gamma_AB_uN_m', 'S_A', 'S_B', 'S_C', 'client_kp']) {
@@ -458,6 +475,11 @@ const E = require('./llps-grammar-engine.js');
   assert.equal(elementsById.get('ode-canvas').hidden, true, '#ode-canvas must be hidden when inactive');
   assert.ok(elementsById.get('layering-canvas')._draws > 0, '#layering-canvas must draw synchronously on boot');
   assert.ok(elementsById.get('layering-canvas')._drawColors.size >= 3, '#layering-canvas must draw >= 3 distinct colors');
+  assert.ok(elementsById.get('mechanism-canvas')._draws > 0, '#mechanism-canvas must draw synchronously on boot');
+  assert.ok(elementsById.get('mechanism-canvas')._drawColors.size >= 3, '#mechanism-canvas must draw >= 3 distinct colors');
+  assert.ok(elementsById.get('residue-profile-svg').children.length >= 4, '#residue-profile-svg must render sticker & charge tracks');
+  assert.ok(elementsById.get('sticker-patches-row').children.length >= 1, '#sticker-patches-row must render detected sticker blocks');
+  assert.ok(elementsById.get('construct-links').children.some(a => String(a.href || '').includes('alphagenome/atlas')), 'FUS_LCD_WT must include clickable AlphaGenome Atlas link');
 
   // Verify audience depth toggle (Explorer / Student / Researcher) updates callouts cleanly
   assert.equal(audienceBtns.length, 3, 'Expected 3 audience toggle buttons');

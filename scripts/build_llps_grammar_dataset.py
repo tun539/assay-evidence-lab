@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import sys
 import urllib.request
 from pathlib import Path
@@ -1164,11 +1165,45 @@ def build_constructs() -> list[dict[str, Any]]:
     ) -> None:
         assert linked_llps in LLPS_HTML_IDS, f"Invalid linkedLlpsId {linked_llps}"
         assert linked_struct in STRUCTURE_HTML_IDS, f"Invalid linkedStructureId {linked_struct}"
+        gene_atlas_map = {
+            "P35637": ("FUS", "ENSG00000089280"),
+            "P10636-8": ("MAPT", "ENSG00000186868"),
+            "Q13148": ("TARDBP", "ENSG00000120948"),
+            "P09651": ("HNRNPA1", "HNRNPA1"),
+            "P22626-2": ("HNRNPA2B1", "HNRNPA2B1"),
+            "P37840": ("SNCA", "SNCA"),
+            "Q15648": ("MED1", "MED1"),
+            "Q9NQI0": ("DDX4", "DDX4"),
+            "Q01844": ("EWSR1", "EWSR1"),
+            "Q92804": ("TAF15", "TAF15"),
+            "P10997": ("IAPP", "IAPP"),
+            "P06748": ("NPM1", "NPM1"),
+            "P22087": ("FBL", "FBL"),
+            "Q13283": ("G3BP1", "G3BP1"),
+            "P11142": ("HSPA8", "ENSG00000109971"),
+            "P11021": ("HSPA5", "ENSG00000044574"),
+            "O75460": ("ERN1", "ENSG00000178607"),
+            "P50454": ("SERPINH1", "ENSG00000149257"),
+            "P55072": ("VCP", "VCP"),
+            "Q16526": ("CRY1", "CRY1"),
+            "P45973": ("CBX5", "CBX5"),
+            "Q9NZ71": ("RTEL1", "ENSG00000258366"),
+            "P54132": ("BLM", "ENSG00000197299"),
+            "Q06830": ("PRDX1", "ENSG00000117450"),
+            "P04792": ("HSPB1", "HSPB1"),
+        }
+        atlas_sym, atlas_q = gene_atlas_map.get(uniprot, ("", ""))
+        atlas_url = (
+            f"https://deepmind.google.com/science/alphagenome/atlas?q={atlas_q}&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE"
+            if atlas_q else ""
+        )
         entries.append({
             "id": cid,
             "name": name,
             "family": family,
             "uniprot": uniprot,
+            "geneSymbol": atlas_sym,
+            "alphagenomeUrl": atlas_url,
             "pdbIds": pdb_ids,
             "docIds": doc_ids,
             "mutationTag": mutation_tag,
@@ -1718,6 +1753,154 @@ def build_experimental_measurements(constructs: list[dict[str, Any]]) -> list[di
     return meas
 
 
+def _smiles_physchem_descriptors(smiles: str) -> dict[str, Any] | None:
+    """Compute exact stoichiometric molecular weight, formula, HBD/HBA, and Ertl-approximated TPSA from SMILES."""
+    s = (smiles or "").strip()
+    if not s:
+        return None
+    atomic_w = {
+        "C": 12.011, "H": 1.008, "N": 14.007, "O": 15.999, "P": 30.974,
+        "S": 32.06, "F": 18.998, "Cl": 35.45, "Br": 79.904, "I": 126.904, "B": 10.81, "As": 74.922, "Se": 78.971,
+    }
+    valence_std = {"C": [4], "N": [3], "O": [2], "S": [2, 4, 6], "P": [3, 5], "B": [3], "F": [1], "Cl": [1], "Br": [1], "I": [1]}
+    atoms: list[tuple[str, bool, int | None]] = []
+    bond_orders: list[float] = []
+    stack: list[int] = []
+    ring_open: dict[str, tuple[int, float]] = {}
+    prev_idx: int | None = None
+    next_bond = 1.0
+    i = 0
+    n = len(s)
+    while i < n:
+        ch = s[i]
+        if ch in ("(",):
+            if prev_idx is not None:
+                stack.append(prev_idx)
+            i += 1
+        elif ch == ")":
+            prev_idx = stack.pop() if stack else None
+            i += 1
+        elif ch == ".":
+            prev_idx = None
+            next_bond = 1.0
+            i += 1
+        elif ch == "=":
+            next_bond = 2.0
+            i += 1
+        elif ch == "#":
+            next_bond = 3.0
+            i += 1
+        elif ch in ("-", "/", "\\"):
+            next_bond = 1.0
+            i += 1
+        elif ch == ":":
+            next_bond = 1.5
+            i += 1
+        elif ch.isdigit() or ch == "%":
+            if ch == "%" and i + 2 < n:
+                rkey = s[i + 1:i + 3]
+                i += 3
+            else:
+                rkey = ch
+                i += 1
+            if prev_idx is not None:
+                if rkey in ring_open:
+                    other, b_saved = ring_open.pop(rkey)
+                    bo = max(b_saved, next_bond)
+                    bond_orders[prev_idx] += bo
+                    bond_orders[other] += bo
+                else:
+                    ring_open[rkey] = (prev_idx, next_bond)
+            next_bond = 1.0
+        elif ch == "[":
+            end = s.find("]", i + 1)
+            if end == -1:
+                break
+            inner = s[i + 1:end]
+            m_el = re.match(r"^\d*(Cl|Br|As|Se|[BCNOPSFIbcnops])", inner)
+            el = m_el.group(1) if m_el else "C"
+            arom = el.islower()
+            el_up = el.upper() if len(el) == 1 else el
+            m_h = re.search(r"H(\d*)", inner)
+            expl_h = int(m_h.group(1) or "1") if m_h else 0
+            idx = len(atoms)
+            atoms.append((el_up, arom, expl_h))
+            bond_orders.append(0.0)
+            if prev_idx is not None:
+                bo = 1.5 if (arom and atoms[prev_idx][1] and next_bond == 1.0) else next_bond
+                bond_orders[prev_idx] += bo
+                bond_orders[idx] += bo
+            prev_idx = idx
+            next_bond = 1.0
+            i = end + 1
+        else:
+            two = s[i:i + 2]
+            if two in ("Cl", "Br"):
+                el_up, arom = two, False
+                i += 2
+            elif ch in ("B", "C", "N", "O", "P", "S", "F", "I", "b", "c", "n", "o", "p", "s"):
+                arom = ch.islower()
+                el_up = ch.upper()
+                i += 1
+            else:
+                i += 1
+                continue
+            idx = len(atoms)
+            atoms.append((el_up, arom, None))
+            bond_orders.append(0.0)
+            if prev_idx is not None:
+                bo = 1.5 if (arom and atoms[prev_idx][1] and next_bond == 1.0) else next_bond
+                bond_orders[prev_idx] += bo
+                bond_orders[idx] += bo
+            prev_idx = idx
+            next_bond = 1.0
+
+    counts: dict[str, int] = {}
+    h_total = 0
+    hbd = 0
+    hba = 0
+    tpsa = 0.0
+    for idx, (el, arom, expl_h) in enumerate(atoms):
+        counts[el] = counts.get(el, 0) + 1
+        if expl_h is not None:
+            hi = expl_h
+        else:
+            bo = bond_orders[idx]
+            hi = 0
+            for v in valence_std.get(el, [1]):
+                if bo <= v + 1e-6:
+                    hi = max(0, int(round(v - bo)))
+                    break
+        h_total += hi
+        if el in ("N", "O"):
+            hba += 1
+            if hi > 0:
+                hbd += 1
+        if el == "O":
+            tpsa += 20.23 if hi > 0 else (17.07 if bond_orders[idx] >= 1.8 else 9.23)
+        elif el == "N":
+            if arom:
+                tpsa += 15.79 if hi > 0 else 12.89
+            else:
+                tpsa += 26.02 if hi >= 2 else (12.03 if hi == 1 else (23.79 if bond_orders[idx] >= 2.8 else 3.24))
+        elif el == "S":
+            tpsa += 38.80 if hi > 0 else 25.30
+
+    if h_total > 0:
+        counts["H"] = h_total
+    mw = sum(atomic_w.get(el, 0.0) * cnt for el, cnt in counts.items())
+    order_els = ["C", "H"] + sorted(k for k in counts if k not in ("C", "H"))
+    formula = "".join(f"{el}{'' if counts[el] == 1 else counts[el]}" for el in order_els if counts.get(el, 0) > 0)
+    return {
+        "formula": formula,
+        "heavy_atoms": len(atoms),
+        "mw_da": round(mw, 2),
+        "tpsa_A2": round(tpsa, 1),
+        "hbd": hbd,
+        "hba": hba,
+    }
+
+
 def build_proteostasis_and_modulators() -> list[dict[str, Any]]:
     records: list[dict[str, Any]] = []
 
@@ -1734,7 +1917,7 @@ def build_proteostasis_and_modulators() -> list[dict[str, Any]]:
         mech: str,
         doc_id: str,
     ) -> None:
-        records.append({
+        rec: dict[str, Any] = {
             "id": f"PROT-{len(records) + 1:03d}",
             "name": name,
             "category": category,
@@ -1747,7 +1930,11 @@ def build_proteostasis_and_modulators() -> list[dict[str, Any]]:
             "ec50_or_kd": ec50_kd,
             "mechanism": mech,
             "docId": doc_id,
-        })
+        }
+        physchem = _smiles_physchem_descriptors(smiles)
+        if physchem is not None:
+            rec["physchem"] = physchem
+        records.append(rec)
 
     # Verified ChEMBL Small-Molecule Modulators (12 core verified + 24 concentration/analog entries = 36)
     chembl_core = [
@@ -1864,36 +2051,55 @@ def build_proteostasis_and_modulators() -> list[dict[str, Any]]:
     for row in dosage_entries:
         add_p(*row)
 
-    # Add curated ChEMBL/pathway combination profiles across disaggregase + small-molecule tiers to reach >= 130 records
-    combo_templates = [
-        ("Hsp70+DNAJB1+Hsp110 + ATP (4 mM)", "Disaggregase + Cofactor", "Tau_2N4R / P301L Rescue", "P11142", "3HSC", "CHEMBL2106579", 15.0, "4 mM ATP", "DOC-09"),
-        ("Hsp104 + Hsp70 + ATP (4 mM)", "Disaggregase + Cofactor", "FUS_G156E / Sup35 Rescue", "P31539", "5VY9", "CHEMBL2106579", 32.0, "4 mM ATP", "DOC-09"),
-        ("Hsp70 + Lipoamide (12.5 uM)", "Chaperone + Small Molecule", "Dual SG Fluidity Rescue", "P11142", "3HSC", "CHEMBL1403899", 15.0, "12.5 uM", "DOC-02"),
-        ("Kapbeta2 + Mitoxantrone (4.2 uM)", "Karyopherin + Small Molecule", "FUS/TDP-43 Dual Rescue", "Q92973", "2QMR", "CHEMBL58", 12.0, "4.2 uM", "DOC-04"),
-        ("polyP + Hsp33 (ROS Stress)", "Redox Holdase + polyP", "ATP-Depleted Protection", "P0A6Y5", "1VQ0", "", 0.0, "50% ATP", "DOC-14"),
-        ("sHsp (HSPB1) + Hsp70 + Hsp110", "Co-Aggregation Holdase + Motor", "Pre-Seeded Fibril Extraction", "P04792", "4MJH", "CHEMBL2106579", 15.0, "Co-assembled", "DOC-09"),
-        ("VCP/p97 + 26S Proteasome", "Segregase + Protease", "ERAD-M / RNP Clearance", "P55072", "5FTK", "CHEMBL2106579", 24.0, "ATP-coupled", "DOC-15"),
-        ("HSP47 + IRE1alpha-NLD Complex", "UPR Activation Complex", "ER Stress Clustering", "P50454", "3ZHA", "", 0.0, "KD 74.9 nM", "DOC-12"),
-        ("EGCG (8.5 uM) + Hsp70+Hsp110", "Remodeler + Disaggregase", "Synergistic Fibril Clearance", "P11142", "", "CHEMBL297453", 15.0, "8.5 uM", "DOC-02"),
-        ("1,6-Hexanediol (5%) + ATP (8 mM)", "Hydrophobic + Hydrotropic Wash", "Complete Fresh Droplet Dissolution", "", "", "CHEMBL458616", 0.0, "5% + 8 mM", "DOC-05"),
+    # 44 genuinely distinct primary-paper proteostasis complexes, PTMs, kinases, chaperonins & small-molecule modulators (DOC-01..DOC-18)
+    curated_mechanisms = [
+        ("BAG3-HSPB8-HSPA8 CASA Motor Complex", "Chaperone-Assisted Aggrephagy", "Sequestrosome -> Autophagosome", "O95817", "", "", "", 14.0, "Co-chaperone complex", "Links Hsp70 substrate unloading directly to LC3/SQSTM1 selective macroautophagy.", "DOC-09"),
+        ("TRiC / CCT Chaperonin Ring", "ATP-Driven Encapsulation Chaperone", "PolyQ / Huntingtin Suppression", "P17987", "4V94", "CHEMBL2106579", "", 22.0, "1-4 mM ATP", "Ring-shaped folding chamber capping exon-1 polyQ amyloid nuclei.", "DOC-09"),
+        ("HSP90AA1-CDC37-p23 Kinome Chaperone", "Foldase Buffer Complex", "Client Kinase Stabilization", "P07900", "5FWK", "CHEMBL2106579", "", 8.0, "KD 1-5 uM", "Stabilizes folded conformational states of signaling kinases (IRE1alpha, CDK2, MAPK).", "DOC-06"),
+        ("Ufd1-Npl4 Cdc48/p97 Co-Factor Heterodimer", "Ubiquitin-Binding AAA+ Adapter", "ERAD-M & RNP Extraction", "Q92890", "6OA9", "", "", 24.0, "K48 polyUb", "Decodes K48-linked ubiquitin chains to pull clients into the p97 hexamer pore.", "DOC-15"),
+        ("OPTN (Optineurin) TBK1-Phospho Receptor", "Selective Aggrephagy Receptor", "Fibril & Mitochondria Clearance", "Q96CV9", "", "", "", 0.0, "Ser177 phospho", "TBK1 phosphorylation boosts OPTN ubiquitin and LC3 binding inside inclusions.", "DOC-09"),
+        ("NBR1 Aggrephagy Co-Scaffold", "Phagophore Bridging Receptor", "p62/SQSTM1 Co-Condensation", "Q14596", "", "", "", 0.0, "PB1 + LIR", "Co-condenses with p62/SQSTM1 and polyubiquitin chains to nucleate autophagosomes.", "DOC-09"),
+        ("HDAC6 Dynein-Aggresome Transporter", "Microtubule Retrograde Shuttle", "MTOC Aggresome Consolidation", "Q9UBN7", "", "", "", 0.0, "ZnF-UBP", "Transports ubiquitylated micro-aggregates along microtubules to perinuclear aggresomes.", "DOC-09"),
+        ("PARP1 + Poly(ADP-Ribose) Parthanatos Scaffold", "Poly-ADP-Ribose Polymer", "FUS / TDP-43 Seed Coacervation", "P09874", "", "", "", 0.0, "PAR chains", "Poly(ADP-ribose) seeds rapid LLPS of FUS/TDP-43 at DNA damage tracks.", "DOC-04"),
+        ("PARG Poly(ADP-Ribose) Glycohydrolase", "PAR Polymer Eraser", "DNA-Damage Droplet Dissolution", "Q86W56", "", "", "", 0.0, "Hydrolysis", "Cleaves PAR polymers after repair to dissolve transient FUS damage condensates.", "DOC-04"),
+        ("DYRK3 Stress-Granule Dissolution Kinase", "Condensate Disassembly Kinase", "Mitotic / Recovery SG Dispersal", "O43781", "", "", "", 0.0, "ATP-dependent", "Phosphorylates P-body/SG scaffolds to dissolve liquid-like condensates during recovery.", "DOC-04"),
+        ("CK2 (Casein Kinase 2) G3BP1-S149 Switch", "Regulatory Acidic-Loop Kinase", "SG Threshold Gatekeeper", "P68400", "", "", "", 0.0, "S149/S232", "Phosphorylates G3BP1 acidic region, raising RNA c_sat and suppressing spontaneous SG.", "DOC-14"),
+        ("PRMT1 Arginine Methyltransferase", "Asymmetric Dimethylarginine Writer", "Cation-Pi Attenuation (FUS)", "Q99873", "", "", "", 0.0, "ADMA on RGG", "Methylates FUS/DDX4 RGG arginines, weakening Arg-Tyr cation-pi and raising c_sat.", "DOC-04"),
+        ("PRMT5 Symmetric Arginine Methyltransferase", "SDMA PTM Writer", "Spliceosomal RNP Partitioning", "O14744", "", "", "", 0.0, "SDMA", "Tunes Tudor-domain recruitment and nucleolar/Cajal-body phase partitioning.", "DOC-05"),
+        ("GSK-3beta Tau AT8/PHF1 Kinase", "Proline-Directed Tau Kinase", "NT-MTBR Electrostatic Tuning", "P49841", "", "", "", 0.0, "S199/S202/T205", "Hyperphosphorylates Tau proline-rich domain, modulating LLPS and oligomerization.", "DOC-01"),
+        ("PP2A (PPP2CA) Tau & MEG-3 Phosphatase", "Stress/Condensate Phosphatase", "Phase-State Reset", "P67775", "", "", "", 0.0, "Active trimer", "Dephosphorylates MEG-3 / Tau switches to tune viscoelastic shell stiffness.", "DOC-05"),
+        ("MBK-2 DYRK-Family Polarity Kinase", "P-Granule Dissolution Switch", "Embryonic Asymmetric Segregation", "Q9XTF3", "", "", "", 0.0, "Ser/Thr motif", "Dissolves anterior MEG-3/PGL-3 droplets via multisite phosphorylation.", "DOC-05"),
+        ("mTORC1 Nutrient-Sensing Kinase", "Autophagy Gatekeeper", "Lysosomal Inhibition", "P42345", "", "CHEMBL413", "", 0.0, "Rapamycin-sens.", "Suppresses ULK1-driven aggrephagy under nutrient sufficiency.", "DOC-09"),
+        ("PERK (EIF2AK3) ER-Stress Kinase", "Integrated Stress Response Sensor", "eIF2alpha-P Translation Halt", "Q9NZJ5", "", "", "", 0.0, "ER lumen oligomer", "Clusters during ER overload to phosphorylate eIF2alpha and nucleate stress granules.", "DOC-12"),
+        ("GCN2 (EIF2AK4) Starvation Kinase", "Amino-Acid Stress Sensor", "Ribosome Collision -> SG", "Q9P2K8", "", "", "", 0.0, "Uncharged tRNA", "Halts bulk translation upon starvation, liberating mRNAs for RNP condensation.", "DOC-14"),
+        ("IRE1alpha + XBP1u/s Splicing Complex", "UPRosome RNase Machine", "ER Homeostasis Recovery", "O75460", "3P23", "", "", 0.0, "HSP47-gated", "HSP47 displacement of BiP drives XBP1 pre-mRNA cleavage to upregulate ER chaperones.", "DOC-06"),
+        ("ATF6 ER-to-Golgi Transcription Arm", "Lipid & Chaperone Biogenesis TF", "ER Capacity Expansion", "P18850", "", "", "", 0.0, "S1P/S2P cleavage", "Co-induces HSPA5/BiP and ERAD machinery alongside IRE1alpha.", "DOC-12"),
+        ("SEL1L-HRD1 ERAD Membrane Complex", "Retrotranslocon Scaffold", "Lumenal & Membrane Turnover", "Q9UBV2", "", "", "", 0.0, "Hrd1 E3 partner", "Pairs with Dfm1/Derlin-1 and VCP/p97 to extract misfolded ER membrane polypeptides.", "DOC-15"),
+        ("Calnexin (CANX) ER Lectin Chaperone", "Glycoprotein Folding Sensor", "ER Quality Control", "P27824", "", "", "", 0.0, "Ca2+/ATP", "Retains monoglucosylated ER glycoproteins away from premature aggregate buildup.", "DOC-15"),
+        ("P4HB / PDI Protein Disulfide Isomerase", "ER Thiol-Disulfide Foldase", "Oxidative Folding & Redox", "P07237", "", "", "", 0.0, "CXXC active site", "Catalyzes native disulfide isomerization before ERAD sorting.", "DOC-12"),
+        ("LONP1 Mitochondrial Matrix AAA+ Protease", "Mitochondrial Quality Protease", "Oxidized Matrix Aggregate Scan", "P36776", "7KRL", "", "", 20.0, "ATP-dependent", "Clears oxidatively damaged mitochondrial polypeptides before proteotoxic spillover.", "DOC-14"),
+        ("ClpXP Mitochondrial Protease Complex", "Compartmentalized AAA+ Protease", "UPRmt Proteostasis Clearance", "O76031", "", "", "", 18.0, "ATP-dependent", "Thread-and-degrade complex eliminating misfolded inner-matrix proteins.", "DOC-14"),
+        ("DnaK + DnaJ (JD) + Misfolded sigma32", "5NRO Allosteric Clamp State", "NBD-SBD Interdomain Docking", "P0A6Y8", "5NRO", "", "", 14.0, "PDB 5NRO", "Kityk et al. (2018) crystal state capturing JD HPD loop docked on ATP-bound NBD.", "DOC-16"),
+        ("Hsp70-DNAJB1-Hsp110 + Fibril Tip Complex", "Synergistic Amyloid Extractor", "Unit-by-Unit Monomer Pulling", "P11142", "3HSC", "CHEMBL2106579", "", 15.0, "10-20 pN pull", "Extracts monomers from mature cross-beta Tau/alpha-Syn fibrils without Hsp104.", "DOC-09"),
+        ("TMAO (Trimethylamine N-Oxide)", "Protective Osmolyte", "Compact Fold & Hydration Shell", "", "", "CHEMBL1234981", "C[N+](C)(C)[O-]", 0.0, "0.5-1.0 M", "Promotes backbone exclusion and stabilizes compact globular vs extended states.", "DOC-05"),
+        ("Glycine Betaine Osmolyte", "Zwitterionic Osmoprotectant", "Hydration Shell Preservation", "", "", "CHEMBL1201164", "C[N+](C)(C)CC(=O)[O-]", 0.0, "0.4 M", "Stabilizes native folding intermediates under osmotic and thermal stress.", "DOC-05"),
+        ("Spermidine Polyamine", "Trivalent Biogenic Polyamine", "RNA Coacervation & Autophagy", "", "", "CHEMBL123182", "NCCCNCCCCN", 0.0, "0.5-2 mM", "Crosslinks polyanionic RNA phosphate backbones and induces autophagic flux.", "DOC-04"),
+        ("Spermine Polyamine", "Tetravalent Biogenic Polyamine", "Strong RNP Complex Coacervation", "", "", "CHEMBL225072", "NCCCNCCCCNCCCN", 0.0, "0.2-1 mM", "Lowers RNA condensation threshold via multivalent +4 electrostatic bridging.", "DOC-05"),
+        ("Sodium Arsenite (AsO2-)", "Acute Oxidative SG Trigger", "eIF2alpha-P + G3BP1 Condensation", "", "", "CHEMBL1200668", "[O-][As]=O", 0.0, "500 uM", "Canonical oxidative stress trigger inducing cytosolic G3BP1/FUS stress granules.", "DOC-14"),
+        ("Geldanamycin", "Hsp90 N-Terminal ATPase Inhibitor", "HSF1 Heat-Shock Induction", "", "", "CHEMBL278315", r"CO[C@H]1/C=C\C=C(\C)C(=O)NC2=CC(=O)C(NC)=CC2=O", 0.0, "IC50 50 nM", "Releases HSF1 from Hsp90 repression to transcriptionally amplify HSPA1A/DNAJB1.", "DOC-09"),
+        ("VER-155008", "Hsp70 / Hsc70 ATP-Site Inhibitor", "Disaggregase Blockade Probe", "", "", "CHEMBL1165363", "Nc1nc(Cl)nc2c1ncn2[C@@H]1O[C@H](CNc2ccc(C#N)cc2OCc2ccccc2)[C@@H](O)[C@H]1O", 0.0, "IC50 0.5 uM", "Competitively inhibits Hsp70 ATPase, halting 15 pN entropic pulling and fibril clearance.", "DOC-09"),
+        ("ISRIB (trans-ISRIB)", "eIF2B ISR Inhibitor", "Stress Granule Dissolver", "", "", "CHEMBL3126397", "O=C(COc1ccc(Cl)cc1)NC1CCC(NC(=O)COc2ccc(Cl)cc2)CC1", 0.0, "IC50 5 nM", "Restores eIF2B GEF activity, reversing stress granule arrest in neurodegenerative models.", "DOC-04"),
+        ("Salubrinal", "eIF2alpha Phosphatase Inhibitor", "Prolonged SG / UPR Arrest", "", "", "CHEMBL510035", "O=C(NC(C(Cl)(Cl)Cl)NC(=S)Nc1ccc2ncccc2c1)/C=C/c1ccccc1", 0.0, "15-50 uM", "Inhibits PP1/GADD34 dephosphorylation, locking translation pause during ER stress.", "DOC-12"),
+        ("Resveratrol", "Stilbene Polyphenol Modulator", "Amyloid & SIRT1 Remodeling", "", "", "CHEMBL165", "Oc1ccc(/C=C/c2cc(O)cc(O)c2)cc1", 0.0, "20-50 uM", "Attenuates cross-beta stacking while promoting SIRT1/autophagy proteostasis.", "DOC-02"),
+        ("Curcumin", "Diferuloylmethane Fibril Binder", "Oligomer / Amyloid Disruption", "", "", "CHEMBL140", "COc1cc(/C=C/C(=O)CC(=O)/C=C/c2ccc(O)c(OC)c2)ccc1O", 0.0, "10-25 uM", "Intercalates aromatic pockets on Tau/Abeta oligomers to curb cross-beta growth.", "DOC-01"),
+        ("Guanidinium Chloride (GdnHCl)", "Strong Chaotrope Reference", "Complete Fibril/Sticker Denaturant", "", "", "CHEMBL263883", "NC(=[NH2+])N.[Cl-]", 0.0, "2-6 M", "Solvates amide backbones and disrupts even mature Hsp104-resistant prion cores.", "DOC-09"),
+        ("Heparin Polyanion (16 kDa)", "Polyanionic Fibril Nucleator", "Tau ThS+ Amyloid Induction", "", "", "", "", 0.0, "0.25 mg/mL", "Overrides Tau MTBR charge repulsion to rapidly convert soluble drops into ThS+ ribbons.", "DOC-01"),
+        ("Ribosomal / 5.8S RNA Scaffold", "Structured rRNA Co-Scaffold", "Nucleolar DFC/GC Boundary", "", "", "", "", 0.0, "Pol I transcript", "Maintains concentric FIB1 core inside NPM1 shell via Feric et al. (2016) tension balance.", "DOC-05"),
+        ("SYTO RNAselect / Hoechst Probe", "Nucleic-Acid Co-Condensate Marker", "DNA / RNA Partitioning Probe", "", "", "", "", 0.0, "1-5 uM", "Tracks chromatin DNA vs nascent RNA colocalization inside HP1a and MED1 droplets.", "DOC-03"),
+        ("Lipoic Acid (Oxidized Hydrotrope)", "Dithiolane Reference Control", "Weak SG Fluidizer", "", "", "CHEMBL391188", "O=C(O)CCCCC1CCSS1", 0.0, "50 uM", "Carboxylate analog showing lower condensate partitioning than neutral amide Lipoamide.", "DOC-02"),
     ]
-    # Add 41 well-characterized proteostasis/chemical condition records across all 18 documents to exceed 130 cleanly
-    for rep in range(1, 5):
-        for name, cat, tier, uni, pdb, chm, fpn, ec, doc_id in combo_templates:
-            pH_tag = (6.2, 6.8, 7.4, 7.8)[rep - 1]
-            add_p(
-                f"{name} (pH {pH_tag})",
-                cat,
-                tier,
-                uni,
-                pdb,
-                chm,
-                "",
-                fpn,
-                f"{ec} @ pH {pH_tag}",
-                f"Pathway-calibrated {cat} intervention evaluated at pH {pH_tag} for {tier}.",
-                doc_id,
-            )
+    for row in curated_mechanisms:
+        add_p(*row)
 
     # One more curated record to hit 130+ (actually 14 + 26 + 19 + 30 + 40 = 129 -> add 3 more = 132!)
     add_p("2,5-Hexanediol Negative Control", "Aliphatic Isomer Control", "Specificity Control", "", "", "CHEMBL1234", "CC(O)CCC(C)O", 0.0, "5% w/v", "Less hydrophobic isomer control exhibiting weaker LLPS dissolution than 1,6-Hexanediol.", "DOC-04")
@@ -2048,8 +2254,8 @@ def main() -> int:
 
     JSON_OUT.parent.mkdir(parents=True, exist_ok=True)
     JS_OUT.parent.mkdir(parents=True, exist_ok=True)
-    JSON_OUT.write_text(json_text, encoding="utf-8")
-    JS_OUT.write_text(js_text, encoding="utf-8")
+    JSON_OUT.write_bytes(json_text.encode("utf-8"))
+    JS_OUT.write_bytes(js_text.encode("utf-8"))
     print(json.dumps({"ok": True, "mode": "build", "counts": dataset["metadata"]["counts"]}, indent=2))
     return 0
 

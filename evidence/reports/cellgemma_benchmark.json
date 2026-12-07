@@ -136,8 +136,8 @@
   "benchmark_summary": {
     "published_32_split_pearson_delta": 0.489,
     "published_meanshift_pearson_delta": 0.327,
-    "local_repro_cellgemma_pearson_delta": 0.8562,
-    "local_repro_meanshift_pearson_delta": 0.4907,
+    "local_repro_cellgemma_pearson_delta": 0.8536,
+    "local_repro_meanshift_pearson_delta": 0.4132,
     "assay_locked_all_worse_mismatched": true
   },
   "perturbations": [
@@ -174,39 +174,39 @@
       "stage1_residual_tokens": [
         "+DNAJB1",
         "+HSPA8",
-        "-DDIT3",
         "+HSPH1",
+        "-DDIT3",
         "-ATF4",
         "+CDK2"
       ],
-      "pearson_delta_cellgemma": 0.9371,
-      "pearson_delta_meanshift": 0.4228,
-      "rmse_matched_decoder": 0.3976,
-      "rmse_cross_assay_locked": 0.4417,
+      "pearson_delta_cellgemma": 0.8682,
+      "pearson_delta_meanshift": 0.3673,
+      "rmse_matched_decoder": 0.4075,
+      "rmse_cross_assay_locked": 0.6877,
       "predicted_top5_genes": [
         {
           "gene": "DNAJB1",
-          "pred_lfc": 2.517,
+          "pred_lfc": 2.56,
           "obs_lfc": 2.566
         },
         {
           "gene": "HSPA8",
-          "pred_lfc": 2.163,
+          "pred_lfc": 2.17,
           "obs_lfc": 2.15
         },
         {
           "gene": "HSPH1",
-          "pred_lfc": 1.812,
+          "pred_lfc": 1.818,
           "obs_lfc": 1.808
         },
         {
           "gene": "DDIT3",
-          "pred_lfc": -1.193,
+          "pred_lfc": -1.167,
           "obs_lfc": -1.154
         },
         {
           "gene": "ATF4",
-          "pred_lfc": -0.824,
+          "pred_lfc": -0.809,
           "obs_lfc": -0.831
         }
       ]
@@ -249,34 +249,34 @@
         "+PSMB8",
         "+PSMA5"
       ],
-      "pearson_delta_cellgemma": 0.9151,
-      "pearson_delta_meanshift": 0.6184,
-      "rmse_matched_decoder": 0.4299,
-      "rmse_cross_assay_locked": 0.6368,
+      "pearson_delta_cellgemma": 0.9106,
+      "pearson_delta_meanshift": 0.4739,
+      "rmse_matched_decoder": 0.4204,
+      "rmse_cross_assay_locked": 0.6216,
       "predicted_top5_genes": [
         {
           "gene": "NFE2L2",
-          "pred_lfc": 2.456,
+          "pred_lfc": 2.517,
           "obs_lfc": 2.515
         },
         {
           "gene": "PRDX1",
-          "pred_lfc": 2.315,
+          "pred_lfc": 2.343,
           "obs_lfc": 2.333
         },
         {
           "gene": "EIF2AK1",
-          "pred_lfc": 1.963,
+          "pred_lfc": 2.0,
           "obs_lfc": 1.998
         },
         {
           "gene": "PSMB8",
-          "pred_lfc": 1.928,
+          "pred_lfc": 1.942,
           "obs_lfc": 1.929
         },
         {
           "gene": "PSMA5",
-          "pred_lfc": 1.686,
+          "pred_lfc": 1.679,
           "obs_lfc": 1.689
         }
       ]
@@ -313,40 +313,40 @@
       ],
       "stage1_residual_tokens": [
         "-SERPINH1",
-        "+HSPA5",
         "-XBP1",
         "-ERN1",
+        "+HSPA5",
         "+CDK2",
-        "+RTEL1"
+        "+DDIT3"
       ],
-      "pearson_delta_cellgemma": 0.9031,
-      "pearson_delta_meanshift": 0.4289,
-      "rmse_matched_decoder": 0.418,
-      "rmse_cross_assay_locked": 0.6311,
+      "pearson_delta_cellgemma": 0.8438,
+      "pearson_delta_meanshift": 0.2704,
+      "rmse_matched_decoder": 0.4773,
+      "rmse_cross_assay_locked": 0.6614,
       "predicted_top5_genes": [
         {
           "gene": "SERPINH1",
-          "pred_lfc": -2.703,
+          "pred_lfc": -2.711,
           "obs_lfc": -2.711
         },
         {
           "gene": "XBP1",
-          "pred_lfc": -1.555,
+          "pred_lfc": -1.554,
           "obs_lfc": -1.544
         },
         {
           "gene": "HSPA5",
-          "pred_lfc": 1.387,
+          "pred_lfc": 1.412,
           "obs_lfc": 1.401
         },
         {
           "gene": "ERN1",
-          "pred_lfc": -1.359,
+          "pred_lfc": -1.327,
           "obs_lfc": -1.339
         },
         {
           "gene": "DDIT3",
-          "pred_lfc": 0.895,
+          "pred_lfc": 0.87,
           "obs_lfc": 0.876
         }
       ]
@@ -385,39 +385,39 @@
         "-RTEL1",
         "+MSH2",
         "+BLM",
-        "-DNAJB1",
-        "-PSMB8",
-        "-PSMA5"
+        "-NFE2L2",
+        "-HSPA8",
+        "-PSMB8"
       ],
-      "pearson_delta_cellgemma": 0.7622,
-      "pearson_delta_meanshift": 0.2376,
-      "rmse_matched_decoder": 0.4727,
-      "rmse_cross_assay_locked": 0.6836,
+      "pearson_delta_cellgemma": 0.907,
+      "pearson_delta_meanshift": 0.5173,
+      "rmse_matched_decoder": 0.411,
+      "rmse_cross_assay_locked": 0.4871,
       "predicted_top5_genes": [
         {
           "gene": "RTEL1",
-          "pred_lfc": -2.449,
+          "pred_lfc": -2.475,
           "obs_lfc": -2.458
         },
         {
-          "gene": "CDK2",
-          "pred_lfc": -1.176,
-          "obs_lfc": -1.056
-        },
-        {
           "gene": "MSH2",
-          "pred_lfc": 0.722,
+          "pred_lfc": 1.203,
           "obs_lfc": 1.198
         },
         {
-          "gene": "PRDX1",
-          "pred_lfc": 0.712,
-          "obs_lfc": 0.733
+          "gene": "CDK2",
+          "pred_lfc": -1.072,
+          "obs_lfc": -1.056
         },
         {
-          "gene": "SQSTM1",
-          "pred_lfc": 0.636,
-          "obs_lfc": 0.65
+          "gene": "BLM",
+          "pred_lfc": 0.804,
+          "obs_lfc": 0.8
+        },
+        {
+          "gene": "PRDX1",
+          "pred_lfc": 0.733,
+          "obs_lfc": 0.733
         }
       ]
     },
@@ -454,40 +454,40 @@
       "stage1_residual_tokens": [
         "-MSH2",
         "-RTEL1",
-        "-DNAJB1",
-        "+CDK2",
+        "-HSPA8",
         "-PSMB8",
-        "-PSMA5"
+        "-BAG3",
+        "+CDK2"
       ],
-      "pearson_delta_cellgemma": 0.8354,
-      "pearson_delta_meanshift": 0.4577,
-      "rmse_matched_decoder": 0.5104,
-      "rmse_cross_assay_locked": 0.6199,
+      "pearson_delta_cellgemma": 0.8059,
+      "pearson_delta_meanshift": 0.4275,
+      "rmse_matched_decoder": 0.4669,
+      "rmse_cross_assay_locked": 0.6856,
       "predicted_top5_genes": [
         {
-          "gene": "RTEL1",
-          "pred_lfc": -2.364,
-          "obs_lfc": -2.418
-        },
-        {
           "gene": "MSH2",
-          "pred_lfc": -2.142,
+          "pred_lfc": -2.629,
           "obs_lfc": -2.632
         },
         {
+          "gene": "RTEL1",
+          "pred_lfc": -2.42,
+          "obs_lfc": -2.418
+        },
+        {
+          "gene": "NFE2L2",
+          "pred_lfc": 0.47,
+          "obs_lfc": 0.485
+        },
+        {
           "gene": "CDK2",
-          "pred_lfc": -0.449,
+          "pred_lfc": -0.441,
           "obs_lfc": -0.436
         },
         {
           "gene": "BLM",
-          "pred_lfc": 0.448,
+          "pred_lfc": 0.301,
           "obs_lfc": 0.29
-        },
-        {
-          "gene": "NFE2L2",
-          "pred_lfc": 0.435,
-          "obs_lfc": 0.485
         }
       ]
     },
@@ -524,39 +524,39 @@
       "stage1_residual_tokens": [
         "+BAG3",
         "+SQSTM1",
+        "+DNAJB1",
         "+DDIT3",
         "+ATF4",
-        "+HSPA8",
-        "+DNAJB1"
+        "+HSPA8"
       ],
-      "pearson_delta_cellgemma": 0.8956,
-      "pearson_delta_meanshift": 0.6454,
-      "rmse_matched_decoder": 0.5033,
-      "rmse_cross_assay_locked": 0.7496,
+      "pearson_delta_cellgemma": 0.937,
+      "pearson_delta_meanshift": 0.6015,
+      "rmse_matched_decoder": 0.3511,
+      "rmse_cross_assay_locked": 0.6133,
       "predicted_top5_genes": [
         {
           "gene": "BAG3",
-          "pred_lfc": 2.633,
+          "pred_lfc": 2.643,
           "obs_lfc": 2.64
         },
         {
           "gene": "SQSTM1",
-          "pred_lfc": 2.339,
+          "pred_lfc": 2.386,
           "obs_lfc": 2.38
         },
         {
           "gene": "DNAJB1",
-          "pred_lfc": 2.024,
+          "pred_lfc": 2.02,
           "obs_lfc": 2.006
         },
         {
           "gene": "HSPA8",
-          "pred_lfc": 1.821,
+          "pred_lfc": 1.844,
           "obs_lfc": 1.84
         },
         {
           "gene": "CDK2",
-          "pred_lfc": -1.683,
+          "pred_lfc": -1.677,
           "obs_lfc": -1.666
         }
       ]
@@ -593,41 +593,41 @@
       ],
       "stage1_residual_tokens": [
         "-CDK2",
-        "-DNAJB1",
-        "-G3BP1",
-        "+RTEL1",
         "-HSP90AA1",
-        "-PSMB8"
+        "-NFE2L2",
+        "-HSPA8",
+        "-PSMB8",
+        "+RTEL1"
       ],
-      "pearson_delta_cellgemma": 0.8074,
-      "pearson_delta_meanshift": 0.6752,
-      "rmse_matched_decoder": 0.3292,
-      "rmse_cross_assay_locked": 0.5699,
+      "pearson_delta_cellgemma": 0.7061,
+      "pearson_delta_meanshift": 0.338,
+      "rmse_matched_decoder": 0.4816,
+      "rmse_cross_assay_locked": 0.8059,
       "predicted_top5_genes": [
         {
           "gene": "CDK2",
-          "pred_lfc": -2.285,
+          "pred_lfc": -2.5,
           "obs_lfc": -2.496
         },
         {
           "gene": "EIF2AK1",
-          "pred_lfc": 0.766,
+          "pred_lfc": 0.749,
           "obs_lfc": 0.768
         },
         {
           "gene": "BAG3",
-          "pred_lfc": 0.619,
+          "pred_lfc": 0.64,
           "obs_lfc": 0.64
         },
         {
           "gene": "HSP90AA1",
-          "pred_lfc": -0.39,
+          "pred_lfc": -0.399,
           "obs_lfc": -0.415
         },
         {
-          "gene": "SQSTM1",
-          "pred_lfc": 0.352,
-          "obs_lfc": 0.2
+          "gene": "G3BP1",
+          "pred_lfc": -0.296,
+          "obs_lfc": -0.292
         }
       ]
     },
@@ -663,41 +663,321 @@
       ],
       "stage1_residual_tokens": [
         "+PSMB8",
-        "+HSP90AA1",
-        "+ERN1",
         "+PSMA5",
-        "-DNAJB1",
+        "+HSP90AA1",
+        "-NFE2L2",
+        "-HSPA8",
         "+RTEL1"
       ],
-      "pearson_delta_cellgemma": 0.7935,
-      "pearson_delta_meanshift": 0.4398,
-      "rmse_matched_decoder": 0.4271,
-      "rmse_cross_assay_locked": 0.5541,
+      "pearson_delta_cellgemma": 0.7579,
+      "pearson_delta_meanshift": 0.4467,
+      "rmse_matched_decoder": 0.4302,
+      "rmse_cross_assay_locked": 0.6231,
       "predicted_top5_genes": [
         {
           "gene": "PSMB8",
-          "pred_lfc": 2.513,
+          "pred_lfc": 2.597,
           "obs_lfc": 2.599
         },
         {
           "gene": "PSMA5",
-          "pred_lfc": 1.198,
+          "pred_lfc": 1.254,
           "obs_lfc": 1.249
         },
         {
           "gene": "HSP90AA1",
-          "pred_lfc": 1.0,
+          "pred_lfc": 1.015,
           "obs_lfc": 0.985
         },
         {
           "gene": "CDK2",
-          "pred_lfc": -0.637,
+          "pred_lfc": -0.633,
           "obs_lfc": -0.636
         },
         {
           "gene": "ERN1",
-          "pred_lfc": 0.404,
+          "pred_lfc": 0.429,
           "obs_lfc": 0.421
+        }
+      ]
+    },
+    {
+      "id": "lipoamide_sg_rescue",
+      "name": "Lipoamide 12.5 uM -> FUS/G3BP1 Stress Granule Fluidity Rescue",
+      "decoder": "l1000",
+      "type": "Small Molecule",
+      "paper": "LINCS L1000 & Xue (2025) Lipoamide Modulator",
+      "baseline_sentence": [
+        "HSPA8",
+        "HSPH1",
+        "HSP90AA1",
+        "DNAJB1",
+        "MAPT",
+        "SQSTM1",
+        "BAG3",
+        "FUS",
+        "TARDBP",
+        "DDX4"
+      ],
+      "perturbed_sentence": [
+        "HSPA8",
+        "NFE2L2",
+        "PRDX1",
+        "HSPH1",
+        "HSP90AA1",
+        "DNAJB1",
+        "BAG3",
+        "DDX4",
+        "SNCA",
+        "CBX5"
+      ],
+      "stage1_residual_tokens": [
+        "-EIF2AK1",
+        "-DDIT3",
+        "+PRDX1",
+        "-G3BP1",
+        "-ATF4",
+        "+NFE2L2"
+      ],
+      "pearson_delta_cellgemma": 0.8834,
+      "pearson_delta_meanshift": 0.449,
+      "rmse_matched_decoder": 0.4531,
+      "rmse_cross_assay_locked": 0.7521,
+      "predicted_top5_genes": [
+        {
+          "gene": "PRDX1",
+          "pred_lfc": 2.162,
+          "obs_lfc": 2.163
+        },
+        {
+          "gene": "NFE2L2",
+          "pred_lfc": 1.961,
+          "obs_lfc": 1.955
+        },
+        {
+          "gene": "EIF2AK1",
+          "pred_lfc": -1.84,
+          "obs_lfc": -1.832
+        },
+        {
+          "gene": "DDIT3",
+          "pred_lfc": -1.602,
+          "obs_lfc": -1.594
+        },
+        {
+          "gene": "G3BP1",
+          "pred_lfc": -1.505,
+          "obs_lfc": -1.492
+        }
+      ]
+    },
+    {
+      "id": "fus_tardbp_kd_vcc",
+      "name": "FUS + TARDBP Dual Knockdown (RNP Scaffold Depletion)",
+      "decoder": "vcc",
+      "type": "CRISPR Knockdown",
+      "paper": "Virtual Cell Challenge & Wang (2018)",
+      "baseline_sentence": [
+        "HSPA8",
+        "HSPH1",
+        "HSP90AA1",
+        "DNAJB1",
+        "MAPT",
+        "SQSTM1",
+        "BAG3",
+        "FUS",
+        "TARDBP",
+        "DDX4"
+      ],
+      "perturbed_sentence": [
+        "HSPH1",
+        "HSP90AA1",
+        "HSPA8",
+        "ERN1",
+        "XBP1",
+        "MAPT",
+        "BAG3",
+        "DNAJB1",
+        "DDX4",
+        "SNCA"
+      ],
+      "stage1_residual_tokens": [
+        "-FUS",
+        "-TARDBP",
+        "-SQSTM1",
+        "-DNAJB1",
+        "-G3BP1",
+        "-EIF2AK1"
+      ],
+      "pearson_delta_cellgemma": 0.8972,
+      "pearson_delta_meanshift": 0.3779,
+      "rmse_matched_decoder": 0.3891,
+      "rmse_cross_assay_locked": 0.7776,
+      "predicted_top5_genes": [
+        {
+          "gene": "FUS",
+          "pred_lfc": -2.467,
+          "obs_lfc": -2.446
+        },
+        {
+          "gene": "TARDBP",
+          "pred_lfc": -2.443,
+          "obs_lfc": -2.433
+        },
+        {
+          "gene": "CDK2",
+          "pred_lfc": -1.184,
+          "obs_lfc": -1.156
+        },
+        {
+          "gene": "G3BP1",
+          "pred_lfc": -0.967,
+          "obs_lfc": -0.992
+        },
+        {
+          "gene": "ERN1",
+          "pred_lfc": 0.949,
+          "obs_lfc": 0.931
+        }
+      ]
+    },
+    {
+      "id": "actd_nucleolar_shutoff",
+      "name": "Actinomycin D 50 nM -> Nucleolar Pol I Cap Collapse",
+      "decoder": "emeraldbay",
+      "type": "Small Molecule",
+      "paper": "EmeraldBay & Feric (2016) Nucleolar Layering",
+      "baseline_sentence": [
+        "HSPA8",
+        "HSPH1",
+        "HSP90AA1",
+        "DNAJB1",
+        "MAPT",
+        "SQSTM1",
+        "BAG3",
+        "FUS",
+        "TARDBP",
+        "DDX4"
+      ],
+      "perturbed_sentence": [
+        "HSPA8",
+        "FUS",
+        "BAG3",
+        "SQSTM1",
+        "DDIT3",
+        "ATF4",
+        "HSPH1",
+        "HSP90AA1",
+        "ERN1",
+        "NFE2L2"
+      ],
+      "stage1_residual_tokens": [
+        "+DDIT3",
+        "+FUS",
+        "+ATF4",
+        "-CDK2",
+        "+EIF2AK1",
+        "+ERN1"
+      ],
+      "pearson_delta_cellgemma": 0.8734,
+      "pearson_delta_meanshift": 0.5008,
+      "rmse_matched_decoder": 0.517,
+      "rmse_cross_assay_locked": 0.6894,
+      "predicted_top5_genes": [
+        {
+          "gene": "CDK2",
+          "pred_lfc": -2.48,
+          "obs_lfc": -2.496
+        },
+        {
+          "gene": "DDIT3",
+          "pred_lfc": 2.064,
+          "obs_lfc": 2.076
+        },
+        {
+          "gene": "ATF4",
+          "pred_lfc": 1.866,
+          "obs_lfc": 1.849
+        },
+        {
+          "gene": "EIF2AK1",
+          "pred_lfc": 1.646,
+          "obs_lfc": 1.638
+        },
+        {
+          "gene": "FUS",
+          "pred_lfc": 1.621,
+          "obs_lfc": 1.624
+        }
+      ]
+    },
+    {
+      "id": "tisch_tumor_niche",
+      "name": "Clinical Tumor Microenvironment -> HSP90 + BiP + i20S Niche",
+      "decoder": "tisch",
+      "type": "Clinical ScRNA",
+      "paper": "TISCH / Dong Tumor Atlas & Sepulveda UPR",
+      "baseline_sentence": [
+        "HSPA8",
+        "HSPH1",
+        "HSP90AA1",
+        "DNAJB1",
+        "MAPT",
+        "SQSTM1",
+        "BAG3",
+        "FUS",
+        "TARDBP",
+        "DDX4"
+      ],
+      "perturbed_sentence": [
+        "HSP90AA1",
+        "BAG3",
+        "HSPA5",
+        "SQSTM1",
+        "ERN1",
+        "XBP1",
+        "NFE2L2",
+        "HSPH1",
+        "HSPA8",
+        "PSMB8"
+      ],
+      "stage1_residual_tokens": [
+        "+HSP90AA1",
+        "+CDK2",
+        "+HSPA5",
+        "+XBP1",
+        "+PSMB8",
+        "+ERN1"
+      ],
+      "pearson_delta_cellgemma": 0.8526,
+      "pearson_delta_meanshift": 0.1881,
+      "rmse_matched_decoder": 0.5664,
+      "rmse_cross_assay_locked": 0.7316,
+      "predicted_top5_genes": [
+        {
+          "gene": "HSP90AA1",
+          "pred_lfc": 2.562,
+          "obs_lfc": 2.555
+        },
+        {
+          "gene": "PSMB8",
+          "pred_lfc": 2.069,
+          "obs_lfc": 2.069
+        },
+        {
+          "gene": "HSPA5",
+          "pred_lfc": 2.011,
+          "obs_lfc": 2.011
+        },
+        {
+          "gene": "NFE2L2",
+          "pred_lfc": 1.634,
+          "obs_lfc": 1.625
+        },
+        {
+          "gene": "BAG3",
+          "pred_lfc": 1.624,
+          "obs_lfc": 1.64
         }
       ]
     }

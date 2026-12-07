@@ -57,6 +57,43 @@ const simMtbr = E.simulateExperiment({ specimenId: 'TAU_MTBR', N: 64, z: 0, scan
 assert.equal(simMtbr.droplets.length, 0);
 assert.equal(simMtbr.areaPct, 0);
 
+// 4. Synchronized 512px renderer + Pane 3 hover crosshair + Pane 4 Proteostasis/Sequence-Layering parity
+const llpsHtml = fs.readFileSync(path.join(__dirname, 'llps.html'), 'utf8');
+for (const layerMode of ['confocal', 'sequence', 'hydration', 'proteostasis']) {
+  assert.ok(llpsHtml.includes(`value="${layerMode}"`), `llps.html missing #slice-visual-mode option ${layerMode}`);
+}
+const wbSrc = fs.readFileSync(path.join(__dirname, 'llps-workbench.js'), 'utf8');
+assert.ok(wbSrc.includes('LlpsSliceRenderer.renderAll('), 'llps-workbench.js must delegate renderFourPanes to LlpsSliceRenderer.renderAll');
+assert.ok(wbSrc.includes('LlpsSliceRenderer.renderCrispKymograph('), 'llps-workbench.js must delegate kymograph hover to LlpsSliceRenderer.renderCrispKymograph');
+
+const renderer = require('./llps-slice-renderer.js');
+assert.equal(typeof renderer.renderCrispKymograph, 'function');
+const makeStubCanvas = () => {
+  let draws = 0;
+  const ctx = {
+    canvas: null,
+    fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, font: '12px monospace', textBaseline: 'alphabetic', textAlign: 'left', globalAlpha: 1,
+    save() {}, restore() {}, setLineDash() {}, translate() {}, rotate() {},
+    measureText: s => ({ width: String(s || '').length * 8 }),
+    createLinearGradient: () => ({ addColorStop() {} }),
+    createRadialGradient: () => ({ addColorStop() {} }),
+    createImageData: (w, h) => ({ data: new Uint8ClampedArray(Math.max(4, w * h * 4)) }),
+    putImageData() { draws++; },
+    clearRect() {},
+    drawImage() { draws++; },
+    fillRect() { draws++; },
+    fillText() { draws++; },
+    beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, arc() {}, ellipse() {}, quadraticCurveTo() {}, roundRect() {},
+    fill() { draws++; }, stroke() { draws++; },
+  };
+  const c = { width: 512, height: 512, dataset: {}, getContext: () => { ctx.canvas = c; return ctx; }, getDraws: () => draws };
+  return c;
+};
+globalThis.document = { createElement: makeStubCanvas };
+const kStub = makeStubCanvas();
+renderer.renderCrispKymograph(simWT, { kymo: kStub }, { cmap: 'viridis', hoverTimeSec: 120.5 });
+assert.ok(kStub.getDraws() > 5, 'renderCrispKymograph with hoverTimeSec must draw hi-res kymograph + cyan time crosshair');
+
 console.log(
   `All LLPS Workbench unit tests passed: ${E.SPECS.length} constructs, <1e-11 kBT FH binodal equilibrium, ` +
   'SciPy Python parity, HP1a 37C/500mM dissolution, 3D droplet slice, FRAP kymograph & N&B boundary variance.'

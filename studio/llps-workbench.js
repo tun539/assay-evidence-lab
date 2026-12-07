@@ -505,44 +505,85 @@
   function renderFourPanes() {
     const r = state.run;
     if (!r) return;
-    render3DStage();
-    renderMatrixToCanvas('fresh-slice', r.sliceFresh, r.cfg.N, r.cfg.N, {
-      scanlineRow: r.cfg.scanY,
-      scaleLabel: '2.0 μm FOV 8×8',
-    });
-    renderMatrixToCanvas('kymograph', r.kymo, r.cfg.N, r.kymoCols, {
-      hoverTimeSec: state.hoverKymoTimeSec,
-      scaleLabel: 't = 0 → 320 s (y₀)',
-    });
+    const layerMode = get('slice-visual-mode')?.value || 'confocal';
+    const useHires = typeof LlpsSliceRenderer !== 'undefined' && typeof LlpsSliceRenderer.renderAll === 'function';
+
+    if (useHires) {
+      const volEl = get('volume');
+      if (volEl) {
+        volEl.dataset.yaw = String(state.yaw);
+        volEl.dataset.pitch = String(state.pitch);
+        volEl.dataset.cbMode = state.cbMode ? '1' : '0';
+        volEl.dataset.showHighlight = get('show-corona')?.checked ? '1' : '0';
+      }
+      const kymoEl = get('kymograph');
+      if (kymoEl) kymoEl.dataset.hoverTimeSec = String(state.hoverKymoTimeSec);
+      LlpsSliceRenderer.renderAll(r, {
+        yaw: state.yaw,
+        pitch: state.pitch,
+        hoverTimeSec: state.hoverKymoTimeSec,
+        cmap: state.colormap,
+        pane4Mode: state.pane4Mode,
+        cbMode: state.cbMode,
+        showHighlight: get('show-corona')?.checked !== false,
+      });
+    } else {
+      render3DStage();
+      renderMatrixToCanvas('fresh-slice', r.sliceFresh, r.cfg.N, r.cfg.N, {
+        scanlineRow: r.cfg.scanY,
+        scaleLabel: '2.0 μm FOV 8×8',
+      });
+      renderMatrixToCanvas('kymograph', r.kymo, r.cfg.N, r.kymoCols, {
+        hoverTimeSec: state.hoverKymoTimeSec,
+        scaleLabel: 't = 0 → 320 s (y₀)',
+      });
+      get('fresh-tag').textContent = `${r.cfg.N} × ${r.cfg.N}`;
+    }
 
     const p4Head = get('pane4-head-title');
     const p4Cap = get('pane4-caption');
     const p4Tag = get('pane4-tag');
     if (state.pane4Mode === 'diff') {
       const maxAbs = Math.max(0.08, ...Array.from(r.sliceDelta, v => Math.abs(v)));
-      p4Head.textContent = '4 · Signed Δ Slice';
+      p4Head.textContent = useHires ? '4 · Signed Δ (Aged − Fresh)' : '4 · Signed Δ Slice';
       p4Tag.textContent = `±${maxAbs.toFixed(2)}`;
       p4Cap.textContent = 'Amber/vermilion highlights crowding stiffening or FUS starburst growth; cyan highlights 1,6-hexanediol/salt extraction.';
-      renderMatrixToCanvas('aged-slice', r.sliceDelta, r.cfg.N, r.cfg.N, {
-        mode: 'diff', diffScale: maxAbs, scanlineRow: r.cfg.scanY, scaleLabel: 'Signed ΔC',
-      });
+      if (!useHires) {
+        renderMatrixToCanvas('aged-slice', r.sliceDelta, r.cfg.N, r.cfg.N, {
+          mode: 'diff', diffScale: maxAbs, scanlineRow: r.cfg.scanY, scaleLabel: 'Signed ΔC',
+        });
+      }
     } else if (state.pane4Mode === 'boundary') {
       p4Head.textContent = '4 · N&B Border Ring';
       p4Tag.textContent = `Peak ${r.thermo.nbBorder.toFixed(2)}×`;
       p4Cap.textContent = `Visualizes interfacial N&B oligomeric rings (peak ${r.thermo.nbBorder.toFixed(2)}) & gold Cahn–Hilliard half-max contour where RICS D drops to ${r.thermo.ricsBorder.toFixed(2)} μm²/s.`;
-      renderMatrixToCanvas('aged-slice', r.sliceBoundaryVar, r.cfg.N, r.cfg.N, {
-        scanlineRow: r.cfg.scanY, contourSource: r.sliceFresh, scaleLabel: 'N&B σ² Interface',
-      });
+      if (!useHires) {
+        renderMatrixToCanvas('aged-slice', r.sliceBoundaryVar, r.cfg.N, r.cfg.N, {
+          scanlineRow: r.cfg.scanY, contourSource: r.sliceFresh, scaleLabel: 'N&B σ² Interface',
+        });
+      }
     } else {
-      p4Head.textContent = '4 · Aged Slice';
+      if (useHires && layerMode === 'hydration') {
+        p4Head.textContent = '4 · Coacervates & Bulk H₂O';
+        p4Cap.textContent = `Ribeiro (2019) entropic dehydration: condensed IDPs + RNA expel tetrahedral water cages into bulk (-TΔS ≈ ${Number(r.thermo.minusTdSH2OKj ?? -2.21).toFixed(2)} kJ/mol).`;
+      } else if (useHires && layerMode === 'proteostasis') {
+        p4Head.textContent = '4 · Clearance Organelles';
+        p4Cap.textContent = `Mogk (2018) & Kityk 5NRO: Inclusion disaggregation (${r.thermo.pullingForcePN || 15} pN Hsp70), 26S/20S proteasome, autophagosome + V-ATPase, and exopher ≥4 μm extrusion.`;
+      } else if (useHires && layerMode === 'sequence') {
+        p4Head.textContent = '4 · Core–Shell Phase Layering';
+        p4Cap.textContent = `Feric & Pappu interfacial spreading (Sᵢ < 0): dense cation–π / π–π sticker core enclosed by dynamic disordered corona (${r.spec.id}).`;
+      } else {
+        p4Head.textContent = useHires ? '4 · Aged / Perturbed Slice' : '4 · Aged Slice';
+        p4Cap.textContent = `Post-incubation slice (${r.cfg.ageH.toFixed(1)} h · ${r.cfg.hexPct}% Hex). Solidifying droplets accumulate immobile cores & radial fibril asters.`;
+      }
       p4Tag.textContent = `t = ${r.cfg.ageH.toFixed(1)} h`;
-      p4Cap.textContent = `Post-incubation slice (${r.cfg.ageH.toFixed(1)} h · ${r.cfg.hexPct}% Hex). Solidifying droplets accumulate immobile cores & radial fibril asters.`;
-      renderMatrixToCanvas('aged-slice', r.sliceAged, r.cfg.N, r.cfg.N, {
-        scanlineRow: r.cfg.scanY, scaleLabel: '2.0 μm Aged',
-      });
+      if (!useHires) {
+        renderMatrixToCanvas('aged-slice', r.sliceAged, r.cfg.N, r.cfg.N, {
+          scanlineRow: r.cfg.scanY, scaleLabel: '2.0 μm Aged',
+        });
+      }
     }
 
-    get('fresh-tag').textContent = `${r.cfg.N} × ${r.cfg.N}`;
     get('kymo-tag').textContent = `y₀=${r.cfg.scanY} · 320s`;
   }
 
@@ -1031,6 +1072,18 @@
 
     // Kymograph hover
     const kymoCvs = get('kymograph');
+    const redrawKymographHover = () => {
+      const r = state.run;
+      if (!r) return;
+      kymoCvs.dataset.hoverTimeSec = String(state.hoverKymoTimeSec);
+      if (typeof LlpsSliceRenderer !== 'undefined' && typeof LlpsSliceRenderer.renderCrispKymograph === 'function') {
+        LlpsSliceRenderer.renderCrispKymograph(r, { kymo: kymoCvs }, { cmap: state.colormap, hoverTimeSec: state.hoverKymoTimeSec });
+      } else {
+        renderMatrixToCanvas('kymograph', r.kymo, r.cfg.N, r.kymoCols, {
+          hoverTimeSec: state.hoverKymoTimeSec, scaleLabel: 't = 0 → 320 s (y₀)',
+        });
+      }
+    };
     kymoCvs.addEventListener('pointermove', e => {
       const rect = kymoCvs.getBoundingClientRect();
       if (!rect.width || !rect.height || !state.run) return;
@@ -1043,13 +1096,11 @@
       const val = r.kymo[rowU * r.kymoCols + colT];
       get('stage-readout').textContent =
         `FRAP Kymograph y₀=${r.cfg.scanY}, u=${rowU} · t = ${state.hoverKymoTimeSec.toFixed(1)} s · Normalized I(u,t) = ${(val * 100).toFixed(1)}%`;
-      renderMatrixToCanvas('kymograph', r.kymo, r.cfg.N, r.kymoCols, {
-        hoverTimeSec: state.hoverKymoTimeSec, scaleLabel: 't = 0 → 320 s (y₀)',
-      });
+      redrawKymographHover();
     });
     kymoCvs.addEventListener('pointerleave', () => {
       state.hoverKymoTimeSec = -1;
-      if (state.run) renderMatrixToCanvas('kymograph', state.run.kymo, state.run.cfg.N, state.run.kymoCols, { scaleLabel: 't = 0 → 320 s (y₀)' });
+      redrawKymographHover();
     });
 
     // Control listeners
@@ -1085,6 +1136,7 @@
     });
 
     get('colormap').addEventListener('change', () => { state.colormap = get('colormap').value; renderFourPanes(); });
+    get('slice-visual-mode')?.addEventListener('change', () => { renderFourPanes(); });
 
     document.querySelectorAll('[data-audience]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1262,18 +1314,45 @@
     });
   }
 
+  const URL_PERT_RULES = [
+    [['lipoamide'], { 'atp-mm': '8', 'ph-val': '7.4', 'age-slider': '4', 'age-preset': '4', 'chaperone-sys': 'hsp70_hsp110', 'preset-protocol': 'chaperone_rescue' }],
+    [['heatshock', 'dnajb', 'hsp70_hsp110'], { 'temp-c': '37', 'atp-mm': '6', 'age-slider': '4', 'age-preset': '4', 'chaperone-sys': 'hsp70_hsp110', 'preset-protocol': 'chaperone_rescue' }],
+    [['hsp104', 'hsp70_hsp104'], { 'atp-mm': '8', 'age-slider': '8', 'chaperone-sys': 'hsp70_hsp104' }],
+    [['hocl', 'oxid', 'ros', 'arsenite', 'polyp'], { 'atp-mm': '2', 'ph-val': '6.8', 'age-slider': '16', 'age-preset': '24', 'chaperone-sys': 'shsp', 'preset-protocol': 'aged_16h' }],
+    [['bag3', 'proteasome', 'shsp'], { 'age-slider': '12', 'age-preset': '4', 'chaperone-sys': 'shsp' }],
+    [['hex', '16hd'], { 'hex-pct': '5', 'preset-protocol': 'hexanediol' }],
+    [['acid', 'dormancy'], { 'ph-val': '6.4', 'preset-protocol': 'acid_dormancy' }],
+  ];
+
+  function applyUrlPerturbation(reqPert, reqProt) {
+    const token = `${reqPert || ''} ${reqProt || ''}`.trim().toLowerCase();
+    if (!token) return;
+    const hit = URL_PERT_RULES.find(([keys]) => keys.some(k => token.includes(k)));
+    if (!hit) return;
+    Object.entries(hit[1]).forEach(([id, val]) => {
+      const el = get(id);
+      if (el) el.value = val;
+    });
+  }
+
   ensureExtendedControls();
   populateConstructMenu();
   let initialSpec = E.getSpecById('TAU_2N4R');
+  let reqPert = null;
+  let reqProt = null;
   try {
     const searchStr = (typeof window !== 'undefined' && window.location && window.location.search) ? window.location.search : '';
-    const reqConstruct = searchStr ? new URLSearchParams(searchStr).get('construct') : null;
+    const params = searchStr ? new URLSearchParams(searchStr) : null;
+    const reqConstruct = params ? params.get('construct') : null;
+    reqPert = params ? params.get('pert') : null;
+    reqProt = params ? params.get('proteostasis') : null;
     if (reqConstruct) {
       initialSpec = E.getSpecById(reqConstruct);
       get('specimen').value = initialSpec.id;
     }
   } catch {}
   applySpecDefaults(initialSpec);
+  applyUrlPerturbation(reqPert, reqProt);
   setupInteractions();
   renderCheckpoints();
   run();

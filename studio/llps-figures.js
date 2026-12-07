@@ -383,10 +383,10 @@ const LlpsFigures = (() => {
       { id: 'norman', v: 0.545 }, { id: 'replogle', v: 0.538 }, { id: 'tahoe', v: 0.524 },
       { id: 'parse', v: 0.511 }, { id: 'sciplex', v: 0.506 }, { id: 'l1000', v: 0.471 },
     ];
-    const barDecs = decs.slice(0, 6).map((d, i) => {
-      const y = 44 + i * 24, w = (d.v / 0.62) * 195;
+    const barDecs = decs.slice(0, 10).map((d, i) => {
+      const y = 38 + i * 16.5, w = (d.v / 0.62) * 190;
       const isActive = run && run.decoder && run.decoder.id === d.id;
-      return `<rect x="88" y="${y}" width="${w.toFixed(1)}" height="16" rx="3" fill="${isActive ? '#d97706' : '#0f766e'}"/><text x="82" y="${y + 12}" text-anchor="end" font-size="8.8" font-weight="700" fill="#1e293b">${esc(d.id)}</text><text x="${(94 + w).toFixed(1)}" y="${y + 12}" font-size="8.4" font-weight="700" fill="#0f2922">${d.v.toFixed(3)}</text>`;
+      return `<rect x="88" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="12.5" rx="3" fill="${isActive ? '#d97706' : '#0f766e'}"/><text x="82" y="${(y + 9.5).toFixed(1)}" text-anchor="end" font-size="8.2" font-weight="700" fill="#1e293b">${esc(d.id)}</text><text x="${(94 + w).toFixed(1)}" y="${(y + 9.5).toFixed(1)}" font-size="8.0" font-weight="700" fill="#0f2922">${d.v.toFixed(3)}</text>`;
     }).join('');
     const msX = (88 + (0.327 / 0.62) * 195).toFixed(1);
 
@@ -403,10 +403,10 @@ const LlpsFigures = (() => {
 
     return `<svg viewBox="0 0 600 315" role="img" aria-label="CellGemma Gemma 4 E4B Signal Recovery and Stage 2 ExpressionDecoder Delta LFC">
       <text x="16" y="18" font-size="10.0" font-weight="700" fill="#0f2922">CellGemma Assay-Locked Decoders (Pearson Δ)</text>
-      <polyline points="88,36 88,196 300,196" fill="none" stroke="#334155" stroke-width="1.2"/>
+      <polyline points="88,34 88,204 300,204" fill="none" stroke="#334155" stroke-width="1.2"/>
       ${barDecs}
-      <line x1="${msX}" y1="36" x2="${msX}" y2="196" stroke="#be123c" stroke-width="1.4" stroke-dasharray="4 3"/>
-      <text x="${msX}" y="209" text-anchor="middle" font-size="8.2" font-weight="700" fill="#be123c">Mean-Shift (0.327)</text>
+      <line x1="${msX}" y1="34" x2="${msX}" y2="204" stroke="#be123c" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <text x="${msX}" y="216" text-anchor="middle" font-size="8.0" font-weight="700" fill="#be123c">Mean-Shift (0.327)</text>
       <rect x="20" y="224" width="276" height="72" rx="7" fill="#f0fdf4" stroke="#86efac"/>
       <text x="30" y="242" font-size="9" font-weight="700" fill="#166534">Two-Stage Residual Tokenizer (19,881 HGNC Genes):</text>
       <text x="30" y="259" font-size="8.4" fill="#1e293b">Stage 1 Cell Sentence -> Residual +/-GENE Tokens</text>

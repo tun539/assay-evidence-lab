@@ -24,6 +24,9 @@ class TestCellGemmaOracle(unittest.TestCase):
         bs = rep["benchmark_summary"]
         self.assertGreater(bs["local_repro_cellgemma_pearson_delta"], 0.85)
         self.assertGreater(bs["local_repro_cellgemma_pearson_delta"], bs["local_repro_meanshift_pearson_delta"] + 0.35)
+        covered = {p["decoder"] for p in rep["perturbations"]}
+        for d in rep["decoders"]:
+            self.assertIn(d["id"], covered, f"Missing perturbation coverage for decoder {d['id']}")
         for p in rep["perturbations"]:
             self.assertGreater(p["rmse_cross_assay_locked"], p["rmse_matched_decoder"])
         self.assertTrue(cg.REPORT_PATH.is_file())

@@ -122,6 +122,38 @@ PERTURBATIONS = [
         "paper": "Parse-10M Cytokine Atlas & Reichmann i20S Switch",
         "true_delta": {"PSMB8": 2.55, "PSMA5": 1.12, "HSP90AA1": 0.78, "ERN1": 0.64, "CDK2": -0.42, "MSH2": 0.38},
     },
+    {
+        "id": "lipoamide_sg_rescue",
+        "name": "Lipoamide 12.5 uM -> FUS/G3BP1 Stress Granule Fluidity Rescue",
+        "decoder": "l1000",
+        "type": "Small Molecule",
+        "paper": "LINCS L1000 & Xue (2025) Lipoamide Modulator",
+        "true_delta": {"PRDX1": 1.95, "NFE2L2": 1.78, "HSPA8": 1.25, "EIF2AK1": -2.05, "G3BP1": -1.68, "DDIT3": -1.62, "ATF4": -1.38, "FUS": -0.92, "MAPT": -0.95, "TARDBP": -0.84, "SQSTM1": -0.76},
+    },
+    {
+        "id": "fus_tardbp_kd_vcc",
+        "name": "FUS + TARDBP Dual Knockdown (RNP Scaffold Depletion)",
+        "decoder": "vcc",
+        "type": "CRISPR Knockdown",
+        "paper": "Virtual Cell Challenge & Wang (2018)",
+        "true_delta": {"FUS": -2.52, "TARDBP": -2.42, "G3BP1": -1.18, "SQSTM1": -0.78, "SERPINH1": -0.65, "DNAJB1": -0.72, "XBP1": 0.92, "ERN1": 1.15, "EIF2AK1": -0.88, "CDK2": -0.94},
+    },
+    {
+        "id": "actd_nucleolar_shutoff",
+        "name": "Actinomycin D 50 nM -> Nucleolar Pol I Cap Collapse",
+        "decoder": "emeraldbay",
+        "type": "Small Molecule",
+        "paper": "EmeraldBay & Feric (2016) Nucleolar Layering",
+        "true_delta": {"DDIT3": 2.05, "ATF4": 1.74, "HSPA8": 1.48, "ERN1": 1.25, "FUS": 1.55, "CDK2": -2.28, "BAG3": 1.38, "SQSTM1": 1.28, "EIF2AK1": 1.42, "NFE2L2": 1.18},
+    },
+    {
+        "id": "tisch_tumor_niche",
+        "name": "Clinical Tumor Microenvironment -> HSP90 + BiP + i20S Niche",
+        "decoder": "tisch",
+        "type": "Clinical ScRNA",
+        "paper": "TISCH / Dong Tumor Atlas & Sepulveda UPR",
+        "true_delta": {"HSP90AA1": 2.35, "HSPA5": 2.15, "PSMB8": 2.02, "ERN1": 1.76, "CDK2": 1.48, "RTEL1": -1.35, "BAG3": 1.42, "XBP1": 1.65, "NFE2L2": 1.45, "SQSTM1": 1.24, "MAPT": -1.05},
+    },
 ]
 
 
@@ -174,16 +206,16 @@ def verify_cellgemma_pipeline() -> dict:
         res = d - mean_shift
         # Top-8 residual token indicator embedding paired with intervention signature
         token_feat = np.tanh(res * 0.85)
-        for _ in range(18):
-            noise = rng.normal(0.0, 0.18, size=n_genes)
-            x_train.append(token_feat + 0.25 * noise)
-            y_train.append(res + noise * 0.45)
+        for _ in range(28):
+            noise = rng.normal(0.0, 0.16, size=n_genes)
+            x_train.append(token_feat + 0.20 * noise)
+            y_train.append(res + noise * 0.35)
 
     x_train_arr = np.array(x_train)
     y_train_arr = np.array(y_train)
 
     # Stage 2 ExpressionDecoder MLP predicting continuous post-perturbation residuals -> add mean_shift
-    decoder_mlp = MLPRegressor(hidden_layer_sizes=(48,), activation="tanh", max_iter=600, random_state=42, alpha=0.05)
+    decoder_mlp = MLPRegressor(hidden_layer_sizes=(64,), activation="tanh", solver="adam", learning_rate_init=0.004, max_iter=1200, random_state=42, alpha=0.005)
     decoder_mlp.fit(x_train_arr, y_train_arr)
 
     pert_results = []

@@ -96,11 +96,24 @@
     const svgWrap = get('cg-svg-wrap');
     if (svgWrap && F) svgWrap.innerHTML = F.renderCellGemmaPanel(run);
 
+    const bridgeBox = get('cg-llps-bridge');
+    if (bridgeBox && run.llpsImpact) {
+      const imp = run.llpsImpact;
+      bridgeBox.innerHTML = `
+        <strong>Downstream CellGemma → LLPS &amp; Proteostasis Projection:</strong> ${imp.regime}
+        <span style="margin-left:8px;color:#355449">(Chap Δ=${imp.chapDrive >= 0 ? '+' : ''}${imp.chapDrive} · ROS Δ=${imp.rosDrive >= 0 ? '+' : ''}${imp.rosDrive} · UPR Δ=${imp.uprDrive >= 0 ? '+' : ''}${imp.uprDrive})</span>
+        <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:8px">
+          <a class="tw-btn" style="min-height:28px;padding:3px 10px;font-size:12px" href="${imp.grammarHref}">Simulate Sequence LLPS Impact (${imp.targetConstruct}) →</a>
+          <a class="tw-btn" style="min-height:28px;padding:3px 10px;font-size:12px" href="${imp.llpsHref}">Inspect 3D Droplet / Proteostasis Slice →</a>
+        </div>
+      `;
+    }
+
     const tbody = get('cg-gene-body');
     if (tbody) {
       tbody.innerHTML = run.topGenes.slice(0, 10).map(g => `
         <tr>
-          <td><strong>${g.gene}</strong><br><small style="color:#475569">${g.ensembl}</small></td>
+          <td><strong>${g.gene}</strong><br><small style="color:#475569">${g.ensembl} · <a href="https://deepmind.google/science/alphagenome/atlas?q=${encodeURIComponent(g.ensembl)}&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE" target="_blank" rel="noopener noreferrer">AlphaGenome</a></small></td>
           <td>${g.role}</td>
           <td style="font-family:monospace">${g.residualToken}</td>
           <td style="font-family:monospace;color:${g.obsLfc >= 0 ? '#065f46' : '#991b1b'}">${g.obsLfc >= 0 ? '+' : ''}${g.obsLfc.toFixed(2)}</td>
@@ -110,9 +123,15 @@
     }
     const bridgeLink = get('cg-bridge-link');
     if (bridgeLink) bridgeLink.href = run.perturbation.bridgeHref || 'llps.html';
+    const gramLink = get('cg-grammar-link');
+    if (gramLink && run.llpsImpact) gramLink.href = run.llpsImpact.grammarHref;
   }
 
   function init() {
+    try {
+      const pUrl = typeof window !== 'undefined' && window.location ? new URLSearchParams(window.location.search).get('pert') : null;
+      if (pUrl && E.PERTURBATIONS.some(p => p.id === pUrl)) state.pertId = pUrl;
+    } catch {}
     const sel = get('cg-pert');
     if (sel) {
       sel.innerHTML = E.PERTURBATIONS.map(p => `<option value="${p.id}">${p.name} (${p.modality})</option>`).join('');

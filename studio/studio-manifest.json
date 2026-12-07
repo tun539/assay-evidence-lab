@@ -26,6 +26,7 @@
     { "id": "transport", "page": "studio/transport.html", "title": "3D Single-Particle Tracking & Anomalous Diffusion", "script": "studio/transport-workbench.js" },
     { "id": "audit", "page": "studio/audit.html", "title": "Segmentation & Structural Audit Workbench", "script": "studio/audit-workbench.js", "verify": "NucleusAudit/verify.py" },
     { "id": "expression", "page": "studio/expression.html", "title": "Transcriptomics Atlas & 3D Bridge", "script": "studio/expression-workbench.js" },
+    { "id": "cellgemma", "page": "studio/cellgemma.html", "title": "CellGemma E4B Single-Cell Perturbation Studio", "script": "studio/cellgemma-workbench.js", "verify": "evidence/check_cellgemma.py" },
     { "id": "dna", "page": "studio/dna.html", "title": "Coding DNA GC & Codon Manifold", "script": "studio/dna.js" },
     { "id": "language", "page": "studio/language.html", "title": "Multilingual Grounding & Physics Lab", "script": "studio/language.js" },
     { "id": "atlas", "page": "studio/atlas.html", "title": "3D Concept Constellation Atlas", "script": "studio/atlas.js" },
@@ -41,6 +42,7 @@
     "ml/DL_PINN_CahnHilliard_FokkerPlanck_DeepDFT_Suite.ipynb",
     "ml/DeepLearning_BioStructures_Physics_Suite.ipynb",
     "ml/ML_Kernel_GAP_SOAP_Wigner_DeltaLearning_Suite.ipynb",
+    "ml/ML_LLPS_AminoAcid_Layering_Mechanism_Suite.ipynb",
     "ml/ML_LLPS_SequenceGrammar_PhaseDiagram_CalibratedGBDT.ipynb",
     "ml/ML_Microscopy_Phasor_Deconvolution_Unmixing_Suite.ipynb",
     "ml/MolecularLearning.ipynb",
@@ -59,6 +61,7 @@
     { "name": "PyBaMM SPM vs DFN Battery Audit", "cmd": "python evidence/check_pybamm_battery.py", "report": "evidence/reports/pybamm_discharge_audit.json" },
     { "name": "LLPS Flory-Huggins & Ostwald Oracle", "cmd": "python evidence/check_llps.py", "report": "evidence/reports/llps_benchmark.json" },
     { "name": "Sequence-Level LLPS Grammar Parity", "cmd": "python evidence/check_llps_grammar.py", "suite": "evidence/test_llps_grammar.py" },
+    { "name": "Amino-Acid LLPS Mechanism & Layering Pipeline", "cmd": "python evidence/verify_llps_mechanism_pipeline.py", "report": "evidence/reports/llps_mechanism_audit.json" },
     { "name": "LLPS 10x+ Corpus Synthesis Audit", "cmd": "python evidence/audit_llps_corpus_10x.py", "report": "evidence/reports/llps_corpus_10x_audit.json" },
     { "name": "LLPS 155+28 Reference Audit", "cmd": "python scripts/build_llps_catalog.py --check", "report": "evidence/reports/llps_155_audit.json" },
     { "name": "Kanaan 2020 Source Data FRAP Audit", "cmd": "python evidence/verify_kanaan_frap.py", "report": "evidence/reports/kanaan_2020_frap_audit.json" },
@@ -68,6 +71,7 @@
     { "name": "Atomistic ML cKDTree & MACE Suite", "cmd": "python -m unittest discover -s atomistic_ml/tests", "report": "evidence/reports/atomistic_ml_speed_benchmark.json" },
     { "name": "Repo Additive & Language Share Guard", "cmd": "python scripts/verify_repo_metrics.py", "report": "evidence/reports/notebook_ml_dl_rl_metrics.json" },
     { "name": "Evidence Unit Tests", "cmd": "python -m unittest discover -s evidence", "suite": "evidence/test_biopython_and_ase.py + evidence/test_multi_stack.py + evidence/test_condensates_and_dft.py" },
+    { "name": "CellGemma E4B Residual Decoder Audit", "cmd": "python evidence/check_cellgemma.py", "report": "evidence/reports/cellgemma_benchmark.json" },
     { "name": "Original Simulation Metrics", "cmd": "python evidence/check_simulation.py <export.json>", "schema": "scientific-simulation/1" }
   ]
 }
