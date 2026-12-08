@@ -69,6 +69,7 @@ const CG = require('./cellgemma-engine.js');
       _listeners: new Map(),
       _draws: 0,
       _drawColors: new Set(),
+      _texts: [],
       width: 540,
       height: 300,
       setAttribute(k, v) { this.attributes[k] = String(v); if (k === 'id') elementsById.set(String(v), this); if (k === 'hidden') this.hidden = true; },
@@ -94,7 +95,7 @@ const CG = require('./cellgemma-engine.js');
           beginPath() {}, arc() {},
           fill() { el._draws++; if (typeof curFill === 'string') el._drawColors.add(curFill); },
           stroke() { el._draws++; if (typeof curStroke === 'string') el._drawColors.add(curStroke); },
-          moveTo() {}, lineTo() {}, fillText() {}, save() {}, restore() {}, setLineDash() {},
+          moveTo() {}, lineTo() {}, fillText(s) { el._texts.push(String(s)); }, save() {}, restore() {}, setLineDash() {},
           measureText: s => ({ width: String(s || '').length * 6.5 }),
           createRadialGradient() { return { addColorStop() {} }; },
           set fillStyle(v) { curFill = v; }, set strokeStyle(v) { curStroke = v; },
@@ -106,6 +107,8 @@ const CG = require('./cellgemma-engine.js');
   };
 
   const mechTabs = [];
+  const leftTabs = [];
+  const chemModBtns = [];
   for (const m of html.matchAll(/<([a-z0-9]+)\b([^>]*)>/gi)) {
     const el = makeEl(m[1]);
     const idm = m[2].match(/\bid="([^"]+)"/);
@@ -117,8 +120,18 @@ const CG = require('./cellgemma-engine.js');
     const hm = m[2].match(/\bheight="(\d+)"/);
     if (wm) el.width = Number(wm[1]);
     if (hm) el.height = Number(hm[1]);
-    const sm = m[2].match(/\bdata-mech-step="(\d+)"/);
-    if (sm) { el.dataset.mechStep = sm[1]; mechTabs.push(el); }
+    const tm = m[2].match(/\bdata-([a-z-]+)="([^"]+)"/g) || [];
+    for (const pair of tm) {
+      const pm = pair.match(/^data-([a-z-]+)="([^"]+)"$/);
+      if (pm) {
+        const camel = pm[1].replace(/-([a-z])/g, (_, ch) => ch.toUpperCase());
+        el.dataset[camel] = pm[2];
+        el.setAttribute('data-' + pm[1], pm[2]);
+      }
+    }
+    if (el.dataset.mechStep) mechTabs.push(el);
+    if (el.dataset.ltab) leftTabs.push(el);
+    if (el.dataset.chemMod) chemModBtns.push(el);
   }
 
   const ctx = {
@@ -135,7 +148,11 @@ const CG = require('./cellgemma-engine.js');
       createElementNS: (_n, t) => makeEl(t),
       createDocumentFragment: () => ({ appendChild() {} }),
       getElementById: id => elementsById.get(id) || null,
-      querySelectorAll: sel => (sel === '[data-mech-step]' ? mechTabs : []),
+      querySelectorAll: sel => (
+        sel === '[data-mech-step]' ? mechTabs
+        : (sel === '[data-ltab]' ? leftTabs
+        : (sel === '[data-chem-mod]' ? chemModBtns : []))
+      ),
       querySelector: () => null,
       addEventListener() {},
     },
@@ -194,6 +211,36 @@ const CG = require('./cellgemma-engine.js');
   // AlphaGenome Atlas external cross-link present
   const linksHtml = elementsById.get('construct-links').children.map(a => a.href || '').join(' ');
   assert.ok(linksHtml.includes('deepmind.google.com/science/alphagenome/atlas'), 'Expected AlphaGenome Atlas link on construct');
+
+  // Verify Pane 2 draws live 1D Scanline inset & Pane 3 prints heterotypic Partner B len_b (294) != Chain A len_a (441)
+  assert.ok(elementsById.get('mech-field-canvas')._texts.some(t => t.includes('1D y0=')), 'Pane 2 must render 1D scanline waveform inset');
+  assert.ok(elementsById.get('mech-contact-canvas')._texts.some(t => t.includes('Partner B (294 aa)')), 'Pane 3 must render Partner B length len_b=294 on heterotypic X-axis');
+  assert.ok(elementsById.get('mech-contact-canvas')._texts.some(t => t.includes('441')), 'Pane 3 must render Chain A length len_a=441 on Y-axis');
+
+  // Switch Left Plot to Free-Energy Funnel G(xi) & 20x20 AA Pair Matrix tabs
+  const landscapeTab = leftTabs.find(t => t.dataset.ltab === 'landscape');
+  const pairTab = leftTabs.find(t => t.dataset.ltab === 'pairmatrix');
+  assert.ok(landscapeTab && pairTab, 'Expected landscape and pairmatrix tabs in DOM');
+  landscapeTab.click();
+  assert.ok(elementsById.get('left-plot-title').textContent.includes('Free-Energy Funnel'), 'Landscape tab must update plot title');
+  assert.ok(elementsById.get('left-svg').children.length >= 12, 'Landscape SVG must render curves and waypoints');
+  pairTab.click();
+  assert.ok(elementsById.get('left-plot-title').textContent.includes('Pair Interaction Matrix'), 'PairMatrix tab must update plot title');
+  assert.ok(elementsById.get('left-svg').children.length >= 440, 'PairMatrix SVG must render 21x21 interaction cells');
+
+  // Chemical Modulator & SMILES Lipinski strip syncs sliders, SMILES box, and CellGemma coupling
+  const lipoBtn = chemModBtns.find(b => b.dataset.chemMod === 'lipoamide');
+  const hexBtn = chemModBtns.find(b => b.dataset.chemMod === 'hexanediol');
+  const rosBtn = chemModBtns.find(b => b.dataset.chemMod === 'arsenite_ros');
+  assert.ok(lipoBtn && hexBtn && rosBtn, 'Expected curated chemical modulator preset buttons');
+  lipoBtn.click();
+  assert.equal(lipoBtn.getAttribute('aria-pressed'), 'true');
+  assert.ok(elementsById.get('chem-mod-info').innerHTML.includes('NC(=O)CCCCC1CCSS1'), 'Lipoamide card must display verified SMILES');
+  hexBtn.click();
+  assert.equal(elementsById.get('env-hex-out').textContent, '5.0 %');
+  assert.ok(elementsById.get('chem-mod-info').innerHTML.includes('OCCCCCCCO'), 'Hexanediol card must display verified SMILES');
+  rosBtn.click();
+  assert.equal(elementsById.get('env-ros-out').textContent, '80 %');
 
   console.log('All Multi-Model LLPS Engine, 4-Pane Theater, Segment Decomposition & CellGemma Coupling tests PASSED.');
 }

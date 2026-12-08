@@ -133,11 +133,28 @@ async function run() {
     }
 
     const evalVal = async expression => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result.value;
+    const waitEval = async (predicateExpr, timeoutMs = 6000, stepMs = 50) => {
+      const deadline = Date.now() + timeoutMs;
+      while (Date.now() < deadline) {
+        const val = await evalVal(predicateExpr);
+        if (val) return val;
+        await sleep(stepMs);
+      }
+      throw new Error(`Timed out after ${timeoutMs}ms waiting for: ${predicateExpr}`);
+    };
 
-    const setupOk = await evalVal(`(() => {
+    await evalVal(`(() => {
       const p = document.getElementById('protein');
       p.value = '1UBQ';
       p.dispatchEvent(new Event('change'));
+    })()`);
+    await waitEval(`(() => {
+      const h = document.getElementById('heading')?.textContent || '';
+      const a = document.getElementById('a')?.options.length || 0;
+      const b = document.getElementById('b')?.options.length || 0;
+      return h.includes('1UBQ') && a >= 76 && b >= 76;
+    })()`, 8000);
+    const setupOk = await evalVal(`(() => {
       document.getElementById('cut').value = '8';
       document.getElementById('sep').value = '0';
       document.getElementById('sep').dispatchEvent(new Event('change'));
@@ -146,8 +163,10 @@ async function run() {
 
     // Capture full Contacts CSV at cutoff 8, min_sep 0
     await evalVal(`(() => { window.__capturedBlobs.length = 0; document.getElementById('edges').click(); })()`);
-    await sleep(250);
-    const contactsCsv = await evalVal(`window.__capturedBlobs[window.__capturedBlobs.length - 1]?.text || ''`);
+    const contactsCsv = await waitEval(`(() => {
+      const last = window.__capturedBlobs[window.__capturedBlobs.length - 1];
+      return (last && typeof last.text === 'string' && last.text.length > 0) ? last.text : null;
+    })()`, 5000);
 
     const pairs = [['MET 1', 'GLN 2'], ['MET 1', 'GLU 16'], ['MET 1', 'ILE 44']];
     const positiveResults = [];
@@ -161,7 +180,10 @@ async function run() {
         window.__capturedBlobs.length = 0;
         document.getElementById('save').click();
       })()`);
-      await sleep(200);
+      await waitEval(`(() => {
+        const last = window.__capturedBlobs[window.__capturedBlobs.length - 1];
+        return Boolean(last && typeof last.text === 'string' && last.text.length > 0);
+      })()`, 5000);
       const snap = await evalVal(`({
         heading: document.getElementById('heading').textContent,
         labelA: document.getElementById('a').selectedOptions[0]?.text,
@@ -177,7 +199,12 @@ async function run() {
     const docRoot = await send('DOM.getDocument', { depth: 1 });
     const fileInput = await send('DOM.querySelector', { nodeId: docRoot.root.nodeId, selector: '#load-pdb' });
     await send('DOM.setFileInputFiles', { nodeId: fileInput.nodeId, files: [tmpMissingPdb] });
-    await sleep(450);
+    await waitEval(`(() => {
+      const sb = document.getElementById('b');
+      const st = document.getElementById('load-status')?.textContent || '';
+      const hasMissing16 = sb && [...sb.options].some(o => o.value === 'missing:A:16');
+      return hasMissing16 && st.trim().length > 0;
+    })()`, 8000);
 
     const negativeResults = await evalVal(`(async () => {
       const loadStatus = document.getElementById('load-status').textContent;
@@ -209,7 +236,11 @@ async function run() {
       sb.dispatchEvent(new Event('change'));
       window.__capturedBlobs.length = 0;
       document.getElementById('save').click();
-      await new Promise(r => setTimeout(r, 150));
+      for (let k = 0; k < 60; k++) {
+        const last = window.__capturedBlobs[window.__capturedBlobs.length - 1];
+        if (last && typeof last.text === 'string' && last.text.length > 0) break;
+        await new Promise(r => setTimeout(r, 50));
+      }
       const validSnap = {
         reading: document.getElementById('reading').textContent,
         saveDisabled: document.getElementById('save').disabled,

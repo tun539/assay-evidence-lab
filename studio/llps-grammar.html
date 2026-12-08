@@ -141,6 +141,19 @@
             </select>
           </div>
         </div>
+        <div class="lg-chem-strip" aria-label="Small-molecule modulator and hydrotrope presets">
+          <div class="lg-mut-bar" id="chem-mod-bar">
+            <span class="lg-mut-lbl">Modulators &amp; Stress:</span>
+            <button class="lg-mut-btn is-active" type="button" data-chem-mod="baseline">Baseline Physiol.</button>
+            <button class="lg-mut-btn" type="button" data-chem-mod="lipoamide">Lipoamide (ChEMBL1403899)</button>
+            <button class="lg-mut-btn" type="button" data-chem-mod="atp_hydrotrope">ATP 8 mM Hydrotrope</button>
+            <button class="lg-mut-btn" type="button" data-chem-mod="hexanediol">1,6-Hexanediol 5%</button>
+            <button class="lg-mut-btn" type="button" data-chem-mod="arsenite_ros">Sodium Arsenite ROS</button>
+            <button class="lg-mut-btn" type="button" data-chem-mod="bortezomib">Bortezomib (26S i20S)</button>
+            <button class="lg-mut-btn" type="button" data-chem-mod="trehalose">Trehalose Osmolyte</button>
+          </div>
+          <div id="chem-mod-info" class="lg-chem-info">Select a curated small-molecule modulator or stress condition to inspect verified SMILES, MW, TPSA, HBD/HBA, and couple directly to CellGemma &amp; theater physics.</div>
+        </div>
       </div>
     </div>
   </section>
@@ -327,6 +340,8 @@
         <button class="tw-tab" role="tab" type="button" data-ltab="forces" aria-selected="false">Force Decomposition</button>
         <button class="tw-tab" role="tab" type="button" data-ltab="phase2d" aria-selected="false">2D Phase &amp; Reentrant RNA</button>
         <button class="tw-tab" role="tab" type="button" data-ltab="hydration" aria-selected="false">Hydration ΔH vs -TΔS</button>
+        <button class="tw-tab" role="tab" type="button" data-ltab="landscape" aria-selected="false">Free-Energy Funnel G(ξ)</button>
+        <button class="tw-tab" role="tab" type="button" data-ltab="pairmatrix" aria-selected="false">20×20 AA Pair Matrix</button>
       </div>
       <div class="tw-plot-head">
         <h3 id="left-plot-title">Das–Pappu (2013) R1–R5 Charge Diagram &amp; Aromatic Clustering</h3>
