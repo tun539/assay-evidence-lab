@@ -120,6 +120,115 @@
     shsp: 'bortezomib_proteasome',
   };
 
+  const CHEM_MOD_PRESETS = {
+    baseline: {
+      key: 'baseline', label: 'Baseline Physiol.',
+      tempC: 22, saltMM: 150, pH: 7.4, rnaRatio: 0.20, atpMm: 4.0, hexPct: 0.0, rosPct: 0, c0UM: 5.0,
+      prot: 'none', cg: 'baseline_untreated',
+      chembl: '', formula: 'Physiol. Buffer', mw: null, tpsa: null, hbd: null, hba: null,
+      smiles: '150 mM NaCl · pH 7.4 · 4 mM MgATP',
+      note: 'Physiological resting cytoplasm (150 mM NaCl, pH 7.4, 4 mM ATP, 0% ROS, 0% hexanediol).'
+    },
+    lipoamide: {
+      key: 'lipoamide', label: 'Lipoamide',
+      tempC: 25, saltMM: 150, pH: 7.2, rnaRatio: 0.25, atpMm: 5.0, hexPct: 0.0, rosPct: 10, c0UM: 6.0,
+      prot: 'lipoamide', cg: 'lipoamide_sg_rescue',
+      chembl: 'CHEMBL1403899', formula: 'C8H15NOS2', mw: 205.35, tpsa: 93.7, hbd: 1, hba: 2,
+      smiles: 'NC(=O)CCCCC1CCSS1',
+      note: 'Partitions into FUS/G3BP1 droplets (EC50 12.5 uM), lowering cross-beta maturation while keeping dynamic liquidity.'
+    },
+    atp_hydrotrope: {
+      key: 'atp_hydrotrope', label: 'ATP 8 mM Hydrotrope',
+      tempC: 25, saltMM: 150, pH: 7.4, rnaRatio: 0.25, atpMm: 8.0, hexPct: 0.0, rosPct: 5, c0UM: 6.0,
+      prot: 'hsp70_hsp110', cg: 'hsp104_potentiated_rescue',
+      chembl: 'CHEMBL14249', formula: 'C10H16N5O13P3', mw: 507.18, tpsa: 279.1, hbd: 7, hba: 17,
+      smiles: 'Nc1ncnc2c1ncn2[C@@H]1O[C@H](COP(=O)(O)OP(=O)(O)OP(=O)(O)O)[C@@H](O)[C@H]1O',
+      note: 'Millimolar ATP acts as both amphiphilic biological hydrotrope solubilizing aromatic droplets and fuel for 15-32 pN disaggregases.'
+    },
+    hexanediol: {
+      key: 'hexanediol', label: '1,6-Hexanediol 5%',
+      tempC: 22, saltMM: 150, pH: 7.4, rnaRatio: 0.20, atpMm: 2.5, hexPct: 5.0, rosPct: 10, c0UM: 5.0,
+      prot: 'none', cg: 'fus_tardbp_kd_vcc',
+      chembl: 'CHEMBL458616', formula: 'C6H14O2', mw: 118.18, tpsa: 40.5, hbd: 2, hba: 2,
+      smiles: 'OCCCCCCCO',
+      note: 'Aliphatic diol probe (5% w/v) that dissolves weak hydrophobic/aromatic contacts in fresh liquid condensates; aged solid cores resist.'
+    },
+    arsenite_ros: {
+      key: 'arsenite_ros', label: 'Sodium Arsenite ROS',
+      tempC: 37, saltMM: 150, pH: 7.1, rnaRatio: 0.45, atpMm: 1.5, hexPct: 0.0, rosPct: 80, c0UM: 8.0,
+      prot: 'polyp', cg: 'hocl_oxidative_stress',
+      chembl: 'As2O3/HOCl', formula: 'NaAsO2 + polyP', mw: 129.91, tpsa: 40.1, hbd: 0, hba: 2,
+      smiles: '[Na+].[O-][As]=O',
+      note: 'Severe oxidative stress (+80% ROS, -ATP): drains 26S ATPase fuel, activates i20S/Hsp33/polyP holdases and accelerates LSPT aging.'
+    },
+    bortezomib: {
+      key: 'bortezomib', label: 'Bortezomib (26S i20S)',
+      tempC: 37, saltMM: 150, pH: 7.2, rnaRatio: 0.30, atpMm: 2.5, hexPct: 0.0, rosPct: 55, c0UM: 7.0,
+      prot: 'shsp', cg: 'bortezomib_proteasome',
+      chembl: 'CHEMBL325041', formula: 'C19H25BN4O4', mw: 384.24, tpsa: 124.4, hbd: 4, hba: 6,
+      smiles: 'CC(C)C[C@H](NC(=O)[C@H](Cc1ccccc1)NC(=O)c1cnccn1)B(O)O',
+      note: '26S proteasome inhibitor (IC50 5.7 nM) routing misfolded clients into sHsp-shelled sequestrosomes/autophagosomes (DOC-09).'
+    },
+    trehalose: {
+      key: 'trehalose', label: 'Trehalose Osmolyte',
+      tempC: 37, saltMM: 140, pH: 7.4, rnaRatio: 0.18, atpMm: 4.5, hexPct: 0.0, rosPct: 15, c0UM: 5.5,
+      prot: 'hsp70_hsp104', cg: 'vatpase_germline_reset',
+      chembl: 'CHEMBL1236389', formula: 'C12H22O11', mw: 342.30, tpsa: 189.5, hbd: 8, hba: 11,
+      smiles: 'OC[C@H]1O[C@H](O[C@H]2O[C@H](CO)[C@@H](O)[C@H](O)[C@H]2O)[C@H](O)[C@@H](O)[C@@H]1O',
+      note: 'Disaccharide osmolyte and autophagy/V-ATPase co-stabilizer shielding exposed beta-strands under thermal stress (37 °C).'
+    }
+  };
+
+  function findCuratedModulator(preset) {
+    const mods = getDataset().proteostasisAndModulators || [];
+    if (preset.chembl) {
+      const m = mods.find(x => String(x.chemblId || '').toUpperCase() === preset.chembl.toUpperCase());
+      if (m) return m;
+    }
+    const q = preset.label.toLowerCase().split(' ')[0];
+    return mods.find(x => String(x.name || '').toLowerCase().includes(q)) || null;
+  }
+
+  function applyChemModulator(key) {
+    const preset = CHEM_MOD_PRESETS[key] || CHEM_MOD_PRESETS.baseline;
+    const setV = (id, v) => { const el = get(id); if (el) el.value = String(v); };
+    setV('env-temp', preset.tempC);
+    setV('env-nacl', preset.saltMM);
+    setV('env-ph', preset.pH);
+    setV('env-rna', preset.rnaRatio);
+    setV('env-atp', preset.atpMm);
+    setV('env-hex', preset.hexPct);
+    setV('env-ros', preset.rosPct);
+    setV('env-c0', preset.c0UM);
+    if (get('proteostasis-select')) get('proteostasis-select').value = preset.prot;
+    const cgEl = get('cellgemma-coupling-select');
+    if (cgEl && MM && MM.CELLGEMMA_LLPS_COUPLINGS && MM.CELLGEMMA_LLPS_COUPLINGS[preset.cg]) {
+      state.cellgemmaId = preset.cg;
+      cgEl.value = preset.cg;
+    }
+    document.querySelectorAll('[data-chem-mod]').forEach(b => {
+      const active = b.dataset.chemMod === preset.key;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    const rec = findCuratedModulator(preset);
+    const pc = rec?.physchem || {};
+    const formula = pc.formula || preset.formula;
+    const mw = pc.mw_da ?? preset.mw;
+    const tpsa = pc.tpsa_A2 ?? preset.tpsa;
+    const hbd = pc.hbd ?? preset.hbd;
+    const hba = pc.hba ?? preset.hba;
+    const smiles = rec?.smiles || preset.smiles;
+    const infoEl = get('chem-mod-info');
+    if (infoEl) {
+      const descTxt = mw != null
+        ? `<code>${esc(formula)}</code> · MW=${Number(mw).toFixed(2)} Da · TPSA=${Number(tpsa).toFixed(1)} Å² · HBD/HBA=${hbd}/${hba} · SMILES <code>${esc(smiles)}</code>`
+        : `<code>${esc(smiles)}</code>`;
+      infoEl.innerHTML = `<strong>${esc(rec?.name || preset.label)}</strong>${preset.chembl ? ` (${esc(preset.chembl)})` : ''}: ${descTxt}<br>${esc(rec?.mechanism || preset.note)}`;
+    }
+    recomputeAll();
+  }
+
   function getDataset() {
     return E.getBundle() || {};
   }
@@ -1251,7 +1360,7 @@
           `${d.thermo_mode} Flory–Huggins binodal (c_ref=580 μM, mu_residual=${d.mu_residual.toExponential(2)}, DOC-03/DOC-05) coupled to reentrant RNA coacervation (r*=${d.r_star_rna.toFixed(3)}, Δχ_RNA=${d.dchi_rna.toFixed(4)}, ${d.rna_regime}).`
         );
       }
-    } else {
+    } else if (state.leftTab === 'hydration' || !['landscape', 'pairmatrix'].includes(state.leftTab)) {
       UI.setText('left-plot-title', 'Ribeiro et al. (2019) Hydration Entropy ΔH vs -TΔS_H2O');
       const bars = [
         ['ΔH_demix', d.dH_demix_kJ, '#2563eb'],
@@ -1278,6 +1387,181 @@
           `Shedding ordered water molecules from protein surfaces provides an entropic boost (-TΔS_H2O = ${d.minus_TdS_H2O_kJ.toFixed(2)} kJ/mol) that helps droplets form (net ΔG = ${d.dG_demix_kJ.toFixed(2)} kJ/mol).`,
           `Hydration water release contributes -TΔS_H2O = ${d.minus_TdS_H2O_kJ.toFixed(2)} kJ/mol against enthalpic ΔH = ${d.dH_demix_kJ.toFixed(2)} kJ/mol (net ΔG = ${d.dG_demix_kJ.toFixed(2)} kJ/mol).`,
           `Ribeiro et al. (2019, Nat. Rev. Chem. 3:552, DOC-05): ${d.thermo_mode} hydration budget at T=${(273.15 + state.env.tempC).toFixed(2)} K gives ΔS_H2O=+${d.dS_h2o_J_molK.toFixed(2)} J/(mol·K), ΔH=${d.dH_demix_kJ.toFixed(3)} kJ/mol, -TΔS=${d.minus_TdS_H2O_kJ.toFixed(3)} kJ/mol, ΔG_demix=${d.dG_demix_kJ.toFixed(3)} kJ/mol.`
+        );
+      }
+    } else if (state.leftTab === 'landscape') {
+      UI.setText('left-plot-title', 'Ribeiro (2019) & Halfmann Free-Energy Funnel G(ξ): IDR -> LLPS -> LSPT');
+      const m6 = state.lastEnsemble?.models?.proteostasis_aging || { force_pN: 0 };
+      const px0 = 56, pyTop = 44, pw = 490, ph = 222;
+      const gMin = -28, gMax = 24;
+      const mapX = xi => px0 + xi * pw;
+      const mapY = g => pyTop + ((gMax - Math.max(gMin, Math.min(gMax, g))) / (gMax - gMin)) * ph;
+
+      svgEl(svg, 'rect', { x: px0, y: pyTop, width: pw, height: ph, fill: '#f8fbf9', stroke: pal.axis, rx: 4 });
+      const yZero = mapY(0);
+      svgEl(svg, 'line', { x1: px0, y1: yZero, x2: px0 + pw, y2: yZero, stroke: pal.muted, 'stroke-dasharray': '4 3' });
+      svgEl(svg, 'text', { x: px0 - 6, y: yZero + 3, fill: pal.muted, 'font-size': 9.5, 'text-anchor': 'end' }, '0');
+      [-20, -10, 10, 20].forEach(gTick => {
+        const yy = mapY(gTick);
+        svgEl(svg, 'line', { x1: px0, y1: yy, x2: px0 + pw, y2: yy, stroke: '#e5efe9', 'stroke-width': 0.8 });
+        svgEl(svg, 'text', { x: px0 - 6, y: yy + 3, fill: pal.muted, 'font-size': 9.5, 'text-anchor': 'end' }, String(gTick));
+      });
+
+      const rosFrac = (state.env.rosPct || 0) / 100.0;
+      const forcePN = Number(m6.force_pN || 0);
+      const larksN = m.motifs ? m.motifs.larks_count : 0;
+      const zipN = m.motifs ? m.motifs.zipper_count : 0;
+
+      const evalLandscape = (xi, rescueBoost) => {
+        const gFree = 0.0;
+        const nucH = Math.max(2.0, Math.min(18.0, 6.8 + (d.chi_c - d.chi_eff) * 55 - state.env.rnaRatio * 1.3 + state.env.hexPct * 1.1));
+        const gLLPS = Math.max(-18.0, Math.min(5.0, d.dG_demix_kJ * 2.2 - Math.max(0, d.chi_eff - d.chi_c) * 45 + state.env.hexPct * 0.9));
+        const lsptH = Math.max(2.0, Math.min(22.0, 12.2 - larksN * 1.1 - zipN * 1.2 - rosFrac * 7.2 + state.env.atpMm * 0.65 + (rescueBoost ? 6.8 : forcePN * 0.16)));
+        const gFib = Math.max(-26.0, Math.min(6.0, -13.5 - zipN * 2.1 - rosFrac * 5.2 + (rescueBoost ? 12.5 : forcePN * 0.34 + state.env.atpMm * 0.45)));
+        const nodes = [
+          [0.08, gFree],
+          [0.27, nucH],
+          [0.48, gLLPS],
+          [0.69, lsptH],
+          [0.91, gFib],
+        ];
+        if (xi <= nodes[0][0]) return nodes[0][1];
+        if (xi >= nodes[nodes.length - 1][0]) return nodes[nodes.length - 1][1];
+        for (let i = 0; i < nodes.length - 1; i++) {
+          const [xA, yA] = nodes[i], [xB, yB] = nodes[i + 1];
+          if (xi >= xA && xi <= xB) {
+            const t = (xi - xA) / (xB - xA);
+            const s = 0.5 - 0.5 * Math.cos(Math.PI * t);
+            return yA + (yB - yA) * s;
+          }
+        }
+        return gFree;
+      };
+
+      const ptsActive = [];
+      const ptsRescue = [];
+      for (let i = 0; i <= 80; i++) {
+        const xi = i / 80;
+        ptsActive.push(`${mapX(xi).toFixed(1)},${mapY(evalLandscape(xi, false)).toFixed(1)}`);
+        ptsRescue.push(`${mapX(xi).toFixed(1)},${mapY(evalLandscape(xi, true)).toFixed(1)}`);
+      }
+      svgEl(svg, 'polyline', { points: ptsRescue.join(' '), fill: 'none', stroke: pal.secondary, 'stroke-width': 2.0, 'stroke-dasharray': '5 4', opacity: 0.9 });
+      svgEl(svg, 'polyline', { points: ptsActive.join(' '), fill: 'none', stroke: pal.primary, 'stroke-width': 2.8 });
+
+      const waypoints = [
+        [0.08, 'Free IDP + H₂O', 'Stage 1 dispersed disordered ensemble + structured hydration shell.'],
+        [0.27, 'ΔG‡ Nuc', 'Nucleation activation barrier against entropic mixing cost.'],
+        [0.48, 'Droplet Basin', 'Reversible LLPS liquid basin (ΔG_demix, dynamic sticker percolated network).'],
+        [0.69, 'LSPT Barrier', 'LARKS β-kink / ROS oxidation kinetically controlled gelation gate.'],
+        [0.91, 'Cross-β Fibril', 'Deep irreversible steric-zipper amyloid well (remodelling requires ATPase pN pulling).'],
+      ];
+      waypoints.forEach(([wx, wLbl, wDesc]) => {
+        const wy = evalLandscape(wx, false);
+        const cx = mapX(wx), cy = mapY(wy);
+        svgEl(svg, 'circle', {
+          cx, cy, r: 4.5, fill: '#fff', stroke: pal.primary, 'stroke-width': 2,
+          'data-tip': `<b>${wLbl}</b><br>G = ${wy.toFixed(2)} kJ/mol<br>${wDesc}`,
+        });
+        svgEl(svg, 'text', { x: cx, y: wy >= 0 ? cy - 9 : cy + 15, fill: pal.ink, 'font-size': 9.2, 'font-weight': 700, 'text-anchor': 'middle' }, wLbl);
+      });
+
+      const tauCur = Number(state.mechTau || 0.5);
+      const xiNow = 0.08 + 0.83 * Math.max(0, Math.min(1, tauCur));
+      const gNow = evalLandscape(xiNow, false);
+      svgEl(svg, 'circle', {
+        cx: mapX(xiNow), cy: mapY(gNow), r: 6.2, fill: pal.accent, stroke: '#fff', 'stroke-width': 2,
+        'data-tip': `<b>Live Theater State (Stage ${state.mechStep}/5 · τ=${tauCur.toFixed(2)})</b><br>ξ = ${xiNow.toFixed(2)} · G(ξ) = ${gNow.toFixed(2)} kJ/mol`,
+      });
+      svgEl(svg, 'text', { x: 24, y: pyTop + ph / 2, fill: pal.ink, 'font-size': 11, 'font-weight': 700, 'text-anchor': 'middle', transform: `rotate(-90 24 ${pyTop + ph / 2})` }, 'Free Energy G (kJ/mol)');
+      svgEl(svg, 'text', { x: px0 + pw / 2, y: 298, fill: pal.ink, 'font-size': 11, 'font-weight': 700, 'text-anchor': 'middle' }, 'Reaction Coordinate ξ (Monomer -> LLPS -> Cross-β Fibril)');
+      svgEl(svg, 'text', { x: px0 + pw - 4, y: 34, fill: pal.ink, 'font-size': 10, 'font-weight': 650, 'text-anchor': 'end' }, `Solid: Current (${forcePN.toFixed(0)} pN) | Dashed Amber: ATP Disaggregase Rescue`);
+      const leftExp = get('left-explain');
+      if (leftExp) {
+        leftExp.textContent = audienceText(
+          `Think of condensation as rolling down an energy hill: proteins first rest in a liquid droplet valley, while a second gate separates dynamic droplets from stiff solid fibers unless chaperones intervene.`,
+          `Current state sits at G(ξ=${xiNow.toFixed(2)})=${gNow.toFixed(2)} kJ/mol. ${rosFrac > 0.35 ? 'Elevated ROS lowers the LSPT barrier toward solid fibrils; ' : ''}ATP disaggregase rescue (dashed curve) lifts the fibrillar sink.`,
+          `Ribeiro et al. (2019, DOC-05) & Halfmann (DOC-02): ΔG_demix=${d.dG_demix_kJ.toFixed(2)} kJ/mol, LARKS=${larksN}, Zippers=${zipN}, ROS=${state.env.rosPct}%, extraction=${forcePN.toFixed(1)} pN.`
+        );
+      }
+    } else if (state.leftTab === 'pairmatrix') {
+      UI.setText('left-plot-title', '20×20 Amino-Acid (+RNA) Sticker–Spacer Pair Interaction Matrix');
+      const labels = ['Y', 'F', 'W', 'R', 'K', 'H', 'D', 'E', 'Q', 'N', 'S', 'T', 'G', 'A', 'V', 'L', 'I', 'M', 'P', 'C', 'RNA'];
+      const pairRows = getDataset().pairInteractionMatrix || [];
+      const pairMap = new Map();
+      for (let i = 0; i < pairRows.length; i++) {
+        const pr = pairRows[i];
+        pairMap.set(`${pr.a}-${pr.b}`, pr);
+      }
+      const catpiFb = { 'R-Y': -1.0, 'Y-R': -1.0, 'R-F': -0.62, 'F-R': -0.62, 'R-W': -1.15, 'W-R': -1.15, 'K-Y': -0.38, 'Y-K': -0.38, 'K-F': -0.22, 'F-K': -0.22, 'K-W': -0.45, 'W-K': -0.45, 'R-RNA': -0.42, 'RNA-R': -0.42, 'K-RNA': -0.18, 'RNA-K': -0.18 };
+      const pipiFb = { 'Y-Y': -0.55, 'F-F': -0.40, 'W-W': -0.72, 'Y-F': -0.48, 'F-Y': -0.48, 'Y-W': -0.64, 'W-Y': -0.64, 'F-W': -0.56, 'W-F': -0.56, 'Y-RNA': -0.36, 'RNA-Y': -0.36, 'W-RNA': -0.44, 'RNA-W': -0.44, 'RNA-RNA': 0.10 };
+      const qOf = a => (a === 'R' || a === 'K' ? 1.0 : (a === 'H' ? 0.15 : (a === 'D' || a === 'E' || a === 'RNA' ? -1.0 : 0.0)));
+      const getPair = (a, b) => {
+        const hit = pairMap.get(`${a}-${b}`);
+        if (hit) return hit;
+        const e_catpi = catpiFb[`${a}-${b}`] || 0;
+        const e_pipi = pipiFb[`${a}-${b}`] || 0;
+        const e_elec = 0.42 * qOf(a) * qOf(b);
+        const kdA = E.AA_META[a]?.kd ?? -3.8, kdB = E.AA_META[b]?.kd ?? -3.8;
+        const e_hydro = -0.025 * Math.max(0, kdA) * Math.max(0, kdB);
+        const e_hbond = ('YFWQNSTRKDHE'.includes(a) && 'YFWQNSTRKDHE'.includes(b)) ? -0.12 : 0;
+        return { a, b, e_catpi, e_pipi, e_hbond, e_elec, e_hydro, e_total: e_catpi + e_pipi + e_hbond + e_elec + e_hydro, docId: 'DOC-04' };
+      };
+
+      const mx = 52, my = 38, cell = 10.6;
+      const mSize = labels.length * cell;
+      svgEl(svg, 'rect', { x: mx - 1, y: my - 1, width: mSize + 2, height: mSize + 2, fill: '#f8fbf9', stroke: pal.axis });
+      for (let i = 0; i < labels.length; i++) {
+        const a = labels[i];
+        const yC = my + i * cell;
+        svgEl(svg, 'text', { x: mx - 4, y: yC + 8.2, fill: pal.ink, 'font-size': 7.5, 'font-family': 'monospace', 'font-weight': 700, 'text-anchor': 'end' }, a);
+        svgEl(svg, 'text', { x: mx + i * cell + 5.3, y: my - 4, fill: pal.ink, 'font-size': 7.2, 'font-family': 'monospace', 'font-weight': 700, 'text-anchor': 'middle' }, a === 'RNA' ? 'Rna' : a);
+        for (let j = 0; j < labels.length; j++) {
+          const b = labels[j];
+          const p = getPair(a, b);
+          const et = Number(p.e_total || 0);
+          let fillCol = '#f1f5f9';
+          if (et < 0) {
+            const t = Math.min(1, Math.abs(et) / 1.45);
+            const rC = Math.round(235 - t * 218), gC = Math.round(248 - t * 130), bC = Math.round(246 - t * 116);
+            fillCol = `rgb(${rC},${gC},${bC})`;
+          } else if (et > 0) {
+            const t = Math.min(1, et / 0.55);
+            const rC = Math.round(250 - t * 22), gC = Math.round(235 - t * 155), bC = Math.round(235 - t * 145);
+            fillCol = `rgb(${rC},${gC},${bC})`;
+          }
+          svgEl(svg, 'rect', {
+            x: mx + j * cell, y: yC, width: cell - 0.5, height: cell - 0.5, fill: fillCol,
+            'data-tip': `<b>${a} × ${b}</b> · E_tot = ${et.toFixed(3)} k_BT<br>cat-π=${Number(p.e_catpi).toFixed(2)} · π-π=${Number(p.e_pipi).toFixed(2)}<br>H-bond=${Number(p.e_hbond).toFixed(2)} · Elec=${Number(p.e_elec).toFixed(2)} · Hyd=${Number(p.e_hydro).toFixed(2)} (${p.docId || 'DOC-04'})`,
+          });
+        }
+      }
+
+      // Right summary panel: Construct-specific dominant AA pairs & chemical group legend
+      const sx0 = 296;
+      svgEl(svg, 'rect', { x: sx0, y: 38, width: 266, height: 222, rx: 6, fill: '#f4f9f6', stroke: pal.axis });
+      svgEl(svg, 'text', { x: sx0 + 12, y: 58, fill: pal.primary, 'font-size': 11.5, 'font-weight': 700 }, `Active Pairs in ${r.construct.id}`);
+      const seqStr = r.activeSeq || m.sequence || '';
+      const aaCounts = {};
+      for (let k = 0; k < seqStr.length; k++) aaCounts[seqStr[k]] = (aaCounts[seqStr[k]] || 0) + 1;
+      const topMotifPairs = [['R', 'Y'], ['Y', 'Y'], ['R', 'W'], ['K', 'Y'], ['Q', 'Y'], ['D', 'R'], ['Y', 'RNA']];
+      topMotifPairs.forEach(([pa, pb], idx) => {
+        const pr = getPair(pa, pb);
+        const abundance = pb === 'RNA'
+          ? Math.round((aaCounts[pa] || 0) * state.env.rnaRatio * 10)
+          : Math.round(((aaCounts[pa] || 0) * (aaCounts[pb] || 0)) / Math.max(1, seqStr.length));
+        const yy = 80 + idx * 24;
+        svgEl(svg, 'text', { x: sx0 + 12, y: yy, fill: pal.ink, 'font-size': 10.5, 'font-family': 'monospace', 'font-weight': 700 }, `${pa}–${pb} (${aaCounts[pa] || 0}×${pb === 'RNA' ? state.env.rnaRatio.toFixed(1) : (aaCounts[pb] || 0)})`);
+        svgEl(svg, 'text', { x: sx0 + 254, y: yy, fill: pr.e_total < -0.5 ? '#0f766e' : pal.ink, 'font-size': 10.5, 'font-family': 'monospace', 'font-weight': 700, 'text-anchor': 'end' }, `${Number(pr.e_total).toFixed(2)} kBT · w=${abundance}`);
+      });
+      svgEl(svg, 'text', { x: sx0 + 12, y: 250, fill: pal.muted, 'font-size': 9.5 }, 'Teal/Deep=Attractive (-E) | Coral=Repulsive (+E)');
+      svgEl(svg, 'text', { x: mx + mSize / 2, y: 292, fill: pal.ink, 'font-size': 10.5, 'font-weight': 700, 'text-anchor': 'middle' }, 'Partner AA / RNA Sticker-Spacer Block');
+
+      const leftExp = get('left-explain');
+      if (leftExp) {
+        leftExp.textContent = audienceText(
+          `Deep teal squares show amino acid pairs that attract tightly (especially R/W with Y/F/W or RNA), whereas coral squares show like-charge repulsion (+/+ or -/-).`,
+          `21×21 Wang/Das pair potentials (k_BT): cation-π (R-W=-1.15, R-Y=-1.00), π-π (W-W=-0.72, Y-Y=-0.55), electrostatic (±0.42), and QNS H-bonding.`,
+          `Curated 441-entry pairInteractionMatrix (DOC-04 Wang 2018 + DOC-05 Ribeiro 2019 RNA coacervation) decomposed into e_catpi, e_pipi, e_hbond, e_elec, and e_hydro.`
         );
       }
     }
@@ -1595,32 +1879,61 @@
 
     const idNum = parseInt(upperId.replace(/\D+/g, ''), 10) || 1;
     if (idNum <= 3) {
-      const sub = idNum === 1 ? 'Fig. 1a/b · Free IDP -> LLPS -> LSPT Funnel'
-        : (idNum === 2 ? 'Fig. 5a/b · Crowding & RNA Hydration Release' : 'Fig. 6 · Thermal Unfolding & Shell Switching');
-      return `<svg class="lg-plate-svg" viewBox="0 0 260 88" role="img" aria-label="${esc(rawId)} hydration energy plate">
+      if (idNum === 1) {
+        return `<svg class="lg-plate-svg" viewBox="0 0 260 88" role="img" aria-label="${esc(rawId)} hydration funnel plate">
+          <rect width="260" height="88" fill="#06151a" rx="5"/>
+          <path d="M16,28 C44,28 52,18 68,26 C88,36 94,56 116,54 C140,52 146,32 168,36 C188,40 198,74 224,72 L246,72" fill="none" stroke="#5ce1e6" stroke-width="2.2"/>
+          <path d="M68,26 C92,26 150,24 218,52" fill="none" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="3 2"/>
+          <circle cx="26" cy="28" r="4" fill="#38bdf8"/><circle cx="116" cy="54" r="5" fill="#f5c451"/><circle cx="222" cy="72" r="5" fill="#fb7185"/>
+          <text x="12" y="14" fill="#9bd5ce" font-size="8.4" font-family="monospace">${esc(rawId)} · Ribeiro Fig. 1a/b: Free -&gt; LLPS -&gt; LSPT</text>
+          <text x="16" y="79" fill="#93c5fd" font-size="7.6" font-family="monospace">Free IDP</text>
+          <text x="98" y="79" fill="#fde68a" font-size="7.6" font-family="monospace">Droplet</text>
+          <text x="192" y="83" fill="#fda4af" font-size="7.6" font-family="monospace">Cross-b</text>
+        </svg>`;
+      }
+      if (idNum === 2) {
+        return `<svg class="lg-plate-svg" viewBox="0 0 260 88" role="img" aria-label="${esc(rawId)} crowding hydration plate">
+          <rect width="260" height="88" fill="#06151a" rx="5"/>
+          <circle cx="38" cy="46" r="14" fill="#0f3440" stroke="#38bdf8" stroke-dasharray="3 2"/>
+          <circle cx="80" cy="46" r="11" fill="#0f3440" stroke="#2dd4bf" stroke-dasharray="3 2"/>
+          <path d="M98,46 L124,46" stroke="#fde047" stroke-width="1.8" stroke-dasharray="2 2"/>
+          <circle cx="164" cy="46" r="21" fill="#134e4a" stroke="#2dd4bf" stroke-width="1.8"/>
+          <path d="M148,46 Q164,34 180,46 Q164,58 148,46" fill="none" stroke="#f5c451" stroke-width="1.8"/>
+          <circle cx="210" cy="30" r="2.5" fill="#7dd3fc"/><circle cx="222" cy="48" r="2.5" fill="#7dd3fc"/><circle cx="212" cy="64" r="2.5" fill="#7dd3fc"/>
+          <text x="12" y="14" fill="#9bd5ce" font-size="8.4" font-family="monospace">${esc(rawId)} · Fig. 5a/b: Crowding &amp; RNA DeltaS_H2O&gt;0</text>
+          <text x="12" y="81" fill="#7dd3fc" font-size="7.8" font-family="monospace">Depletion + RNA Bridge -&gt; Bulk H2O Released</text>
+        </svg>`;
+      }
+      return `<svg class="lg-plate-svg" viewBox="0 0 260 88" role="img" aria-label="${esc(rawId)} thermal unfolding plate">
         <rect width="260" height="88" fill="#06151a" rx="5"/>
-        <path d="M18,24 Q70,68 115,52 T190,62 T242,74" fill="none" stroke="#5ce1e6" stroke-width="2.2"/>
-        <circle cx="115" cy="52" r="5" fill="#f5c451"/><circle cx="215" cy="68" r="5" fill="#fb7185"/>
-        <text x="12" y="15" fill="#9bd5ce" font-size="8.6" font-family="monospace">${esc(rawId)} · ${esc(sub)}</text>
-        <text x="12" y="80" fill="#7dd3fc" font-size="8.2" font-family="monospace">Ribeiro 2019 · ΔS_H2O &gt; 0</text>
+        <circle cx="44" cy="48" r="15" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.6"/>
+        <path d="M68,48 L96,48" stroke="#f59e0b" stroke-width="1.8"/>
+        <path d="M104,48 Q122,26 138,48 T166,48" fill="none" stroke="#f5c451" stroke-width="2.2"/>
+        <circle cx="214" cy="48" r="20" fill="#115e59" stroke="#5ce1e6" stroke-width="1.8"/>
+        <text x="12" y="14" fill="#9bd5ce" font-size="8.4" font-family="monospace">${esc(rawId)} · Fig. 6: Partial Unfolding -&gt; LCST/UCST</text>
+        <text x="12" y="81" fill="#fde68a" font-size="7.8" font-family="monospace">Folded -&gt; Sticker Exposure -&gt; Shell Switch</text>
       </svg>`;
     }
     if (idNum <= 6) {
-      const sub = idNum === 4 ? 'Fig. 1 · mIn1 Ht-REC (0.06% vs 3.00%)'
+      const sub = idNum === 4 ? 'Fig. 1 · rtel-1 Ht-REC (0.06% vs 1.64%)'
         : (idNum === 5 ? 'Fig. 2 · him-6/BLM 6.64% & Diakinesis' : 'Fig. 5 · Telomere Loss & DNA Combing');
       return `<svg class="lg-plate-svg" viewBox="0 0 260 88" role="img" aria-label="${esc(rawId)} genetic recombination plate">
         <rect width="260" height="88" fill="#06151a" rx="5"/>
-        <rect x="20" y="64" width="32" height="10" fill="#2dd4bf"/><rect x="68" y="42" width="32" height="32" fill="#f5c451"/>
-        <rect x="116" y="24" width="32" height="50" fill="#fb7185"/><rect x="164" y="54" width="32" height="20" fill="#38bdf8"/>
-        <text x="12" y="15" fill="#9bd5ce" font-size="8.6" font-family="monospace">${esc(rawId)} · ${esc(sub)}</text>
+        <line x1="18" y1="70" x2="244" y2="70" stroke="#475569" stroke-width="1.2"/>
+        <rect x="26" y="61" width="28" height="9" fill="#2dd4bf"/><rect x="74" y="42" width="28" height="28" fill="#f5c451"/>
+        <rect x="122" y="25" width="28" height="45" fill="#fb7185"/><rect x="170" y="52" width="28" height="18" fill="#38bdf8"/>
+        <line x1="136" y1="20" x2="136" y2="29" stroke="#fff" stroke-width="1.4"/>
+        <text x="12" y="14" fill="#9bd5ce" font-size="8.4" font-family="monospace">${esc(rawId)} · ${esc(sub)}</text>
+        <text x="26" y="82" fill="#cbd5e1" font-size="7.5" font-family="monospace">WT      rtel-1   him-6   double</text>
       </svg>`;
     }
     if (idNum === 7) {
       return `<svg class="lg-plate-svg" viewBox="0 0 260 88" role="img" aria-label="IMG-07 spatial proteostasis tiers">
         <rect width="260" height="88" fill="#06151a" rx="5"/>
-        <circle cx="42" cy="48" r="14" fill="#2dd4bf" opacity="0.72"/><circle cx="110" cy="48" r="18" fill="#f5c451" opacity="0.72"/>
-        <circle cx="195" cy="48" r="23" fill="#fb7185" opacity="0.72"/>
-        <text x="12" y="15" fill="#e2f6f0" font-size="8.4" font-family="monospace">IMG-07 · 1-15 nm -&gt; 20-200 nm -&gt; &gt;=2 um Tiers</text>
+        <circle cx="40" cy="46" r="12" fill="#2dd4bf" opacity="0.78"/><circle cx="104" cy="46" r="17" fill="#f5c451" opacity="0.78"/>
+        <circle cx="174" cy="46" r="20" fill="#a78bfa" opacity="0.72"/><circle cx="228" cy="46" r="22" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="14 6"/>
+        <text x="12" y="14" fill="#e2f6f0" font-size="8.2" font-family="monospace">IMG-07 · 1-15nm -&gt; 200nm -&gt; Autoph -&gt; Exopher</text>
+        <text x="18" y="82" fill="#99f6e4" font-size="7.4" font-family="monospace">Hsp70      Hsp104      0.5-1um     &gt;=4um</text>
       </svg>`;
     }
     const studioSub = idNum <= 9 ? 'Studio Repo & Simulation QA'
@@ -2060,6 +2373,12 @@
         state.leftTab = btn.dataset.ltab;
         document.querySelectorAll('[data-ltab]').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
         renderLeftPlot();
+      });
+    });
+
+    document.querySelectorAll('[data-chem-mod]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyChemModulator(btn.dataset.chemMod);
       });
     });
 

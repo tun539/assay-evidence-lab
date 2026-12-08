@@ -97,6 +97,31 @@ body.cb-mode {
   color: var(--kw-ink);
 }
 .lg-mut-btn:hover { background: #e3efe7; border-color: var(--kw-accent); }
+.lg-mut-btn.is-active {
+  background: #14533d;
+  border-color: #0f3f2e;
+  color: #ffffff;
+}
+.lg-chem-strip {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #d6e4dc;
+}
+.lg-chem-info {
+  margin-top: 7px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: #eef6f2;
+  border: 1px solid #c5ddd0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #163b32;
+  overflow-wrap: anywhere;
+}
+.tw-card .tw-tabs {
+  flex-wrap: wrap;
+  gap: 5px;
+}
 
 .lg-env-grid {
   display: grid;

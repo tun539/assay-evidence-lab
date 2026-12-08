@@ -100,13 +100,23 @@
     var m4 = ens.models.ribeiro_hydration;
     var m5 = ens.models.feric_layering;
     var m6 = ens.models.proteostasis_aging;
+    var mech = ens.chain_mechanics || {};
+    var segs = Array.isArray(mech.segments) ? mech.segments : [];
+    var isHet = Boolean(mech.is_heterotypic);
 
     // Right-side mesoscale Feric core-shell droplet evolution (cross-section)
-    var dropX = w * 0.64, dropY = h * 0.53;
+    var dropX = w * 0.65, dropY = h * 0.53;
     var maxR = Math.min(w * 0.25, h * 0.37);
     var curR = maxR * clamp(0.28 + 0.72 * Math.pow(Math.max(0.05, tau), 0.45), 0.28, 1.0);
     var wetFactor = clamp((tau - 0.50) / 0.28, 0.0, 1.0);
     var ageFactor = clamp((tau - 0.76) / 0.24, 0.0, 1.0);
+    var segCol = function (role, cls, fallback) {
+      if (cls === 'aromatic') return '#fbbf24';
+      if (cls === 'cationic') return '#22d3ee';
+      if (cls === 'anionic') return '#fb7185';
+      if (cls === 'polar') return '#c084fc';
+      return role && role.indexOf('Core') >= 0 ? fallback : '#fde68a';
+    };
 
     // Early nucleation clusters vs coalesced single core-shell
     if (tau < 0.46) {
@@ -123,12 +133,19 @@
         gSeed.addColorStop(1, rgbaStr(pal.aRgb, 0.08));
         ctx.fillStyle = gSeed;
         ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+        if (segs.length) {
+          var sInf = segs[si % segs.length];
+          ctx.fillStyle = segCol(sInf.role, sInf.dominantClass, '#5eead4');
+          ctx.beginPath(); ctx.arc(sx, sy, 3.0, 0, Math.PI * 2); ctx.fill();
+        }
       }
     } else {
       var topo = m5.topology;
       var wobble = 1.0 + 0.02 * Math.sin(animPhase * 2.2);
       var rOuter = curR * wobble;
       var rInner = rOuter * 0.56;
+      var isInv = topo.indexOf('Inverted') >= 0;
+      var isJanus = topo.indexOf('Janus') >= 0;
 
       // Partner B Shell / Outer Halo
       if (topo.indexOf('Concentric') >= 0) {
@@ -153,7 +170,7 @@
         ctx.stroke();
         fillPill(ctx, dropX - 30, dropY - 9, 'Core A', pal.text, 'rgba(6, 21, 26, 0.72)');
         if (wetFactor > 0.25) fillPill(ctx, dropX + rInner * 0.45, dropY - rOuter * 0.78, 'Shell B', '#fde68a', 'rgba(6, 21, 26, 0.72)');
-      } else if (topo.indexOf('Inverted') >= 0) {
+      } else if (isInv) {
         var gAout = ctx.createRadialGradient(dropX, dropY, rInner * 0.85, dropX, dropY, rOuter);
         gAout.addColorStop(0, rgbaStr(pal.aRgb, 0.20));
         gAout.addColorStop(0.7, rgbaStr(pal.aRgb, 0.55));
@@ -167,7 +184,7 @@
         ctx.fillStyle = gBin;
         ctx.beginPath(); ctx.arc(dropX, dropY, rInner, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = rgbaStr(pal.bRgb, 0.85); ctx.stroke();
-      } else if (topo.indexOf('Janus') >= 0) {
+      } else if (isJanus) {
         var sep = rOuter * 0.38 * wetFactor;
         var gJA = ctx.createRadialGradient(dropX - sep, dropY, 2, dropX - sep, dropY, rOuter * 0.72);
         gJA.addColorStop(0, rgbaStr(pal.aRgb, 0.85)); gJA.addColorStop(1, rgbaStr(pal.aRgb, 0.14));
@@ -183,13 +200,61 @@
         ctx.fillStyle = gMix; ctx.beginPath(); ctx.arc(dropX, dropY, rOuter, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Strom 2017 N&B oligomer border ring shimmer
+      // Segment-resolved intra-droplet polymer partitioning (Core vs Shell sticker blocks)
+      var segPtsCore = [], segPtsShell = [];
+      for (var sIdx = 0; sIdx < segs.length; sIdx++) {
+        var sg = segs[sIdx];
+        var sAng = (sIdx / Math.max(1, segs.length)) * Math.PI * 2 + animPhase * (sg.meanLayeringBias >= 0 ? 0.22 : -0.18);
+        var inShellZone = isInv ? (sg.meanLayeringBias >= 0) : (sg.meanLayeringBias < -0.02);
+        var sRad = isJanus
+          ? (rOuter * 0.36)
+          : (inShellZone ? (rInner + (rOuter - rInner) * 0.62) : (rInner * (0.42 + 0.32 * (sIdx % 2))));
+        var cxHost = isJanus ? (dropX + (inShellZone ? rOuter * 0.34 : -rOuter * 0.34)) : dropX;
+        var sxP = cxHost + Math.cos(sAng) * sRad;
+        var syP = dropY + Math.sin(sAng) * sRad;
+        if (inShellZone) segPtsShell.push([sxP, syP, sg]); else segPtsCore.push([sxP, syP, sg]);
+        ctx.fillStyle = segCol(sg.role, sg.dominantClass, '#5eead4');
+        ctx.beginPath(); ctx.arc(sxP, syP, 3.8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 0.9; ctx.stroke();
+      }
+      if (st.percolated && segPtsCore.length > 1) {
+        ctx.strokeStyle = rgbaStr(pal.aRgb, 0.52);
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (var kC = 0; kC < segPtsCore.length; kC++) {
+          if (kC === 0) ctx.moveTo(segPtsCore[kC][0], segPtsCore[kC][1]);
+          else ctx.lineTo(segPtsCore[kC][0], segPtsCore[kC][1]);
+        }
+        ctx.stroke();
+      }
+      if (wetFactor > 0.3 && segPtsShell.length > 1) {
+        ctx.strokeStyle = rgbaStr(pal.bRgb, 0.50);
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (var kS = 0; kS < segPtsShell.length; kS++) {
+          if (kS === 0) ctx.moveTo(segPtsShell[kS][0], segPtsShell[kS][1]);
+          else ctx.lineTo(segPtsShell[kS][0], segPtsShell[kS][1]);
+        }
+        ctx.stroke();
+      }
+
+      // Strom 2017 N&B oligomer border ring shimmer + oscillating boundary oligomers
       saveCtx(ctx);
       setDash(ctx, [4, 4]);
       ctx.strokeStyle = 'rgba(255, 240, 175, ' + (0.28 + 0.25 * Math.sin(animPhase * 2.8)).toFixed(2) + ')';
       ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.arc(dropX, dropY, rOuter * 1.03, 0, Math.PI * 2); ctx.stroke();
       restoreCtx(ctx);
+      if (st.nb_ring_ratio > 1.04) {
+        for (var nb = 0; nb < 4; nb++) {
+          var nbAng = (nb / 4) * Math.PI * 2 + animPhase * 0.55;
+          var nbx = dropX + Math.cos(nbAng) * (rOuter * 1.03);
+          var nby = dropY + Math.sin(nbAng) * (rOuter * 1.03);
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath(); ctx.arc(nbx, nby, 2.7, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(nbx + 4, nby - 2, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
 
       // Diffusing client molecules partitioning across Core A / Shell B boundary
       var kp = Number(ens.layering ? ens.layering.client_kp : 0.7);
@@ -234,7 +299,7 @@
           ctx.stroke();
         }
         if (m6.force_pN > 0) {
-          // Animated Hsp70 / Hsp104 / Kapbeta2 chaperone forceps pulling chains off surface
+          // Animated Hsp70 / Hsp104 / Kapbeta2 chaperone forceps reeling monomers off fibrils
           for (var ci = 0; ci < 3; ci++) {
             var cAng = -0.6 + ci * 1.2 + Math.sin(animPhase * 2.0 + ci) * 0.12;
             var pullDist = rOuter * (0.95 + 0.22 * (0.5 + 0.5 * Math.sin(animPhase * 3.1 + ci)));
@@ -243,23 +308,36 @@
             ctx.fillStyle = '#38bdf8';
             ctx.beginPath(); ctx.arc(cxP, cyP, 5.5, 0, Math.PI * 2); ctx.fill();
             ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 1.4; ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(cxP, cyP); ctx.lineTo(cxP + Math.cos(cAng) * 16, cyP + Math.sin(cAng) * 16); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cxP, cyP); ctx.lineTo(cxP + Math.cos(cAng) * 18, cyP + Math.sin(cAng) * 18); ctx.stroke();
+            ctx.fillStyle = '#6ee7b7';
+            ctx.beginPath(); ctx.arc(cxP + Math.cos(cAng) * 20, cyP + Math.sin(cAng) * 20, 2.8, 0, Math.PI * 2); ctx.fill();
           }
           fillPill(ctx, dropX - 42, dropY + maxR + 6, m6.force_pN.toFixed(0) + ' pN ATP Extract', '#7dd3fc');
         }
       }
     }
 
-    // Left side: Animated Polypeptide Amino-Acid Bead Chain + Cage Water Release + Sticker Bridges
-    var beads = sampleBeads(ens.metrics.sequence, 30);
-    var chainCx = w * 0.23, chainCy = h * 0.56;
-    var compaction = clamp(1.0 - 0.52 * clamp(tau * 1.4, 0, 1), 0.45, 1.0);
+    // Left -> Capture Zone: Dual Colliding Polypeptide Chains (Chain A + Partner B/A2) + Cage Water Release
+    var beads = sampleBeads(ens.metrics.sequence, 28);
+    var beadsB = isHet && mech.seq_b ? sampleBeads(mech.seq_b, 20) : null;
+    var chainCy = h * 0.42;
+    var compaction = clamp(1.0 - 0.48 * clamp(tau * 1.3, 0, 1), 0.48, 1.0);
+    var dockShift = clamp((tau - 0.12) * 0.22, 0, 0.12) * w;
     var coords = [];
     for (var bi = 0; bi < beads.length; bi++) {
       var u = bi / (beads.length - 1);
-      var bx = w * 0.05 + u * (w * 0.34 * compaction + w * 0.06) + Math.sin(animPhase * 1.9 + bi * 0.65) * (4.5 * (1.0 - 0.5 * tau));
-      var by = chainCy + Math.sin(u * Math.PI * 3.2 + animPhase * 1.2) * (h * 0.22 * compaction) + Math.cos(u * 9 + animPhase) * 6;
+      var bx = w * 0.05 + dockShift + u * (w * 0.34 * compaction + w * 0.05) + Math.sin(animPhase * 1.9 + bi * 0.65) * (4.0 * (1.0 - 0.45 * tau));
+      var by = chainCy + Math.sin(u * Math.PI * 3.0 + animPhase * 1.2) * (h * 0.16 * compaction) + Math.cos(u * 9 + animPhase) * 5;
       coords.push([bx, by]);
+    }
+    var coords2 = [];
+    var bLen = beadsB ? beadsB.length : 16;
+    for (var bi2 = 0; bi2 < bLen; bi2++) {
+      var u2 = bi2 / Math.max(1, bLen - 1);
+      var gapY = h * (0.28 - 0.16 * clamp(tau * 1.4, 0, 1));
+      var bx2 = w * 0.08 + dockShift * 1.15 + u2 * (w * 0.28 * compaction + w * 0.04);
+      var by2 = chainCy + gapY + Math.cos(u2 * Math.PI * 2.5 - animPhase * 1.1) * (h * 0.09 * compaction);
+      coords2.push([bx2, by2]);
     }
 
     // Hydration Cage Waters (Stage 1: tightly bound around beads; Stage 2-3: burst outward into bulk solvent)
@@ -279,8 +357,8 @@
       }
     }
 
-    // Backbone polyline
-    ctx.strokeStyle = 'rgba(203, 213, 225, 0.55)';
+    // Backbone polylines (Chain A + Approaching Chain B/A2)
+    ctx.strokeStyle = 'rgba(203, 213, 225, 0.62)';
     ctx.lineWidth = 2.0;
     ctx.beginPath();
     for (var pIdx = 0; pIdx < coords.length; pIdx++) {
@@ -289,7 +367,16 @@
     }
     ctx.stroke();
 
-    // Dynamic sticker-to-sticker crosslinks (aromatic/cationic bridges strengthening as p_bond rises)
+    ctx.strokeStyle = isHet ? rgbaStr(pal.bRgb, 0.65) : 'rgba(148, 163, 184, 0.50)';
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    for (var p2 = 0; p2 < coords2.length; p2++) {
+      if (p2 === 0) ctx.moveTo(coords2[p2][0], coords2[p2][1]);
+      else ctx.lineTo(coords2[p2][0], coords2[p2][1]);
+    }
+    ctx.stroke();
+
+    // Inter-chain & intra-chain sticker crosslinks as p_bond rises
     var stickerIdxs = [];
     for (var si2 = 0; si2 < beads.length; si2++) {
       if (beads[si2].cls === 'arom' || beads[si2].cls === 'cat') stickerIdxs.push(si2);
@@ -298,19 +385,25 @@
     saveCtx(ctx);
     for (var li = 0; li < Math.min(stickerIdxs.length - 1, nActiveLinks); li++) {
       var iA = stickerIdxs[li];
-      var iB = stickerIdxs[(li + 3) % stickerIdxs.length];
-      if (iA === iB) continue;
-      ctx.strokeStyle = beads[iA].cls === 'arom' ? rgbaStr(pal.bRgb, 0.72) : rgbaStr(pal.aRgb, 0.72);
+      var ptTgt = (li % 2 === 0 && coords2.length > 0)
+        ? coords2[li % coords2.length]
+        : coords[stickerIdxs[(li + 3) % stickerIdxs.length]];
+      ctx.strokeStyle = beads[iA].cls === 'arom' ? rgbaStr(pal.bRgb, 0.78) : rgbaStr(pal.aRgb, 0.78);
       ctx.lineWidth = 1.4;
       setDash(ctx, [3, 3]);
       ctx.beginPath();
       ctx.moveTo(coords[iA][0], coords[iA][1]);
-      ctx.lineTo(coords[iB][0], coords[iB][1]);
+      ctx.lineTo(ptTgt[0], ptTgt[1]);
       ctx.stroke();
     }
     restoreCtx(ctx);
 
-    // Amino-acid beads colored by physical sticker role
+    // Amino-acid beads colored by physical sticker role (Chain A + Chain B/A2)
+    for (var b2i = 0; b2i < coords2.length; b2i++) {
+      var bb2 = beadsB ? beadsB[b2i] : beads[b2i % beads.length];
+      ctx.fillStyle = bb2.cls === 'ani' ? '#fb7185' : (bb2.cls === 'arom' ? '#fbbf24' : '#cbd5e1');
+      ctx.beginPath(); ctx.arc(coords2[b2i][0], coords2[b2i][1], 3.2, 0, Math.PI * 2); ctx.fill();
+    }
     for (var bIdx = 0; bIdx < beads.length; bIdx++) {
       var b = beads[bIdx], pt = coords[bIdx];
       var col = '#94a3b8', radB = 3.5;
@@ -327,6 +420,9 @@
     fillPill(ctx, 10, 10, 'Stage ' + stage + '/5 · tau=' + tau.toFixed(2) + ' · Rg=' + st.rg_nm.toFixed(2) + ' nm', pal.text);
     fillPill(ctx, 10, h - 26, 'Y/F/W=Gold  R/K=Cyan  D/E=Rose  Q/N/S=Violet  H2O_rel=' + Math.round(st.water_released_frac * 100) + '%', '#bae6fd');
     fillPill(ctx, w - 188, 10, 'p_bond=' + st.p_bond_t.toFixed(3) + ' (p_c=' + m1.p_c.toFixed(3) + ')', st.percolated ? '#6ee7b7' : '#fda4af');
+    if (segs.length) {
+      fillPill(ctx, 10, 32, segs.length + ' AA Blocks · ' + (isHet ? 'A+B Co-Phase' : 'Homotypic A'), '#99f6e4');
+    }
   }
 
   function bilerpField(grid, fn, fx, fy) {
@@ -421,13 +517,47 @@
       restoreCtx(ctx);
     }
 
-    var yLine = clamp(scanNormY == null ? 0.5 : scanNormY, 0.05, 0.95) * h;
+    var yNorm = clamp(scanNormY == null ? 0.5 : scanNormY, 0.05, 0.95);
+    var yLine = yNorm * h;
     saveCtx(ctx);
     setDash(ctx, [5, 4]);
     ctx.strokeStyle = '#fde047';
     ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.moveTo(0, yLine); ctx.lineTo(w, yLine); ctx.stroke();
     restoreCtx(ctx);
+
+    // Live 1D Scanline y0 Density Waveform Inset (top-right, non-overlapping)
+    var swX = Math.max(170, w - 166), swY = 8, swW = 158, swH = 44;
+    ctx.fillStyle = 'rgba(4, 15, 20, 0.84)';
+    ctx.fillRect(swX, swY, swW, swH);
+    ctx.strokeStyle = 'rgba(148, 206, 210, 0.30)';
+    ctx.lineWidth = 1;
+    strokeBox(ctx, swX + 0.5, swY + 0.5, swW - 1, swH - 1);
+    var drawScanCurve = function (grid, rgbArr, fillAlpha) {
+      var nSamples = 26;
+      ctx.strokeStyle = rgbaStr(rgbArr, 0.95);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (var si = 0; si <= nSamples; si++) {
+        var fxS = si / nSamples;
+        var valS = clamp(bilerpField(grid, fn, fxS, yNorm), 0, 1);
+        var pxS = swX + 4 + fxS * (swW - 8);
+        var pyS = swY + swH - 5 - valS * (swH - 17);
+        if (si === 0) ctx.moveTo(pxS, pyS); else ctx.lineTo(pxS, pyS);
+      }
+      ctx.stroke();
+      if (fillAlpha > 0) {
+        ctx.fillStyle = rgbaStr(rgbArr, fillAlpha);
+        ctx.fillRect(swX + 4, swY + swH - 5, swW - 8, 1);
+      }
+    };
+    if (st.phiA_2d && st.phiA_2d.length) drawScanCurve(st.phiA_2d, pal.aRgb, 0.15);
+    if (st.phiB_2d && st.phiB_2d.length) drawScanCurve(st.phiB_2d, pal.bRgb, 0.0);
+    if (st.tau > 0.72 && st.fibril_2d && st.fibril_2d.length) drawScanCurve(st.fibril_2d, pal.fibRgb, 0.0);
+    ctx.fillStyle = '#fde047';
+    ctx.font = '600 9px ui-monospace, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('1D y0=' + yNorm.toFixed(2) + ' phiA/phiB', swX + 5, swY + 10);
 
     var barPx = Math.round(w * 0.16);
     ctx.fillStyle = '#e2f1f2';
@@ -450,6 +580,9 @@
     var cmap = ens.contact_map;
     var gn = cmap.grid_n;
     var mat = cmap.matrix;
+    var isHet = Boolean(ens.chain_mechanics && ens.chain_mechanics.is_heterotypic);
+    var lenA = cmap.len_a || 'L';
+    var lenB = cmap.len_b || cmap.len_a || 'L';
     var pw = Math.max(40, w - CONTACT_PAD.l - CONTACT_PAD.r);
     var ph = Math.max(40, h - CONTACT_PAD.t - CONTACT_PAD.b);
     var cw = pw / gn, ch = ph / gn;
@@ -483,11 +616,11 @@
     ctx.font = '600 9.5px ui-monospace, monospace';
     ctx.textAlign = 'center';
     ctx.fillText('1', CONTACT_PAD.l + 4, h - 7);
-    ctx.fillText('Chain N->C Block', CONTACT_PAD.l + pw * 0.5, h - 7);
+    ctx.fillText(isHet ? ('Partner B (' + lenB + ' aa)') : ('Chain A (' + lenA + ' aa)'), CONTACT_PAD.l + pw * 0.5, h - 7);
     ctx.textAlign = 'right';
-    ctx.fillText(String(cmap.len_a || 'L'), CONTACT_PAD.l + pw, h - 7);
+    ctx.fillText(String(lenB), CONTACT_PAD.l + pw, h - 7);
     ctx.fillText('1', CONTACT_PAD.l - 4, CONTACT_PAD.t + 8);
-    ctx.fillText(String(cmap.len_a || 'L'), CONTACT_PAD.l - 4, CONTACT_PAD.t + ph);
+    ctx.fillText(String(lenA), CONTACT_PAD.l - 4, CONTACT_PAD.t + ph);
 
     var hot = cmap.top_attractive_contacts || [];
     var pulseAlpha = clamp(st.p_bond_t / 0.7, 0.2, 1.0);
