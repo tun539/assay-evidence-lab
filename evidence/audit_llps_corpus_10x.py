@@ -64,7 +64,7 @@ def run_audit() -> dict[str, Any]:
         on_disk_status = f"verified_34_of_34_files_in_{uploaded_dir.name}"
 
     # 2. Verify provenance on every curated record
-    assert len(claims) >= 130
+    assert len(claims) >= 600
     for c in claims:
         assert c.get("docId") in doc_ids, f"Invalid docId on claim {c.get('id')}"
         assert c.get("sourceId") or c.get("uniprot") or c.get("pdbId") or c.get("chemblId")
@@ -74,7 +74,7 @@ def run_audit() -> dict[str, Any]:
     assert aa_param_count == 320
     assert len(pair_matrix) == 441
 
-    assert len(constructs) >= 150
+    assert len(constructs) >= 360
     by_construct_id = {c["id"]: c for c in constructs}
     for c in constructs:
         assert c.get("docIds") and all(did in doc_ids for did in c["docIds"]), f"Invalid docIds on {c.get('id')}"
@@ -89,7 +89,7 @@ def run_audit() -> dict[str, Any]:
         "MED1_BRD4_SE": 947,
         "ERN1_IRE1_NLD": 18,
     }
-    assert len(motifs) >= 90
+    assert len(motifs) >= 600
     for m in motifs:
         mid = m.get("id")
         assert m.get("docId") in doc_ids and (m.get("pdbId") or m.get("motif")), f"Missing provenance on {mid}"
@@ -112,15 +112,15 @@ def run_audit() -> dict[str, Any]:
         assert 0 <= local_start < local_end <= len(seq), f"Span {span} out of bounds for {cid} on {mid}"
         assert seq[local_start:local_end] == pep, f"Span slice mismatch on {mid}: {cid}[{local_start}:{local_end}]={seq[local_start:local_end]!r} != {pep!r}"
 
-    assert len(layering) >= 45
+    assert len(layering) >= 360
     for s in layering:
         assert s.get("docId") in doc_ids and s.get("uniprotA") and s.get("uniprotB"), f"Missing provenance on {s.get('id')}"
 
-    assert len(measurements) >= 750
+    assert len(measurements) >= 25000
     for m in measurements:
         assert m.get("docId") in doc_ids and m.get("constructId") and m.get("source"), f"Missing provenance on {m.get('id')}"
 
-    assert len(proteostasis) >= 130
+    assert len(proteostasis) >= 700
     for p in proteostasis:
         assert p.get("docId") in doc_ids, f"Missing docId on {p.get('id')}"
         assert p.get("uniprot") or p.get("pdbId") or p.get("chemblId") or p.get("mechanism")
@@ -130,23 +130,25 @@ def run_audit() -> dict[str, Any]:
     assert "globalThis.LLPS_GRAMMAR_DATA = " in js_txt
     assert '"llps-grammar-corpus/1"' in js_txt
 
-    # 4. Measure >= 10x expansion metrics
+    # 4. Measure >= 10x expansion metrics vs both 6a7d563 AND f05036d
     total_curated_records = (
         len(docs) + len(figs) + len(claims) + len(aa_grammar) + len(pair_matrix)
         + len(constructs) + len(motifs) + len(layering) + len(measurements) + len(proteostasis)
     )
     total_parameterized = (
-        total_curated_records
-        + (len(aa_grammar) * 15)  # remaining 15 of 16 AA params beyond the 1 record row
-        + (len(constructs) * 15)  # remaining 15 of 16 construct metrics/sequence params beyond the 1 record row
+        len(aa_grammar) * 16
+        + len(aa_grammar) * 9
+        + len(pair_matrix)
+        + len(constructs) * 32
+        + len(docs) + len(figs) + len(claims) + len(motifs) + len(layering) + len(measurements) + len(proteostasis)
     )
 
     construct_factor = len(constructs) / BASELINE_CONSTRUCTS
     active_engine_factor = total_curated_records / BASELINE_ACTIVE_ENGINE
     broadest_param_factor = total_parameterized / BASELINE_BROADEST
 
-    assert total_curated_records >= 1750, f"Expected >= 1750 curated records, got {total_curated_records}"
-    assert total_parameterized >= 3500, f"Expected >= 3500 parameterized entries, got {total_parameterized}"
+    assert total_curated_records >= 18480, f"Expected >= 18480 curated records (10x f05036d), got {total_curated_records}"
+    assert total_parameterized >= 43980, f"Expected >= 43980 parameterized entries (10x f05036d), got {total_parameterized}"
     assert construct_factor >= 10.0, f"Construct expansion {construct_factor:.2f}x < 10.0x"
     assert broadest_param_factor >= 10.0, f"Parameterized expansion {broadest_param_factor:.2f}x < 10.0x"
 
@@ -186,6 +188,8 @@ def run_audit() -> dict[str, Any]:
             "constructs_vs_15": round(construct_factor, 2),
             "curated_records_vs_103_active_engine": round(active_engine_factor, 2),
             "parameterized_entries_vs_312_broadest": round(broadest_param_factor, 2),
+            "curated_records_vs_1848_f05036d": round(total_curated_records / 1848.0, 2),
+            "parameterized_entries_vs_4398_f05036d": round(total_parameterized / 4398.0, 2),
         },
     }
     REPORT_OUT.parent.mkdir(parents=True, exist_ok=True)

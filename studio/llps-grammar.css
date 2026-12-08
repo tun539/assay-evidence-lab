@@ -503,3 +503,132 @@ body.cb-mode {
   .lg-filter-row, .lg-env-grid, .lg-mech-steps, .lg-mech-kv { grid-template-columns: 1fr; }
   .lg-res-tile { width: 19px; height: 22px; font-size: 10.5px; }
 }
+
+/* Synchronized 4-Pane Dynamic LLPS Theater + 6-Model Cards + AA Segment Decomposition */
+.lg-theater-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 10px 12px;
+  background: #f2f8f5;
+  border: 1px solid #cce0d5;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  align-items: end;
+}
+.lg-theater-controls select,
+.lg-theater-controls input[type="range"] {
+  width: 100%;
+  box-sizing: border-box;
+}
+.lg-theater-stage {
+  margin-top: 8px;
+  margin-bottom: 12px;
+}
+.lg-theater-panes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.lg-theater-panes .tw-pane canvas {
+  width: 100%;
+  aspect-ratio: auto;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+  cursor: crosshair;
+}
+#mech-cg-chip,
+#mech-telemetry-banner,
+.lg-theater-panes .tw-pane-tag {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.lg-mech-detail-wrap {
+  margin-bottom: 14px;
+}
+.lg-mm-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.lg-mm-card {
+  background: #f5fbf8;
+  border: 1px solid #cbe0d5;
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lg-mm-card.consensus {
+  grid-column: 1 / -1;
+  background: linear-gradient(90deg, #0b222b, #103744);
+  border-color: #205868;
+  color: #e7f6f4;
+}
+.lg-mm-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.lg-mm-head strong {
+  font-size: 12.6px;
+  color: #0d4b3f;
+}
+.lg-mm-card.consensus .lg-mm-head strong {
+  color: #5ce1e6;
+}
+.lg-mm-score {
+  font: 700 12px/1 ui-monospace, monospace;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #d1fae5;
+  color: #065f46;
+}
+.lg-mm-card.consensus .lg-mm-score {
+  background: rgba(45, 212, 191, 0.2);
+  color: #99f6e4;
+}
+.lg-mm-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: #dcebe3;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.lg-mm-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+.lg-mm-metrics {
+  font: 500 11.4px/1.42 ui-monospace, monospace;
+  color: #294c41;
+}
+.lg-mm-card.consensus .lg-mm-metrics {
+  color: #cfe9e6;
+}
+.lg-seg-panel {
+  border-top: 1px solid #d4e3da;
+  padding-top: 10px;
+}
+.lg-seg-table {
+  font-size: 11.8px;
+}
+.lg-seg-table code {
+  font-size: 11px;
+  background: #eef6f2;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+@media (max-width: 1040px) {
+  .lg-theater-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lg-mm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .lg-theater-controls, .lg-theater-panes, .lg-mm-grid { grid-template-columns: 1fr; }
+}

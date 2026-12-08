@@ -1,15 +1,15 @@
 {
   "schema": "llps-mechanism-audit/1",
   "verdict": "PASS",
-  "construct_count": 150,
-  "percolated_constructs_10uM": 97,
-  "layer_systems_checked": 45,
+  "construct_count": 360,
+  "percolated_constructs_10uM": 252,
+  "layer_systems_checked": 360,
   "spreading_identity_exact": true,
   "topology_distribution": {
-    "Concentric Core-Shell (A core inside B shell)": 12,
-    "Partial Wetting / Janus Demixed": 13,
-    "Inverted Core-Shell (B core inside A shell)": 11,
-    "Homogeneous Co-Mixed Condensate": 9
+    "Concentric Core-Shell (A core inside B shell)": 112,
+    "Partial Wetting / Janus Demixed": 123,
+    "Inverted Core-Shell (B core inside A shell)": 86,
+    "Homogeneous Co-Mixed Condensate": 39
   },
   "fus_g156e_regime_matrix": {
     "normoxia_unsupervised": {
