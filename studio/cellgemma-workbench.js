@@ -113,7 +113,7 @@
     if (tbody) {
       tbody.innerHTML = run.topGenes.slice(0, 10).map(g => `
         <tr>
-          <td><strong>${g.gene}</strong><br><small style="color:#475569">${g.ensembl} · <a href="https://deepmind.google/science/alphagenome/atlas?q=${encodeURIComponent(g.ensembl)}&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE" target="_blank" rel="noopener noreferrer">AlphaGenome</a></small></td>
+          <td><strong>${g.gene}</strong><br><small style="color:#475569">${g.ensembl} · <a href="https://deepmind.google.com/science/alphagenome/atlas?q=${encodeURIComponent(g.ensembl)}&m=entity&lItems=avi,section:RNA_SEQ,section:SPLICE_JUNCTIONS,section:DNASE" target="_blank" rel="noopener noreferrer">AlphaGenome</a></small></td>
           <td>${g.role}</td>
           <td style="font-family:monospace">${g.residualToken}</td>
           <td style="font-family:monospace;color:${g.obsLfc >= 0 ? '#065f46' : '#991b1b'}">${g.obsLfc >= 0 ? '+' : ''}${g.obsLfc.toFixed(2)}</td>

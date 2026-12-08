@@ -1,7 +1,7 @@
 {
   "schema": "llps-grammar-benchmark/1",
   "verdict": "PASS",
-  "construct_count": 150,
+  "construct_count": 360,
   "das_pappu_sv1_kappa": 0.000871,
   "das_pappu_sv15_kappa": 0.008455,
   "das_pappu_sv30_kappa": 1.0,

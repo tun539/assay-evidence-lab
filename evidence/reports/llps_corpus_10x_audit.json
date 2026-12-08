@@ -7,23 +7,23 @@
     "uploaded_images_indexed": 16,
     "xue_figure_audits_indexed": 7,
     "total_figures": 23,
-    "evidence_claims": 140,
+    "evidence_claims": 606,
     "provenance_verified": true
   },
   "counts": {
     "corpusDocuments": 18,
     "corpusFigures": 23,
-    "corpusEvidenceClaims": 140,
+    "corpusEvidenceClaims": 606,
     "aminoAcidGrammar": 20,
     "aminoAcidParameters": 320,
     "pairInteractionMatrix": 441,
-    "constructs": 150,
-    "structuralMotifs": 93,
-    "phaseLayeringSystems": 45,
-    "experimentalMeasurements": 782,
-    "proteostasisAndModulators": 136,
-    "totalCuratedRecords": 1848,
-    "totalParameterizedEntries": 4398
+    "constructs": 360,
+    "structuralMotifs": 643,
+    "phaseLayeringSystems": 360,
+    "experimentalMeasurements": 29972,
+    "proteostasisAndModulators": 726,
+    "totalCuratedRecords": 33169,
+    "totalParameterizedEntries": 44809
   },
   "baseline_6a7d563": {
     "constructs": 15,
@@ -31,8 +31,10 @@
     "broadest_domain_records": 312
   },
   "expansion_factors": {
-    "constructs_vs_15": 10.0,
-    "curated_records_vs_103_active_engine": 17.94,
-    "parameterized_entries_vs_312_broadest": 14.1
+    "constructs_vs_15": 24.0,
+    "curated_records_vs_103_active_engine": 322.03,
+    "parameterized_entries_vs_312_broadest": 143.62,
+    "curated_records_vs_1848_f05036d": 17.95,
+    "parameterized_entries_vs_4398_f05036d": 10.19
   }
 }

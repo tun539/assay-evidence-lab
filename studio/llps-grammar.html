@@ -22,7 +22,7 @@
   <!-- Executive Topbar -->
   <div class="tw-topbar">
     <div class="tw-title-wrap">
-      <p class="tw-eyebrow">Sequence-Level LLPS · 150 Sequences · Stickers &amp; Spacers · Core–Shell Layering · 18-Paper / 16-Figure Synthesis</p>
+      <p class="tw-eyebrow">Sequence-Level LLPS · 360 Sequences · 6-Model Biophysical Ensemble · 18-Paper / 16-Figure Corpus (33,169+ Records)</p>
       <h1>Sequence-Level LLPS Grammar &amp; Phase Layering</h1>
       <p class="tw-subtitle">Simulate how amino-acid sticker valency (<code>Arg–Tyr</code> cation–π, <code>π–π</code>, <code>Q/N/S</code> H-bonds), charge patterning (<code>κ</code>, <code>SCD</code>, <code>NCPR</code>), aromatic clustering (<code>Ω_arom</code>), hydration entropy (<code>ΔS_H2O</code>), RNA co-condensation, and proteostasis disaggregases govern phase separation, core–shell layering, and fibrillar aging.</p>
     </div>
@@ -40,13 +40,13 @@
   </div>
   <p id="save-status" role="status" style="margin:0 0 10px;font-size:13px;font-weight:600;color:#14532d"></p>
 
-  <!-- Construct Library (150 Sequences) & Custom Sequence / Mutation Lab -->
+  <!-- Construct Library (360 Sequences) & Custom Sequence / Mutation Lab -->
   <section class="tw-card" aria-labelledby="construct-title">
     <div class="lg-lab-grid">
       <div class="lg-col">
         <div class="lg-filter-row">
           <div class="tw-field">
-            <label for="construct-search">Search 150 constructs / UniProt / gene</label>
+            <label for="construct-search">Search 360 constructs / UniProt / gene</label>
             <input id="construct-search" class="lg-input" type="search" placeholder="Filter by Tau, FUS, sv15, DDX4, TDP43...">
           </div>
           <div class="tw-field">
@@ -55,7 +55,7 @@
           </div>
         </div>
         <div class="tw-field">
-          <label for="construct-select">Preset construct library (<span id="construct-count-label">150</span> sequences)</label>
+          <label for="construct-select">Preset construct library (<span id="construct-count-label">360</span> sequences)</label>
           <select id="construct-select"></select>
         </div>
         <div class="tw-spec-meta">
@@ -205,18 +205,52 @@
     </div>
   </section>
 
-  <!-- Interactive 5-Stage Amino-Acid LLPS & Phase-Layering Mechanism Walkthrough -->
-  <section id="llps-mechanism-section" class="tw-card" aria-label="Five-stage amino-acid LLPS and core-shell phase-layering cascade">
+  <!-- Synchronized 4-Pane Dynamic Amino-Acid LLPS, 6-Model Ensemble & Core–Shell Theater -->
+  <section id="llps-mechanism-section" class="tw-card lg-theater-card" aria-label="Dynamic amino-acid LLPS, 6-model ensemble, and core-shell phase-layering simulation theater">
     <div class="kw-section-head">
       <div>
         <h2>Mechanistic Amino-Acid LLPS &amp; Core–Shell Phase Layering Cascade</h2>
-        <p id="mech-summary-line">Trace how stickers along this polypeptide chain shed structured cage waters, percolate across the binodal, wet partner scaffolds (S_i), and age or clear under ATP disaggregases.</p>
+        <p id="mech-summary-line">Trace in real time how amino-acid stickers along this polypeptide chain shed structured hydration cages, cross percolation p_c, segregate into Feric core–shell phases (S_A / S_B), and lock or dissolve under ATP chaperones and CellGemma cell-state shifts.</p>
       </div>
       <div class="lg-mech-actions">
-        <button id="mech-play-btn" class="tw-btn" type="button">▶ Play Stages 1→5</button>
+        <button id="mech-play-btn" class="tw-btn primary" type="button" aria-pressed="false">▶ Play Cascade (τ 0→1)</button>
+        <button id="mech-reset-tau" class="tw-btn" type="button">Reset τ=0.50</button>
+        <button id="mech-frap-btn" class="tw-btn" type="button" aria-pressed="false">✦ FRAP Laser Pulse</button>
         <span id="mech-percolation-chip" class="tw-spec-chip">Sticker Percolation p_bond vs p_c</span>
       </div>
     </div>
+
+    <div class="lg-theater-controls" aria-label="Continuous LLPS simulation time, CellGemma pathway injection, and visualization controls">
+      <div class="tw-field">
+        <div class="tw-slider-head">
+          <label for="mech-tau-slider">Cascade Progress τ (Hydration → Nucleation → Layering → LSPT)</label>
+          <output id="mech-tau-out">τ = 0.50 · Stage 3/5</output>
+        </div>
+        <input id="mech-tau-slider" type="range" min="0" max="1000" step="5" value="500">
+      </div>
+      <div class="tw-field">
+        <label for="cellgemma-coupling-select">CellGemma E4B Single-Cell Pathway Coupling</label>
+        <select id="cellgemma-coupling-select"></select>
+      </div>
+      <div class="tw-field">
+        <label for="mech-speed">Playback Speed</label>
+        <select id="mech-speed">
+          <option value="0.5">0.5× Detailed</option>
+          <option value="1" selected>1.0× Real-Time</option>
+          <option value="2">2.0× Fast Sweep</option>
+        </select>
+      </div>
+      <div class="tw-field">
+        <label for="mech-colormap">Spectroscopic Colormap</label>
+        <select id="mech-colormap">
+          <option value="viridis" selected>Viridis Confocal</option>
+          <option value="magma">Magma Thermal</option>
+          <option value="cryoice">Cryo-Ice Hydration</option>
+          <option value="okabeito">Okabe–Ito Colorblind-Safe</option>
+        </select>
+      </div>
+    </div>
+
     <div id="mech-steps-bar" class="lg-mech-steps" role="tablist" aria-label="Five mechanistic stages of amino-acid LLPS">
       <button type="button" class="lg-mech-tab" data-mech-step="1" aria-selected="false">1 · Hydrated Chain (Rg, κ, Ω)</button>
       <button type="button" class="lg-mech-tab" data-mech-step="2" aria-selected="false">2 · Sticker Bridging &amp; ΔS_H2O</button>
@@ -224,11 +258,64 @@
       <button type="button" class="lg-mech-tab" data-mech-step="4" aria-selected="false">4 · Core–Shell Wetting (S_A / S_B)</button>
       <button type="button" class="lg-mech-tab" data-mech-step="5" aria-selected="false">5 · LARKS / Zippers &amp; Disaggregase</button>
     </div>
-    <div class="lg-mech-grid">
-      <div class="lg-mech-canvas-box">
-        <canvas id="mechanism-canvas" width="680" height="250" aria-label="Molecular animation of amino-acid LLPS separation and core-shell layering"></canvas>
+
+    <div class="tw-imaging-stage lg-theater-stage">
+      <div class="tw-stage-bar">
+        <strong id="mech-telemetry-banner">Synchronized 4-Pane AA Sequence Separation, Cahn–Hilliard Field, Contact Map &amp; Radial Layering</strong>
+        <span id="mech-cg-chip" class="tw-pane-tag">CellGemma Homeostatic</span>
       </div>
-      <div id="mech-stage-detail" class="lg-mech-detail">Select a mechanistic stage above to inspect per-residue driving energetics and multiphase interfacial tension.</div>
+      <div class="tw-panes lg-theater-panes">
+        <figure class="tw-pane">
+          <div class="tw-pane-head"><span>1 · AA Chain Hydration, Stickers &amp; Extraction</span><span id="mech-pane1-tag" class="tw-pane-tag">τ = 0.50</span></div>
+          <canvas id="mechanism-canvas" width="600" height="320" aria-label="Dynamic molecular simulation of amino-acid chain hydration, sticker crosslinks, droplet wetting, and ATP extraction"></canvas>
+          <figcaption>Beads: Gold Y/F/W, Cyan R/K, Rose D/E, Violet Q/N/S, Emerald hydrophobic. Dashed arcs show R–Y/Y–Y bridges; outer spheres release ordered cage waters.</figcaption>
+        </figure>
+        <figure class="tw-pane">
+          <div class="tw-pane-head"><span>2 · 2D Cahn–Hilliard &amp; Feric Layering Field</span><span id="mech-field-tag" class="tw-pane-tag">φ_A(x,y) / φ_B(x,y)</span></div>
+          <canvas id="mech-field-canvas" width="480" height="320" aria-label="2D Cahn-Hilliard and Feric core-shell density field"></canvas>
+          <figcaption>Click/drag vertically to move scanline <em>y₀</em> across dilute halo, partner B shell, core A interior, and LARKS/zipper fibril asters.</figcaption>
+        </figure>
+        <figure class="tw-pane">
+          <div class="tw-pane-head"><span>3 · 32×32 AA–AA Contact &amp; Segregation Map</span><span id="mech-contact-tag" class="tw-pane-tag">E_ij (k_BT)</span></div>
+          <canvas id="mech-contact-canvas" width="480" height="320" aria-label="32x32 residue block contact energy map"></canvas>
+          <figcaption>Hover any pixel (i,j) to inspect exact N→C sequence block interaction free energy (attractive R–Y/π–π vs electrostatic charge blocks).</figcaption>
+        </figure>
+        <figure class="tw-pane">
+          <div class="tw-pane-head"><span>4 · Radial φ(r), N&amp;B Ring &amp; 6-Model Scores</span><span id="mech-profile-tag" class="tw-pane-tag">6 Models Live</span></div>
+          <canvas id="mech-profile-canvas" width="520" height="320" aria-label="Radial core-shell density profile and 6-model ensemble bar telemetry"></canvas>
+          <figcaption>Top: Feric tanh φ_A(r), φ_B(r), Strom N&amp;B ring (r/R = 0.56, 1.0) &amp; live FRAP I(t) when pulsed. Bottom: Real-time 6-model propensity + fibril arrest.</figcaption>
+        </figure>
+      </div>
+      <p id="mech-hover-readout" class="tw-stage-readout">Hover Pane 2 (Cahn–Hilliard field) or Pane 3 (AA–AA contact matrix) or drag τ slider to inspect per-block interaction energies, cage hydration release, and radial core–shell densities.</p>
+    </div>
+
+    <div class="lg-mech-detail-wrap">
+      <div id="mech-stage-detail" class="lg-mech-detail">Select a mechanistic stage or scrub τ above to inspect per-residue driving energetics and multiphase interfacial tension.</div>
+    </div>
+
+    <div id="multimodel-ensemble-grid" class="lg-mm-grid" aria-label="Six-model biophysical ensemble comparison"></div>
+
+    <div class="lg-seg-panel" aria-label="Residue-block separation and core-shell propensity breakdown">
+      <div class="tw-plot-head">
+        <h3>Amino-Acid Sequence Segment Separation &amp; Layering Roles (N → C Decomposition)</h3>
+        <span id="aa-segment-summary" class="tw-spec-chip">12 functional residue blocks</span>
+      </div>
+      <div class="tw-table-wrap">
+        <table class="tw-board-table lg-seg-table">
+          <thead>
+            <tr>
+              <th>Block Span</th>
+              <th>Sequence Motif</th>
+              <th>Mechanistic Domain Role</th>
+              <th>Stickers + Cat–π</th>
+              <th>Cage H₂O / -TΔS</th>
+              <th>LARKS / Zipper</th>
+              <th>Core–Shell Bias Δχ</th>
+            </tr>
+          </thead>
+          <tbody id="aa-segment-body"></tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -270,9 +357,9 @@
           <select id="corpus-kind" aria-label="Corpus dataset view">
             <option value="docs">18 Literature Documents (DOC-01..DOC-18)</option>
             <option value="figures">16 Reference Figure Plates (IMG-01..IMG-16)</option>
-            <option value="motifs">90 Structural Motifs (LARKS / Zippers / NLS)</option>
-            <option value="modulators">136 Proteostasis &amp; Small-Molecule Modulators</option>
-            <option value="measurements">750 Experimental Measurements</option>
+            <option value="motifs">643 Structural Motifs (LARKS / Zippers / NLS)</option>
+            <option value="modulators">726 Proteostasis, Probes, ChEMBL &amp; CellGemma</option>
+            <option value="measurements">29,972 Experimental &amp; Multi-Model Measurements</option>
           </select>
           <input id="corpus-search" type="search" placeholder="Search DOI, protein, PDB, ChEMBL..." aria-label="Search corpus records" style="flex:1 1 160px">
         </div>
@@ -317,16 +404,16 @@
     <div id="live-lookup-status" class="lg-lookup-out" role="status">Pre-bundled sequence, PDB, and ChEMBL metadata ready for instant offline analysis. Click any button above to verify live against public APIs when online.</div>
   </section>
 
-  <!-- 150-Construct Quantitative Benchmark Table + Self-Check & Bidirectional Studio Cross-Links -->
-  <section class="tw-dual-grid" aria-label="150-construct benchmark table and scientific reasoning checkpoints">
+  <!-- 360-Construct Quantitative Benchmark Table + Self-Check & Bidirectional Studio Cross-Links -->
+  <section class="tw-dual-grid" aria-label="360-construct benchmark table and scientific reasoning checkpoints">
     <div class="tw-stage-card">
       <div class="tw-plot-head" style="flex-wrap:wrap">
-        <h2 style="margin:0;font:650 18px/1.2 Georgia,serif">150-Construct Sequence Grammar Benchmark</h2>
+        <h2 style="margin:0;font:650 18px/1.2 Georgia,serif">360-Construct Sequence Grammar &amp; 6-Model Benchmark</h2>
         <span class="tw-spec-chip">Click row to load into lab</span>
       </div>
       <div class="lg-table-tools">
         <input id="table-search" class="lg-input" type="search" placeholder="Filter benchmark rows..." style="flex:1 1 180px">
-        <span id="table-count-chip" class="tw-spec-chip">150 rows</span>
+        <span id="table-count-chip" class="tw-spec-chip">360 rows</span>
       </div>
       <div class="tw-table-wrap">
         <table class="tw-board-table" style="font-size:12px">
@@ -381,7 +468,9 @@
 <script src="studio-ui.js"></script>
 <script src="llps-grammar-data.js"></script>
 <script src="llps-grammar-engine.js"></script>
+<script src="llps-multimodel-engine.js"></script>
 <script src="cellgemma-engine.js"></script>
+<script src="llps-mechanism-theater.js"></script>
 <script src="llps-grammar-workbench.js"></script>
 <script src="studio-nav.js"></script>
 </body>

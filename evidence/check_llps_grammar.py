@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from condensates import llps_multimodel as mm  # noqa: E402
 from condensates import sequence_grammar as sg  # noqa: E402
 
 DATASET_PATH = ROOT / "docs" / "research" / "llps_corpus" / "llps_grammar_dataset.json"
@@ -34,7 +35,7 @@ def run_benchmark() -> dict[str, Any]:
     constructs = ds["constructs"]
     by_id = {c["id"]: c for c in constructs}
 
-    assert len(constructs) == 150, f"Expected 150 constructs, got {len(constructs)}"
+    assert len(constructs) == 360, f"Expected 360 constructs, got {len(constructs)}"
     std_set = set(sg.STANDARD_AA)
     for c in constructs:
         seq = c["sequence"]
@@ -96,7 +97,7 @@ def run_benchmark() -> dict[str, Any]:
     lay_nuc = sg.solve_phase_layering(by_id["FIB1_WT"]["sequence"], by_id["NPM1_WT"]["sequence"], salt_mM=150.0, temp_C=22.0)
     assert lay_nuc["gamma_AC_uN_m"] > 0 and lay_nuc["gamma_BC_uN_m"] > 0 and lay_nuc["gamma_AB_uN_m"] > 0
     assert abs((lay_nuc["S_A"] + lay_nuc["S_B"] + lay_nuc["S_C"]) + (lay_nuc["gamma_AB_uN_m"] + lay_nuc["gamma_AC_uN_m"] + lay_nuc["gamma_BC_uN_m"])) < 1e-12
-    assert len(ds["phaseLayeringSystems"]) >= 45
+    assert len(ds["phaseLayeringSystems"]) >= 360
 
     # 5. Mogk / Kityk / Reichmann disaggregase & polyP 48h ODE
     fus_g156e_m = sg.compute_sequence_metrics(by_id["FUS_G156E"]["sequence"], ph=7.4)
@@ -117,6 +118,15 @@ def run_benchmark() -> dict[str, Any]:
     ode_ros_none = sg.simulate_aging_ode(fus_g156e_m, fus_g156e_d, chaperone="none", atp_mM=0.2, ros_load=0.9)
     ode_ros_polyp = sg.simulate_aging_ode(fus_g156e_m, fus_g156e_d, chaperone="polyp", atp_mM=0.2, ros_load=0.9)
     assert ode_ros_polyp["final_state"]["F"] < ode_ros_none["final_state"]["F"]
+
+    # 6. Multi-model ensemble & continuous spatial state trajectory
+    ens_fus = mm.evaluate_six_model_ensemble(by_id["FUS_G156E"]["sequence"], raw_seq_b=by_id["NPM1_WT"]["sequence"], mutation_tag="G156E", cellgemma_id="hsp104_a503v_disagg")
+    st_early = mm.simulate_continuous_llps_state(ens_fus, tau=0.10, field_n=28)
+    st_mid = mm.simulate_continuous_llps_state(ens_fus, tau=0.50, field_n=28)
+    st_late = mm.simulate_continuous_llps_state(ens_fus, tau=0.90, field_n=28)
+    assert st_early["droplet_radius_um"] < st_mid["droplet_radius_um"] < st_late["droplet_radius_um"]
+    assert st_early["p_bond_t"] < st_late["p_bond_t"]
+    assert ens_fus["models"]["proteostasis_aging"]["force_pN"] == 32.0
 
     report = {
         "schema": "llps-grammar-benchmark/1",

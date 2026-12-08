@@ -55,6 +55,7 @@ GENE_PANEL = [
     "ERN1", "XBP1", "HSPA5", "SERPINH1", "DDIT3", "ATF4",      # Sepulveda UPRosome (HSP47-BiP-IRE1a)
     "NFE2L2", "PRDX1", "EIF2AK1", "G3BP1", "PSMA5", "PSMB8",   # Reichmann ROS/polyP/SG/i20S & Parse IFN-g
     "RTEL1", "BLM", "MSH2", "CDK2",                            # Leon-Ortiz Ht-REC & Schwarz Rb-E2F Cdk switch
+    "TNPO1", "AGO2", "ATP6V1A", "RB1",                         # Nuclear PY-NLS carrier, miRNA SG, V-ATPase & R-point
 ]
 
 PERTURBATIONS = [
@@ -153,6 +154,70 @@ PERTURBATIONS = [
         "type": "Clinical ScRNA",
         "paper": "TISCH / Dong Tumor Atlas & Sepulveda UPR",
         "true_delta": {"HSP90AA1": 2.35, "HSPA5": 2.15, "PSMB8": 2.02, "ERN1": 1.76, "CDK2": 1.48, "RTEL1": -1.35, "BAG3": 1.42, "XBP1": 1.65, "NFE2L2": 1.45, "SQSTM1": 1.24, "MAPT": -1.05},
+    },
+    {
+        "id": "hsp104_a503v_disagg",
+        "name": "Hsp104 A503V Potentiated AAA+ Threading (32 pN)",
+        "decoder": "replogle",
+        "type": "CRISPR / Overexpression",
+        "paper": "Mogk et al. (2018) Annu. Rev. Biochem. DOC-09",
+        "true_delta": {"HSPA8": 2.30, "DNAJB1": 2.55, "HSPH1": 2.10, "MAPT": -1.85, "FUS": -1.60, "TARDBP": -1.50, "DDIT3": -1.42},
+    },
+    {
+        "id": "kapbeta2_tnpo1_nuclear",
+        "name": "TNPO1 / Karyopherin-beta2 Overexpression (12 pN PY-NLS)",
+        "decoder": "vcc",
+        "type": "CRISPR / Overexpression",
+        "paper": "Wang (2018) & Babinchak (2020) DOC-04",
+        "true_delta": {"TNPO1": 2.85, "FUS": -1.75, "TARDBP": -1.10, "EIF2AK1": -1.25, "G3BP1": -0.95, "XBP1": -0.60},
+    },
+    {
+        "id": "hsp47_serpinh1_oe",
+        "name": "SERPINH1 (HSP47) OE -> BiP Displacement & IRE1a-NLD Clustering",
+        "decoder": "nadig",
+        "type": "CRISPR / Overexpression",
+        "paper": "Sepulveda et al. (2018) Mol. Cell 69 DOC-12",
+        "true_delta": {"SERPINH1": 2.72, "HSPA5": -1.68, "ERN1": 1.95, "XBP1": 2.24, "DDIT3": 0.65, "ATP6V1A": 0.45},
+    },
+    {
+        "id": "cdk2_rb_e2f_surge",
+        "name": "CDK2+CCNE1 Activation -> Bistable RB1 R-Point Commitment",
+        "decoder": "sciplex",
+        "type": "Cell-Cycle Perturbation",
+        "paper": "Schwarz et al. (2018) Mol. Cell 69 DOC-08",
+        "true_delta": {"CDK2": 2.48, "RB1": -1.85, "RTEL1": 1.20, "DDX4": 0.65, "FUS": 0.45, "DDIT3": -0.80},
+    },
+    {
+        "id": "vatpase_germline_reset",
+        "name": "Germline V-ATPase Activation (ATP6V1A Proteostasis Reset)",
+        "decoder": "emeraldbay",
+        "type": "Longevity / Clearance",
+        "paper": "Bohnert/Shemesh (2018) Proteostasis Collapse DOC-15",
+        "true_delta": {"ATP6V1A": 2.65, "HSPA8": 1.75, "PRDX1": 1.45, "SNCA": -1.55, "MAPT": -1.35, "BAG3": 1.15},
+    },
+    {
+        "id": "ago2_mir486_stress_granule",
+        "name": "AGO2 / miR-486 Expression -> RNA-Condensate Reentrant Switch",
+        "decoder": "tahoe",
+        "type": "Small Molecule / miRNA",
+        "paper": "Xue et al. (2025) & Ribeiro (2019) DOC-02/DOC-05",
+        "true_delta": {"AGO2": 2.55, "G3BP1": 1.82, "FUS": 1.40, "TARDBP": 0.95, "DDIT3": -1.10, "CDK2": -0.75},
+    },
+    {
+        "id": "poly_p_hsp33_holdase",
+        "name": "Inorganic Polyphosphate (polyP) Amyloid Holdase Protection",
+        "decoder": "l1000",
+        "type": "Metabolic Modulator",
+        "paper": "Reichmann et al. (2018) & Xue (2025) DOC-02/DOC-14",
+        "true_delta": {"PRDX1": 1.88, "NFE2L2": 1.72, "PSMA5": 1.45, "SNCA": -1.90, "MAPT": -1.65, "EIF2AK1": -1.45},
+    },
+    {
+        "id": "med1_brd4_superenhancer",
+        "name": "Super-Enhancer BRD4/MED1 Condensate Surge (Nanog Locus)",
+        "decoder": "tisch",
+        "type": "Clinical / Transcriptional",
+        "paper": "Sabari (2018) & Xue et al. (2025) Fig.3 DOC-02",
+        "true_delta": {"CDK2": 1.95, "RB1": -1.30, "FUS": 1.68, "XBP1": 1.42, "SERPINH1": 0.92, "DDIT3": -0.75},
     },
 ]
 

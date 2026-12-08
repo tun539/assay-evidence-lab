@@ -40,6 +40,8 @@ jobs:
           node studio/test-tomography.cjs
           node studio/test-llps.cjs
           node studio/test-llps-grammar.cjs
+          node studio/test-llps-grammar-multimodel.cjs
+          node studio/test-cellgemma.cjs
           node studio/test-transport.cjs
           node studio/test-audit.cjs
           node studio/test-expression.cjs

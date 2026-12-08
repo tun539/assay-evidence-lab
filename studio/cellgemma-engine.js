@@ -56,6 +56,10 @@ const CellGemmaEngine = (() => {
     BLM: { ensembl: 'ENSG00000197299', role: 'him-6 RecQ helicase suppressing Ht-REC' },
     MSH2: { ensembl: 'ENSG00000095002', role: 'MMR driver of homeologous recombination' },
     CDK2: { ensembl: 'ENSG00000123374', role: 'Restriction point bistable switch kinase (Schwarz)' },
+    TNPO1: { ensembl: 'ENSG00000083312', role: 'Karyopherin-beta2 PY-NLS FUS disaggregase (12 pN)' },
+    AGO2: { ensembl: 'ENSG00000123908', role: 'RISC RNA-binding scaffold in RNP stress granules' },
+    ATP6V1A: { ensembl: 'ENSG00000114573', role: 'Germline V-ATPase subunit resetting proteostasis' },
+    RB1: { ensembl: 'ENSG00000139687', role: 'Retinoblastoma pocket repressor gated at R-point' },
   };
 
   const PERTURBATIONS = [
@@ -118,6 +122,46 @@ const CellGemmaEngine = (() => {
       id: 'tisch_tumor_niche', shortName: 'TISCH Tumor Hypoxia', name: 'Clinical Tumor Microenvironment -> HSP90 + BiP + i20S Niche',
       decoderId: 'tisch', modality: 'Clinical ScRNA', bridgeHref: 'expression.html', paper: 'TISCH / Dong Tumor Atlas & Sepulveda UPR',
       deltas: { HSP90AA1: 2.35, HSPA5: 2.15, PSMB8: 2.02, ERN1: 1.76, CDK2: 1.48, RTEL1: -1.35, BAG3: 1.42, XBP1: 1.65, NFE2L2: 1.45, SQSTM1: 1.24, MAPT: -1.05 },
+    },
+    {
+      id: 'hsp104_a503v_disagg', shortName: 'Hsp104 A503V 32 pN', name: 'Hsp104 A503V AAA+ Hexamer -> Cross-Beta Threading (32 pN)',
+      decoderId: 'replogle', modality: 'CRISPR / OE', bridgeHref: 'llps-grammar.html?construct=TAU_P301L&cg=hsp104_a503v_disagg', paper: 'Mogk et al. (2018) DOC-09',
+      deltas: { HSPA8: 2.30, DNAJB1: 2.55, HSPH1: 2.10, MAPT: -1.85, FUS: -1.60, TARDBP: -1.50, DDIT3: -1.42 },
+    },
+    {
+      id: 'kapbeta2_tnpo1_nuclear', shortName: 'TNPO1 / Kapbeta2 12 pN', name: 'TNPO1 / Karyopherin-beta2 OE -> PY-NLS FUS Fluidization',
+      decoderId: 'vcc', modality: 'CRISPR / OE', bridgeHref: 'llps-grammar.html?construct=FUS_FULL_WT&cg=kapbeta2_tnpo1_nuclear', paper: 'Wang (2018) & Babinchak (2020) DOC-04',
+      deltas: { TNPO1: 2.85, FUS: -1.75, TARDBP: -1.10, EIF2AK1: -1.25, G3BP1: -0.95, XBP1: -0.60 },
+    },
+    {
+      id: 'hsp47_serpinh1_oe', shortName: 'SERPINH1 / HSP47 OE', name: 'SERPINH1 (HSP47) OE -> BiP Displacement & IRE1a-NLD Clustering',
+      decoderId: 'nadig', modality: 'CRISPR / OE', bridgeHref: 'llps-grammar.html?construct=ERN1_IRE1_NLD&cg=hsp47_serpinh1_oe', paper: 'Sepulveda et al. (2018) DOC-12',
+      deltas: { SERPINH1: 2.72, HSPA5: -1.68, ERN1: 1.95, XBP1: 2.24, DDIT3: 0.65, ATP6V1A: 0.45 },
+    },
+    {
+      id: 'cdk2_rb_e2f_surge', shortName: 'CDK2 / Rb R-Point', name: 'CDK2 + CCNE1 Activation -> Bistable RB1 Hyperphosphorylation',
+      decoderId: 'sciplex', modality: 'Cell Cycle', bridgeHref: 'llps-grammar.html?construct=NPM1_WT&cg=cdk2_rb_e2f_surge', paper: 'Schwarz et al. (2018) DOC-08',
+      deltas: { CDK2: 2.48, RB1: -1.85, RTEL1: 1.20, FUS: 0.45, DDIT3: -0.80 },
+    },
+    {
+      id: 'vatpase_germline_reset', shortName: 'Germline V-ATPase Reset', name: 'Germline V-ATPase (ATP6V1A) -> Mitochondrial & Aggrephagy Reset',
+      decoderId: 'emeraldbay', modality: 'Longevity Reset', bridgeHref: 'llps-grammar.html?construct=TAU_2N4R&cg=vatpase_germline_reset', paper: 'Shemesh/Bohnert (2018) DOC-15',
+      deltas: { ATP6V1A: 2.65, HSPA8: 1.75, PRDX1: 1.45, MAPT: -1.35, BAG3: 1.15, SQSTM1: 0.92 },
+    },
+    {
+      id: 'ago2_mir486_stress_granule', shortName: 'AGO2 / miR-486 SG', name: 'AGO2 / miR-486 Expression -> RNA Reentrant Coacervation Switch',
+      decoderId: 'tahoe', modality: 'miRNA / RNP', bridgeHref: 'llps-grammar.html?construct=G3BP1_WT&cg=ago2_mir486_stress_granule', paper: 'Xue (2025) & Ribeiro (2019) DOC-02/05',
+      deltas: { AGO2: 2.55, G3BP1: 1.82, FUS: 1.40, TARDBP: 0.95, DDIT3: -1.10, CDK2: -0.75 },
+    },
+    {
+      id: 'poly_p_hsp33_holdase', shortName: 'polyP + Hsp33 Holdase', name: 'Inorganic Polyphosphate (polyP) -> ATP-Independent Amyloid Holdase',
+      decoderId: 'l1000', modality: 'Small Molecule', bridgeHref: 'llps-grammar.html?construct=FUS_G156E&cg=poly_p_hsp33_holdase', paper: 'Reichmann (2018) & Xue (2025) DOC-02/14',
+      deltas: { PRDX1: 1.88, NFE2L2: 1.72, PSMA5: 1.45, MAPT: -1.65, EIF2AK1: -1.45, FUS: -0.82 },
+    },
+    {
+      id: 'med1_brd4_superenhancer', shortName: 'MED1 / BRD4 SE Locus', name: 'Super-Enhancer BRD4/MED1 Burst -> Transcriptional Puncta LLPS',
+      decoderId: 'tisch', modality: 'Clinical ScRNA', bridgeHref: 'llps-grammar.html?construct=MED1_BRD4_SE&cg=med1_brd4_superenhancer', paper: 'Sabari (2018) & Xue (2025) Fig.3 DOC-02',
+      deltas: { CDK2: 1.95, RB1: -1.30, FUS: 1.68, XBP1: 1.42, SERPINH1: 0.92, DDIT3: -0.75 },
     },
   ];
 
@@ -208,6 +252,38 @@ const CellGemmaEngine = (() => {
       llpsRegime = 'Stress Granule Fluidization (Lipoamide -> Low L/G/F Arrest)';
       targetConstruct = 'FUS_G156E';
       targetProteostasis = 'lipoamide';
+    } else if (pert.id === 'hsp104_a503v_disagg') {
+      llpsRegime = 'AAA+ Hsp104 A503V Cross-Beta Unwinding (32 pN Extraction)';
+      targetConstruct = 'TAU_P301L';
+      targetProteostasis = 'hsp70_hsp104';
+    } else if (pert.id === 'kapbeta2_tnpo1_nuclear') {
+      llpsRegime = 'TNPO1 / Karyopherin-beta2 PY-NLS Chaperoning (12 pN)';
+      targetConstruct = 'FUS_FULL_WT';
+      targetProteostasis = 'kapbeta2';
+    } else if (pert.id === 'hsp47_serpinh1_oe') {
+      llpsRegime = 'Hsp47 Displaces BiP -> IRE1alpha-NLD UPRosome Clustering';
+      targetConstruct = 'ERN1_IRE1_NLD';
+      targetProteostasis = 'hsp70_hsp110';
+    } else if (pert.id === 'cdk2_rb_e2f_surge') {
+      llpsRegime = 'CyclinE-Cdk2 / RB1 R-Point -> Nucleolar Co-Condensation Surge';
+      targetConstruct = 'NPM1_WT';
+      targetProteostasis = 'none';
+    } else if (pert.id === 'vatpase_germline_reset') {
+      llpsRegime = 'Germline V-ATPase + ATP Burst -> Aged Condensate Clearance';
+      targetConstruct = 'TAU_2N4R';
+      targetProteostasis = 'hsp70_hsp110';
+    } else if (pert.id === 'ago2_mir486_stress_granule') {
+      llpsRegime = 'AGO2 / miR-486 RNA Shift -> Reentrant SG Coacervation';
+      targetConstruct = 'G3BP1_WT';
+      targetProteostasis = 'none';
+    } else if (pert.id === 'poly_p_hsp33_holdase') {
+      llpsRegime = 'Inorganic polyP Amyloid Holdase Shielding';
+      targetConstruct = 'FUS_G156E';
+      targetProteostasis = 'polyp';
+    } else if (pert.id === 'med1_brd4_superenhancer') {
+      llpsRegime = 'MED1 / BRD4 Super-Enhancer Puncta Co-Condensation';
+      targetConstruct = 'MED1_BRD4_SE';
+      targetProteostasis = 'none';
     } else if (chapDrive >= 0.9) {
       llpsRegime = 'Active Hsp70+DNAJB1+Hsp110 Disaggregation (15 pN Pulling)';
       targetConstruct = 'TAU_2N4R';
@@ -247,7 +323,7 @@ const CellGemmaEngine = (() => {
       targetConstruct,
       targetProteostasis,
       llpsHref: `llps.html?construct=${encodeURIComponent(targetConstruct === 'NPM1_WT' || targetConstruct === 'FUS_WT' ? 'FUS_G156E' : targetConstruct)}&pert=${encodeURIComponent(pert.id)}`,
-      grammarHref: `llps-grammar.html?construct=${encodeURIComponent(targetConstruct)}&proteostasis=${encodeURIComponent(targetProteostasis)}&step=5`,
+      grammarHref: `llps-grammar.html?construct=${encodeURIComponent(targetConstruct)}&proteostasis=${encodeURIComponent(targetProteostasis)}&cg=${encodeURIComponent(pert.id)}&step=4`,
     };
 
     return {

@@ -25,6 +25,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from condensates import sequence_grammar as sg  # noqa: E402
+from condensates import llps_multimodel as mm  # noqa: E402
+from scripts import llps_literature_corpus as lc  # noqa: E402
 
 JSON_OUT = ROOT / "docs" / "research" / "llps_corpus" / "llps_grammar_dataset.json"
 JS_OUT = ROOT / "studio" / "llps-grammar-data.js"
@@ -2139,16 +2141,48 @@ def _fetch_live_verifications() -> dict[str, Any]:
 
 
 def build_dataset() -> dict[str, Any]:
-    corpus_docs = [dict(d) for d in CORPUS_DOCUMENTS]
+    corpus_docs = []
+    for d in CORPUS_DOCUMENTS:
+        dd = dict(d)
+        enr = lc.DOC_ENRICHMENTS.get(dd["id"], {})
+        dd.update(enr)
+        corpus_docs.append(dd)
+
     corpus_figs = build_corpus_figures()
-    corpus_claims = build_corpus_evidence_claims()
-    aa_grammar = build_amino_acid_grammar()
+    corpus_claims = build_corpus_evidence_claims() + lc.build_extra_evidence_claims()
+
+    aa_grammar = []
+    for row in build_amino_acid_grammar():
+        r = dict(row)
+        ext = mm.AA_EXTENDED_SCALES.get(r["code"], {})
+        r.update(ext)
+        aa_grammar.append(r)
+
     pair_matrix = build_pair_interaction_matrix()
-    constructs = build_constructs()
-    motifs = build_structural_motifs(constructs)
-    layering = build_phase_layering_systems(constructs)
-    measurements = build_experimental_measurements(constructs)
-    proteostasis = build_proteostasis_and_modulators()
+
+    base_constructs = build_constructs()
+    existing_ids = {c["id"] for c in base_constructs}
+    for c in base_constructs:
+        c["metrics"] = lc._enrich_construct_metrics(c["sequence"], c["metrics"])
+    extra_constructs = lc.build_extra_constructs(CANONICAL_SEQS, existing_ids)
+    constructs = base_constructs + extra_constructs
+
+    base_motif_len = len(build_structural_motifs(base_constructs))
+    motifs = build_structural_motifs(constructs) + lc.build_extra_motifs(constructs, start_idx=base_motif_len + 1)
+    seen_m: set[tuple[str, str, str]] = set()
+    uniq_motifs: list[dict[str, Any]] = []
+    for m in motifs:
+        key = (m["constructId"], m["motif"], m["residueSpan"])
+        if key not in seen_m:
+            seen_m.add(key)
+            uniq_motifs.append(m)
+    motifs = uniq_motifs
+
+    layering = build_phase_layering_systems(constructs) + lc.build_extra_layering_systems(constructs, start_idx=46)
+    base_meas = build_experimental_measurements(base_constructs)
+    extra_meas = lc.build_extra_measurements(constructs, start_idx=len(base_meas) + 1)
+    measurements = base_meas + extra_meas
+    proteostasis = build_proteostasis_and_modulators() + lc.build_extra_proteostasis(start_idx=137)
 
     curated_records = (
         len(corpus_docs)
@@ -2164,8 +2198,9 @@ def build_dataset() -> dict[str, Any]:
     )
     param_entries = (
         len(aa_grammar) * 16
+        + len(aa_grammar) * 9
         + len(pair_matrix)
-        + len(constructs) * 16
+        + len(constructs) * 32
         + len(corpus_docs)
         + len(corpus_figs)
         + len(corpus_claims)
@@ -2178,12 +2213,15 @@ def build_dataset() -> dict[str, Any]:
     return {
         "schema": "llps-grammar-corpus/1",
         "metadata": {
-            "title": "Assay Evidence Studio 10x+ Sequence-Level LLPS & Phase-Layering Corpus",
-            "baselineCommit": "6a7d563",
-            "baselineConstructs": 15,
-            "baselineBroadestRecords": 312,
+            "title": "Assay Evidence Studio 10x+ Deep Sequence-Level LLPS & Phase-Layering Corpus",
+            "baselineCommit": "f05036d",
+            "baselineConstructs": 150,
+            "baselineCuratedRecords": 1848,
+            "baselineBroadestRecords": 4398,
             "constructExpansionFactor": round(len(constructs) / 15.0, 2),
+            "curatedExpansionVsF05036d": round(curated_records / 1848.0, 2),
             "parameterizedExpansionFactor": round(param_entries / 312.0, 2),
+            "parameterizedExpansionVsF05036d": round(param_entries / 4398.0, 2),
             "counts": {
                 "corpusDocuments": len(corpus_docs),
                 "corpusFigures": len(corpus_figs),
@@ -2192,9 +2230,10 @@ def build_dataset() -> dict[str, Any]:
                 "corpusEvidenceClaims": len(corpus_claims),
                 "aminoAcidGrammar": len(aa_grammar),
                 "aminoAcidParameters": len(aa_grammar) * 16,
+                "aminoAcidExtendedParameters": len(aa_grammar) * 9,
                 "pairInteractionMatrix": len(pair_matrix),
                 "constructs": len(constructs),
-                "constructMetricsParameters": len(constructs) * 16,
+                "constructMetricsParameters": len(constructs) * 32,
                 "structuralMotifs": len(motifs),
                 "phaseLayeringSystems": len(layering),
                 "experimentalMeasurements": len(measurements),
@@ -2217,8 +2256,8 @@ def build_dataset() -> dict[str, Any]:
 
 
 def render_outputs(dataset: dict[str, Any]) -> tuple[str, str]:
-    json_text = json.dumps(dataset, indent=2, allow_nan=False) + "\n"
     js_compact = json.dumps(dataset, separators=(",", ":"), allow_nan=False)
+    json_text = js_compact + "\n"
     js_text = (
         "// Auto-generated by scripts/build_llps_grammar_dataset.py (offline deterministic snapshot)\n"
         f"globalThis.LLPS_GRAMMAR_DATA = {js_compact};\n"
